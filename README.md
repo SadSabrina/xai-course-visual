@@ -20,6 +20,8 @@ model_agnostic_posthoc/          block "Classic methods" (model-agnostic, post-h
   anchors/   counterfactuals/   lime/   permutation/   shap/
 interpretability_cnn/            block "CNN-based models"
   bilinear/  channels/  receptive-field/
+explanation_attacks/             block "Attacks on explanations"
+  geometry/  geodesic-distance, relu-softplus, spectral-norm
 EMBED.md        copy-paste iframe template
 STYLE.md        how to build visuals in one consistent style
 README.md

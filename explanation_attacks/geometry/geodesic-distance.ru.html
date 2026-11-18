@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Геодезическое и евклидово расстояние</title>
+<link rel="stylesheet" href="/xai-course-visual/assets/viz.css">
+<style>
+  .ctrls{display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-bottom:6px}
+  .chips{display:flex; gap:18px; flex-wrap:wrap; align-items:baseline; margin-top:8px}
+  .chip{display:inline-flex; gap:8px; align-items:baseline}
+</style>
+</head>
+<body class="viz" data-palette="density">
+  <div class="ctrls" id="mode">
+    <button class="viz-tab active" data-m="half">окружность, θ = π/2</button>
+    <button class="viz-tab" data-m="pi">окружность, θ = π</button>
+    <button class="viz-tab" data-m="fold">гармошка</button>
+  </div>
+
+  <div class="viz-stage" style="aspect-ratio:auto;min-height:320px"><canvas id="c"></canvas></div>
+
+  <div class="viz-controls">
+    <div class="chips" id="chips">
+      <span class="chip"><span class="viz-label">d<sub>E</sub> =</span><span class="viz-val" id="dE"></span></span>
+      <span class="chip"><span class="viz-label">d<sub>g</sub> =</span><span class="viz-val" id="dg"></span></span>
+      <span class="chip"><span class="viz-label">‖h(p) − h(p₀)‖ =</span><span class="viz-val" id="dh"></span></span>
+      <span class="chip"><span class="viz-label">|λ<sub>max</sub>|·d<sub>g</sub> =</span><span class="viz-val" id="bound"></span></span>
+    </div>
+    <div class="viz-legend">
+      <span class="item"><span class="swatch" style="background:var(--s1)"></span>p₀ и h(p₀)</span>
+      <span class="item"><span class="swatch" style="background:var(--s2)"></span>p и h(p)</span>
+      <span class="item"><span class="swatch" style="background:var(--ink)"></span>путь по S, d<sub>g</sub></span>
+      <span class="item"><span class="swatch" style="background:var(--muted)"></span>отрезок, d<sub>E</sub></span>
+    </div>
+  </div>
+
+<script src="/xai-course-visual/assets/viz.js"></script>
+<script>
+// S — линия уровня: окружность радиуса r = 0.1 (кривизна 1/r = 10) или «гармошка» y = A·sin(2πx/P)
+const r = 0.1, A = 0.07, P = 0.09;
+let mode = 'half';
+const num = (v, d) => String(parseFloat(v.toFixed(d)));
+const css = n => VIZ.css(n);
+function lbl(ctx, x, y, t, col, size, align){
+  ctx.font = `700 ${size}px Manrope, system-ui, sans-serif`; ctx.fillStyle = col;
+  ctx.textAlign = align || 'center'; ctx.textBaseline = 'middle';
+  ctx.lineJoin = 'round'; ctx.lineWidth = 4; ctx.strokeStyle = css('--surface');
+  ctx.strokeText(t, x, y); ctx.fillText(t, x, y);
+}
+// подпись с нижним индексом: d_E, d_g
+function lblSub(ctx, x, y, base, sub, col, size){
+  ctx.font = `700 ${size}px Manrope, system-ui, sans-serif`; const wb = ctx.measureText(base).width;
+  ctx.font = `700 ${size * 0.68}px Manrope, system-ui, sans-serif`; const ws = ctx.measureText(sub).width;
+  const x0 = x - (wb + ws) / 2;
+  lbl(ctx, x0, y, base, col, size, 'left'); lbl(ctx, x0 + wb + 1, y + size * 0.3, sub, col, size * 0.68, 'left');
+}
+// кривая S: точки, точка p0, точка p, нормали, путь p0 → p
+function geometry(){
+  if (mode === 'fold'){
+    const f = x => A * Math.sin(2 * Math.PI * x / P), df = x => A * 2 * Math.PI / P * Math.cos(2 * Math.PI * x / P);
+    const curve = [], path = [];
+    for (let i = 0; i <= 600; i++){ const x = -0.165 + 0.33 * i / 600; curve.push([x, f(x)]); }
+    for (let i = 0; i <= 200; i++){ const x = P / 2 * i / 200; path.push([x, f(x)]); }
+    const n = x => { const m = Math.hypot(df(x), 1); return [-df(x) / m, 1 / m]; };
+    return {curve, path, p0: [0, 0], p: [P / 2, 0], n0: n(0), n1: n(P / 2)};
+  }
+  const th = mode === 'pi' ? Math.PI : Math.PI / 2, curve = [], path = [];
+  for (let i = 0; i <= 400; i++){ const a = 2 * Math.PI * i / 400; curve.push([r * Math.cos(a), r * Math.sin(a)]); }
+  for (let i = 0; i <= 200; i++){ const a = th * i / 200; path.push([r * Math.cos(a), r * Math.sin(a)]); }
+  return {curve, path, th, p0: [r, 0], p: [r * Math.cos(th), r * Math.sin(th)], n0: [1, 0], n1: [Math.cos(th), Math.sin(th)]};
+}
+const view = VIZ.mount(document.getElementById('c'), (ctx, W, H) => {
+  ctx.clearRect(0, 0, W, H);
+  const blue = css('--s1'), orange = css('--s2'), ink = css('--ink'), ink2 = css('--ink-2'), muted = css('--muted');
+  const G = geometry(), half = 0.2, s = Math.min(W, H) / (2 * half);
+  const X = u => W / 2 + u * s, Y = v => H / 2 - v * s;
+  const fs = Math.max(16, Math.min(W, H) * 0.05);
+  const poly = (pts, col, w, dash) => { ctx.strokeStyle = col; ctx.lineWidth = w; ctx.setLineDash(dash || []);
+    ctx.beginPath(); pts.forEach(([u, v], i) => i ? ctx.lineTo(X(u), Y(v)) : ctx.moveTo(X(u), Y(v))); ctx.stroke(); ctx.setLineDash([]); };
+  poly(G.curve, muted, 1.6);
+  poly(G.path, ink, 4);
+  poly([G.p0, G.p], muted, 2, [7, 6]);
+  lbl(ctx, X(G.curve[mode === 'fold' ? 40 : 300][0]) + (mode === 'fold' ? -14 : 14), Y(G.curve[mode === 'fold' ? 40 : 300][1]), 'S', ink2, fs, mode === 'fold' ? 'right' : 'left');
+  // подписи d_E и d_g
+  const mid = G.path[100];
+  if (mode === 'fold'){
+    lblSub(ctx, X((G.p0[0] + G.p[0]) / 2), Y(0) + fs * 2.2, 'd', 'E', ink2, fs);
+    lblSub(ctx, X(mid[0]) + fs * 1.6, Y(mid[1]), 'd', 'g', ink, fs);
+  } else {
+    const cm = [(G.p0[0] + G.p[0]) / 2, (G.p0[1] + G.p[1]) / 2];
+    lblSub(ctx, X(cm[0] * 0.55) - (mode === 'pi' ? 0 : fs * 0.6), Y(cm[1] * 0.55) + (mode === 'pi' ? -fs * 0.9 : fs * 0.6), 'd', 'E', ink2, fs);
+    lblSub(ctx, X(mid[0] * 1.3), Y(mid[1] * 1.3), 'd', 'g', ink, fs);
+  }
+  const L = Math.min(W, H) * 0.16;
+  for (const [q, e, col, name, hn] of [[G.p0, G.n0, blue, 'p₀', 'h(p₀)'], [G.p, G.n1, orange, 'p', 'h(p)']]){
+    const x = X(q[0]), y = Y(q[1]);
+    VIZ.arrow(ctx, x, y, x + e[0] * L, y - e[1] * L, col, {width: 3, headSize: 11});
+    ctx.fillStyle = col; ctx.beginPath(); ctx.arc(x, y, 6.5, 0, 2 * Math.PI); ctx.fill();
+    ctx.strokeStyle = css('--surface'); ctx.lineWidth = 2; ctx.stroke();
+    const side = e[0] >= 0 ? 1 : -1;
+    if (mode === 'fold') lbl(ctx, x + (name === 'p' ? 6 : -6), y + fs * 0.95, name, col, fs, name === 'p' ? 'left' : 'right');
+    else lbl(ctx, x - side * 14, y + fs * 0.9, name, col, fs, side > 0 ? 'right' : 'left');
+    lbl(ctx, x + e[0] * (L + 12) + side * 6, y - e[1] * (L + 12) - 8, hn, col, fs * 0.85, side > 0 ? 'left' : 'right');
+  }
+  const chips = document.getElementById('chips');
+  if (mode === 'fold'){ chips.style.display = 'none'; return; }
+  chips.style.display = '';
+  const dE = 2 * r * Math.sin(G.th / 2), dg = r * G.th, dh = Math.hypot(G.n1[0] - G.n0[0], G.n1[1] - G.n0[1]);
+  document.getElementById('dE').textContent = num(dE, 3);
+  document.getElementById('dg').textContent = num(dg, 3);
+  document.getElementById('dh').textContent = num(dh, 2);
+  document.getElementById('bound').textContent = num(dg / r, 2);
+});
+document.querySelectorAll('#mode .viz-tab').forEach(btn => btn.onclick = () => {
+  document.querySelectorAll('#mode .viz-tab').forEach(x => x.classList.remove('active'));
+  btn.classList.add('active'); mode = btn.dataset.m; view.redraw();
+});
+view.redraw();
+</script>
+</body>
+</html>
