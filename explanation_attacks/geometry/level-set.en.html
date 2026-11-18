@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Level set and gradient</title>
+<link rel="stylesheet" href="/xai-course-visual/assets/viz.css">
+<style>
+  .ctrls{display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-bottom:6px}
+</style>
+</head>
+<body class="viz" data-palette="density">
+  <div class="ctrls" id="mode">
+    <button class="viz-tab active" data-c="0.3">c = 0.3</button>
+    <button class="viz-tab" data-c="0.6">c = 0.6</button>
+    <button class="viz-tab" data-c="0.72">c = 0.72</button>
+  </div>
+
+  <div class="viz-stage" style="aspect-ratio:4/3;min-height:320px"><canvas id="c"></canvas></div>
+
+  <div class="viz-controls">
+    <div class="viz-legend">
+      <span class="item"><span class="swatch" style="background:var(--muted)"></span>level lines g(x) = const</span>
+      <span class="item"><span class="swatch" style="background:var(--ink)"></span>S: g(x) = c</span>
+      <span class="item"><span class="swatch" style="background:var(--s2)"></span>h = ∇g / ‖∇g‖, normal to S</span>
+      <span class="item"><span class="swatch" style="background:var(--s1)"></span>tangent to S</span>
+    </div>
+  </div>
+
+<script src="/xai-course-visual/assets/viz.js"></script>
+<script>
+// g is a "network output" with two hills; S is the level line g(x) = c
+const B = [[-0.55, -0.15, 1.0, 0.45], [0.65, 0.25, 0.85, 0.3]];
+const g = (x, y) => B.reduce((s, [a, b, h, w]) => s + h * Math.exp(-((x - a) ** 2 + (y - b) ** 2) / w), 0);
+const grad = (x, y) => B.reduce(([gx, gy], [a, b, h, w]) => {
+  const e = h * Math.exp(-((x - a) ** 2 + (y - b) ** 2) / w) * (-2 / w);
+  return [gx + e * (x - a), gy + e * (y - b)];
+}, [0, 0]);
+const X0 = -1.6, X1 = 1.6, Y0 = -1.2, Y1 = 1.2;
+let level = 0.3;
+const css = n => VIZ.css(n);
+function lbl(ctx, x, y, t, col, size, align){
+  ctx.font = `700 ${size}px Manrope, system-ui, sans-serif`; ctx.fillStyle = col;
+  ctx.textAlign = align || 'center'; ctx.textBaseline = 'middle';
+  ctx.lineJoin = 'round'; ctx.lineWidth = 4; ctx.strokeStyle = css('--surface');
+  ctx.strokeText(t, x, y); ctx.fillText(t, x, y);
+}
+// marching squares: segments of the level line c on a grid
+function contour(c, nx, ny){
+  const dx = (X1 - X0) / nx, dy = (Y1 - Y0) / ny, v = [];
+  for (let j = 0; j <= ny; j++){ v.push([]); for (let i = 0; i <= nx; i++) v[j].push(g(X0 + i * dx, Y0 + j * dy) - c); }
+  const segs = [];
+  const lerp = (p, q, a, b) => [p[0] + (q[0] - p[0]) * a / (a - b), p[1] + (q[1] - p[1]) * a / (a - b)];
+  for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++){
+    const P = [[X0 + i * dx, Y0 + j * dy], [X0 + (i + 1) * dx, Y0 + j * dy], [X0 + (i + 1) * dx, Y0 + (j + 1) * dy], [X0 + i * dx, Y0 + (j + 1) * dy]];
+    const F = [v[j][i], v[j][i + 1], v[j + 1][i + 1], v[j + 1][i]], pts = [];
+    for (let k = 0; k < 4; k++){ const a = F[k], b = F[(k + 1) % 4]; if ((a < 0) !== (b < 0)) pts.push(lerp(P[k], P[(k + 1) % 4], a, b)); }
+    if (pts.length === 2) segs.push(pts);
+    if (pts.length === 4){ segs.push([pts[0], pts[1]]); segs.push([pts[2], pts[3]]); }
+  }
+  return segs;
+}
+const view = VIZ.mount(document.getElementById('c'), (ctx, W, H) => {
+  ctx.clearRect(0, 0, W, H);
+  const blue = css('--s1'), orange = css('--s2'), ink = css('--ink'), ink2 = css('--ink-2'), muted = css('--muted');
+  const s = Math.min(W / (X1 - X0), H / (Y1 - Y0)), ox = W / 2, oy = H / 2;
+  const X = u => ox + u * s, Y = v => oy - v * s;
+  const fs = Math.max(15, Math.min(W, H) * 0.045);
+  const draw = (segs, col, w) => { ctx.strokeStyle = col; ctx.lineWidth = w; ctx.lineCap = 'round'; ctx.beginPath();
+    for (const [p, q] of segs){ ctx.moveTo(X(p[0]), Y(p[1])); ctx.lineTo(X(q[0]), Y(q[1])); } ctx.stroke(); };
+  for (const c of [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]) if (Math.abs(c - level) > 1e-9) draw(contour(c, 160, 120), muted, 1);
+  const S = contour(level, 240, 180);
+  draw(S, ink, 3.2);
+  // points on S at roughly equal spacing
+  const minD = 0.42, pts = [];
+  for (const [p, q] of S){ const m = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2]; if (pts.every(r => Math.hypot(r[0] - m[0], r[1] - m[1]) > minD)) pts.push(m); }
+  const L = Math.min(W, H) * 0.1;
+  pts.forEach(([u, v], k) => {
+    const [gx, gy] = grad(u, v), n = Math.hypot(gx, gy), e = [gx / n, gy / n], x = X(u), y = Y(v);
+    if (k === 0){
+      // tangent and right angle at the first point
+      const t = [-e[1], e[0]], T = L * 1.5;
+      ctx.strokeStyle = blue; ctx.lineWidth = 2.4; ctx.setLineDash([6, 5]);
+      ctx.beginPath(); ctx.moveTo(x - t[0] * T, y + t[1] * T); ctx.lineTo(x + t[0] * T, y - t[1] * T); ctx.stroke(); ctx.setLineDash([]);
+      const q = 11; ctx.strokeStyle = ink2; ctx.lineWidth = 1.4; ctx.beginPath();
+      ctx.moveTo(x + t[0] * q, y - t[1] * q); ctx.lineTo(x + (t[0] + e[0]) * q, y - (t[1] + e[1]) * q); ctx.lineTo(x + e[0] * q, y - e[1] * q); ctx.stroke();
+    }
+    VIZ.arrow(ctx, x, y, x + e[0] * L, y - e[1] * L, orange, {width: 2.6, headSize: 10});
+    ctx.fillStyle = ink; ctx.beginPath(); ctx.arc(x, y, 4.5, 0, 2 * Math.PI); ctx.fill();
+    if (k === 0){ const t = [-e[1], e[0]]; lbl(ctx, x + e[0] * L * 0.55 + t[0] * fs, y - e[1] * L * 0.55 - t[1] * fs, 'h', orange, fs); }
+  });
+  // label S at the rightmost point of the line
+  let r = S[0][0]; for (const [p] of S) if (p[0] > r[0]) r = p;
+  lbl(ctx, X(r[0]) + 12, Y(r[1]), 'S', ink, fs, 'left');
+});
+document.querySelectorAll('#mode .viz-tab').forEach(btn => btn.onclick = () => {
+  document.querySelectorAll('#mode .viz-tab').forEach(x => x.classList.remove('active'));
+  btn.classList.add('active'); level = +btn.dataset.c; view.redraw();
+});
+view.redraw();
+</script>
+</body>
+</html>
