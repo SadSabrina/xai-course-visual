@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ReLU и softplus: объяснение на изломе</title>
+<link rel="stylesheet" href="/xai-course-visual/assets/viz.css">
+<style>
+  .ctrls{display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-bottom:6px}
+  .chips{display:flex; gap:18px; flex-wrap:wrap; align-items:baseline; margin-top:8px}
+  .chip{display:inline-flex; gap:8px; align-items:baseline}
+</style>
+</head>
+<body class="viz" data-palette="density">
+  <div class="ctrls" id="net">
+    <button class="viz-tab active" data-b="0">ReLU</button>
+    <button class="viz-tab" data-b="10">β = 10</button>
+    <button class="viz-tab" data-b="0.8">β = 0.8</button>
+  </div>
+  <div class="ctrls" id="pair">
+    <button class="viz-tab active" data-k="1">p₀ = (1, −0.1), p = (0.9, 0.1)</button>
+    <button class="viz-tab" data-k="0.1">в 10 раз ближе</button>
+  </div>
+
+  <div class="viz-stage" style="aspect-ratio:auto;min-height:320px"><canvas id="c"></canvas></div>
+
+  <div class="viz-controls">
+    <div class="chips">
+      <span class="chip"><span class="viz-label">‖p − p₀‖ =</span><span class="viz-val" id="dist"></span></span>
+      <span class="chip"><span class="viz-label">‖h(p) − h(p₀)‖ =</span><span class="viz-val" id="dh"></span></span>
+    </div>
+    <div class="viz-legend">
+      <span class="item"><span class="swatch" style="background:var(--s1)"></span>p₀ и h(p₀)</span>
+      <span class="item"><span class="swatch" style="background:var(--s2)"></span>p и h(p)</span>
+      <span class="item"><span class="swatch" style="background:var(--ink-2)"></span>линия уровня g = 1 сети с ReLU</span>
+      <span class="item" id="lg-sp"><span class="swatch" style="background:var(--muted)"></span>линии уровня сети с softplus<sub>β</sub> через p₀ и p</span>
+    </div>
+  </div>
+
+<script src="/xai-course-visual/assets/viz.js"></script>
+<script>
+// g(x) = ReLU(x1) + ReLU(x2); объяснение h = ∇g/‖∇g‖, у сглаженной сети ReLU → softplus_β
+let beta = 0, k = 1;
+const sig = z => 1 / (1 + Math.exp(-z));
+const sp = z => z > 30 / beta ? z : Math.log1p(Math.exp(beta * z)) / beta;
+const spInv = y => y > 30 / beta ? y : Math.log(Math.expm1(beta * y)) / beta;
+function h(q){
+  const g = beta === 0 ? [q[0] > 0 ? 1 : 0, q[1] > 0 ? 1 : 0] : [sig(beta * q[0]), sig(beta * q[1])];
+  const n = Math.hypot(g[0], g[1]); return [g[0] / n, g[1] / n];
+}
+const fmt = v => v < 0.01 ? v.toFixed(3) : v.toFixed(2);
+const css = n => VIZ.css(n);
+function lbl(ctx, x, y, t, col, size, align){
+  ctx.font = `700 ${size}px Manrope, system-ui, sans-serif`; ctx.fillStyle = col;
+  ctx.textAlign = align || 'left'; ctx.textBaseline = 'middle';
+  ctx.lineJoin = 'round'; ctx.lineWidth = 4; ctx.strokeStyle = css('--surface');
+  ctx.strokeText(t, x, y); ctx.fillText(t, x, y);
+}
+const view = VIZ.mount(document.getElementById('c'), (ctx, W, H) => {
+  ctx.clearRect(0, 0, W, H);
+  const blue = css('--s1'), orange = css('--s2'), ink2 = css('--ink-2'), muted = css('--muted'), line = css('--line');
+  const p0 = [1, -0.1 * k], p = [1 - 0.1 * k, 0.1 * k];
+  const half = 0.32 * k, cy = 0;
+  const cxv = 1 - 0.06 * k;                       // центр окна по x1
+  const s = Math.min(W, H) / (2 * half);
+  const X = u => W / 2 + (u - cxv) * s, Y = v => H / 2 - (v - cy) * s;
+  const fs = Math.max(16, Math.min(W, H) * 0.05);
+  // оси x1 = 1 и x2 = 0 — тонкие направляющие
+  ctx.strokeStyle = line; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(0, Y(0)); ctx.lineTo(W, Y(0)); ctx.stroke();
+  // линия уровня ReLU-сети g = 1: x1 = 1 при x2 ≤ 0, x1 + x2 = 1 при x2 ≥ 0
+  const top = cy + H / (2 * s), bot = cy - H / (2 * s);
+  ctx.strokeStyle = ink2; ctx.lineWidth = 2.2;
+  if (beta > 0){ ctx.setLineDash([6, 6]); ctx.globalAlpha = 0.7; }
+  ctx.beginPath(); ctx.moveTo(X(1), Y(bot)); ctx.lineTo(X(1), Y(0)); ctx.lineTo(X(1 - top), Y(top)); ctx.stroke();
+  ctx.setLineDash([]); ctx.globalAlpha = 1;
+  // линии уровня сглаженной сети через p0 и p
+  if (beta > 0){
+    for (const q of [p0, p]){
+      const c = sp(q[0]) + sp(q[1]);
+      ctx.strokeStyle = muted; ctx.lineWidth = 1.6; ctx.beginPath(); let started = false;
+      for (let i = 0; i <= 400; i++){
+        const v = bot + (top - bot) * i / 400, rest = c - sp(v);
+        if (rest <= 0){ started = false; continue; }
+        const u = spInv(rest);
+        if (!started){ ctx.moveTo(X(u), Y(v)); started = true; } else ctx.lineTo(X(u), Y(v));
+      }
+      ctx.stroke();
+    }
+  }
+  // точки и объяснения
+  const L = Math.min(W, H) * 0.22;
+  for (const [q, col, name] of [[p0, blue, 'p₀'], [p, orange, 'p']]){
+    const e = h(q), x = X(q[0]), y = Y(q[1]);
+    VIZ.arrow(ctx, x, y, x + e[0] * L, y - e[1] * L, col, {width: 3, headSize: 11});
+    ctx.fillStyle = col; ctx.beginPath(); ctx.arc(x, y, 6.5, 0, 2 * Math.PI); ctx.fill();
+    ctx.strokeStyle = css('--surface'); ctx.lineWidth = 2; ctx.stroke();
+    lbl(ctx, x - 12, y + (q[1] < 0 ? 4 : -4), name, col, fs, 'right');
+    lbl(ctx, x + e[0] * L + 8, y - e[1] * L - 10, name === 'p₀' ? 'h(p₀)' : 'h(p)', col, fs * 0.85, 'left');
+  }
+  const a = h(p0), b = h(p);
+  document.getElementById('dist').textContent = fmt(Math.hypot(p[0] - p0[0], p[1] - p0[1]));
+  document.getElementById('dh').textContent = fmt(Math.hypot(b[0] - a[0], b[1] - a[1]));
+  document.getElementById('lg-sp').style.display = beta > 0 ? '' : 'none';
+});
+function bind(id, attr, set){
+  document.querySelectorAll(`#${id} .viz-tab`).forEach(btn => btn.onclick = () => {
+    document.querySelectorAll(`#${id} .viz-tab`).forEach(x => x.classList.remove('active'));
+    btn.classList.add('active'); set(parseFloat(btn.dataset[attr])); view.redraw();
+  });
+}
+bind('net', 'b', v => beta = v);
+bind('pair', 'k', v => k = v);
+view.redraw();
+</script>
+</body>
+</html>
