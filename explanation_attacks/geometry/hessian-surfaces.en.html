@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spectral norm of the Hessian: surfaces with different Hessians</title>
+<link rel="stylesheet" href="/xai-course-visual/assets/viz.css">
+<style>
+  .ctrls{display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-bottom:6px}
+  .chips{display:flex; gap:18px; flex-wrap:wrap; align-items:baseline; margin-top:8px}
+  .chip{display:inline-flex; gap:8px; align-items:baseline}
+  .hint{color:var(--muted); font-size:var(--fs-label)}
+</style>
+</head>
+<body class="viz" data-palette="density">
+  <div class="ctrls" id="mode">
+    <button class="viz-tab" data-m="bowl">bowl</button>
+    <button class="viz-tab" data-m="long">elongated bowl</button>
+    <button class="viz-tab active" data-m="saddle">saddle</button>
+  </div>
+
+  <div class="viz-stage grab" id="stage" style="aspect-ratio:4/3;min-height:320px"><canvas id="c"></canvas></div>
+
+  <div class="viz-controls">
+    <div class="chips">
+      <span class="chip"><span class="viz-label">λ₁ =</span><span class="viz-val" id="l1"></span></span>
+      <span class="chip"><span class="viz-label">λ₂ =</span><span class="viz-val" id="l2"></span></span>
+      <span class="chip"><span class="viz-label">‖H‖₂ = max |λ| =</span><span class="viz-val" id="nH"></span></span>
+      <span class="hint">drag to rotate</span>
+    </div>
+    <div class="viz-legend">
+      <span class="item"><span class="swatch" style="background:var(--s1)"></span>surface f(x) = ½ xᵀHx</span>
+      <span class="item"><span class="swatch" style="background:var(--s2)"></span>principal direction with the largest |λ|</span>
+      <span class="item"><span class="swatch" style="background:var(--ink)"></span>second principal direction</span>
+    </div>
+  </div>
+
+<script src="/xai-course-visual/assets/viz.js"></script>
+<script>
+// f(x) = ½ xᵀHx: the Hessian of f equals H everywhere. Along an eigenvector v_i the surface section is the parabola ½ λ_i s².
+const rotH = (l1, l2, a) => { const c = Math.cos(a), s = Math.sin(a); return [[l1 * c * c + l2 * s * s, (l1 - l2) * c * s], [(l1 - l2) * c * s, l1 * s * s + l2 * c * c]]; };
+const HS = {bowl: [[1, 0], [0, 1]], long: rotH(3, 0.5, Math.PI / 6), saddle: [[2, 3], [3, 0]]};
+const ZS = 0.3;
+let mode = 'saddle', yaw = -0.75, pitch = 0.5;
+const css = n => VIZ.css(n);
+const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const unit = a => { const n = Math.hypot(...a); return a.map(v => v / n); };
+const fmt = v => (v < 0 ? '−' : '') + Math.abs(v).toFixed(2);
+function eig(H){
+  const [[a, b], [, c]] = H, m = (a + c) / 2, r = Math.hypot((a - c) / 2, b);
+  const vec = l => Math.abs(b) < 1e-12 ? (Math.abs(l - a) < 1e-12 ? [1, 0] : [0, 1]) : (v => { const n = Math.hypot(...v); return [v[0] / n, v[1] / n]; })([b, l - a]);
+  const ls = [m + r, m - r].sort((p, q) => Math.abs(q) - Math.abs(p));   // the largest in absolute value first
+  if (Math.abs(r) < 1e-12) return [[ls[0], [1, 0]], [ls[1], [0, 1]]];
+  return ls.map(l => [l, vec(l)]);
+}
+const f = (H, x, y) => 0.5 * (H[0][0] * x * x + 2 * H[0][1] * x * y + H[1][1] * y * y);
+const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+const mix = (a, b, t) => { const A = hex(a), B = hex(b); return 'rgb(' + A.map((v, i) => Math.round(v + (B[i] - v) * t)).join(',') + ')'; };
+function lbl(ctx, x, y, t, col, size, align){
+  ctx.font = `700 ${size}px Manrope, system-ui, sans-serif`; ctx.fillStyle = col; ctx.textAlign = align || 'center'; ctx.textBaseline = 'middle';
+  ctx.lineJoin = 'round'; ctx.lineWidth = 4; ctx.strokeStyle = css('--surface'); ctx.strokeText(t, x, y); ctx.fillText(t, x, y);
+}
+const view = VIZ.mount(document.getElementById('c'), (ctx, W, H0) => {
+  ctx.clearRect(0, 0, W, H0);
+  const surf = css('--surface'), s1 = css('--s1'), s2 = css('--s2'), ink = css('--ink'), ink2 = css('--ink-2');
+  const H = HS[mode], E = eig(H);
+  const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
+  const rot = v => { const x = v[0] * cy - v[1] * sy, y = v[0] * sy + v[1] * cy; return [x, y * cp - v[2] * sp, y * sp + v[2] * cp]; };
+  const sc = Math.min(W, H0) * 0.3, ox = W / 2, oy = H0 * 0.52;
+  const P = v => [ox + v[0] * sc, oy - v[2] * sc];
+  const pt = (x, y) => [x, y, ZS * f(H, x, y)];
+  const light = unit([-0.45, -1, 0.75]), N = 24, items = [];
+  for (let i = 0; i < N; i++) for (let j = 0; j < N; j++){
+    const x0 = -1 + 2 * i / N, x1 = -1 + 2 * (i + 1) / N, y0 = -1 + 2 * j / N, y1 = -1 + 2 * (j + 1) / N;
+    const q = [pt(x0, y0), pt(x1, y0), pt(x1, y1), pt(x0, y1)];
+    const n = unit(cross(sub(q[1], q[0]), sub(q[3], q[0]))), nr = rot(n);
+    const r = q.map(rot), depth = r.reduce((s, p) => s + p[1], 0) / 4;
+    items.push({kind: 'quad', r, depth, fill: mix(surf, s1, 0.22 + 0.5 * Math.abs(dot(nr, light)))});
+  }
+  E.forEach(([l, v], k) => {
+    const M = 40;
+    for (let m = 0; m < M; m++){
+      const a = -1 + 2 * m / M, b = -1 + 2 * (m + 1) / M;
+      const lift = u => { const r = pt(v[0] * u, v[1] * u); r[2] += 0.012; return rot(r); };   // slightly above the surface
+      const p = lift(a), q = lift(b);
+      items.push({kind: 'seg', r: [p, q], depth: (p[1] + q[1]) / 2 - 0.15, col: k === 0 ? s2 : ink, w: k === 0 ? 3.4 : 2.6});
+    }
+  });
+  items.sort((a, b) => b.depth - a.depth);
+  for (const it of items){
+    ctx.beginPath(); it.r.forEach((p, i) => { const [x, y] = P(p); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); });
+    if (it.kind === 'quad'){ ctx.closePath(); ctx.fillStyle = it.fill; ctx.fill(); ctx.strokeStyle = it.fill; ctx.lineWidth = 0.6; ctx.stroke(); }
+    else { ctx.strokeStyle = it.col; ctx.lineWidth = it.w; ctx.lineCap = 'round'; ctx.stroke(); }
+  }
+  const fs = Math.max(14, Math.min(W, H0) * 0.04);
+  E.forEach(([l, v], k) => {
+    const end = rot(pt(v[0], v[1])), oth = rot(pt(-v[0], -v[1])), e = end[0] >= oth[0] ? end : oth;   // label at the right end of the section
+    const [x, y] = P(e); lbl(ctx, x + fs * 0.6, y, (k === 0 ? 'λ₁' : 'λ₂') + ' = ' + fmt(l), k === 0 ? s2 : ink, fs * 0.9, 'left');
+  });
+  // axes x1, x2, f in the lower-left corner
+  const a0 = [fs * 2.4, H0 - fs * 2.4], L = fs * 2.2;
+  [['x₁', [1, 0, 0]], ['x₂', [0, 1, 0]], ['f', [0, 0, 1]]].forEach(([t, e]) => {
+    const r = rot(e), x = a0[0] + r[0] * L, y = a0[1] - r[2] * L;
+    VIZ.arrow(ctx, a0[0], a0[1], x, y, ink2, {width: 1.6, headSize: 7});
+    lbl(ctx, a0[0] + r[0] * (L + fs * 0.8), a0[1] - r[2] * (L + fs * 0.8), t, ink2, fs * 0.85);
+  });
+  document.getElementById('l1').textContent = fmt(E[0][0]);
+  document.getElementById('l2').textContent = fmt(E[1][0]);
+  document.getElementById('nH').textContent = Math.abs(E[0][0]).toFixed(2);
+});
+document.querySelectorAll('#mode .viz-tab').forEach(btn => btn.onclick = () => {
+  document.querySelectorAll('#mode .viz-tab').forEach(x => x.classList.remove('active'));
+  btn.classList.add('active'); mode = btn.dataset.m; view.redraw();
+});
+// rotate by dragging
+const stage = document.getElementById('stage'); let drag = null;
+stage.addEventListener('pointerdown', e => { drag = [e.clientX, e.clientY, yaw, pitch]; stage.setPointerCapture(e.pointerId); });
+stage.addEventListener('pointermove', e => { if (!drag) return;
+  yaw = drag[2] + (e.clientX - drag[0]) * 0.01; pitch = Math.max(-1.3, Math.min(1.3, drag[3] + (e.clientY - drag[1]) * 0.01)); view.redraw(); });
+stage.addEventListener('pointerup', () => { drag = null; });
+view.redraw();
+</script>
+</body>
+</html>
