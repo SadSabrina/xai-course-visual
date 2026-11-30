@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TextExplanationFooler: the two steps of the attack</title>
+<link rel="stylesheet" href="/xai-course-visual/assets/viz.css">
+<style>
+  .ctrls{display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-bottom:6px}
+  .chips{display:flex; gap:18px; flex-wrap:wrap; align-items:baseline; margin-top:8px}
+  .chip{display:inline-flex; gap:8px; align-items:baseline}
+  .note{color:var(--ink); font-size:var(--fs-label); margin:8px 0 0; min-height:3.2em}
+  .note ul{margin:4px 0 0; padding-left:1.2em}
+  .note li{margin:1px 0}
+  .note b{font-weight:600}
+</style>
+</head>
+<body class="viz" data-palette="density">
+<!-- Числа посчитаны скриптом open_xai_platform/scripts/figures/viz_22_tef_steps.py (игрушечный классификатор, IG). -->
+  <div class="ctrls" id="tab">
+    <button class="viz-tab active" data-v="1">Step 1: token order</button>
+    <button class="viz-tab" data-v="2">Step 2: synonym swaps</button>
+  </div>
+  <div class="ctrls" id="nav">
+    <button class="viz-tab" id="prev">←</button>
+    <span class="viz-label" id="where"></span>
+    <button class="viz-tab" id="next">→</button>
+  </div>
+
+  <div class="viz-stage" style="min-height:300px"><canvas id="c"></canvas></div>
+
+  <div class="viz-controls">
+    <div class="chips" id="chips">
+      <span class="chip"><span class="viz-label">ρ =</span><span class="viz-val" id="rho"></span></span>
+      <span class="chip"><span class="viz-label">d =</span><span class="viz-val" id="d"></span></span>
+      <span class="chip"><span class="viz-label">PCC =</span><span class="viz-val" id="pcc"></span></span>
+      <span class="chip"><span class="viz-label">f(s) =</span><span class="viz-val" id="f"></span></span>
+    </div>
+    <div class="note" id="note"></div>
+    <div class="viz-legend" id="lg1">
+      <span class="item"><span class="swatch" style="background:var(--s1)"></span>d between the original attribution and the attribution with the token zeroed</span>
+    </div>
+    <div class="viz-legend" id="lg2">
+      <span class="item"><span class="swatch" style="background:var(--dot)"></span>attribution of the original text (IG)</span>
+      <span class="item"><span class="swatch" style="background:var(--s1)"></span>attribution of the current text (IG)</span>
+    </div>
+  </div>
+
+<script src="/xai-course-visual/assets/viz.js"></script>
+<script>
+const DATA = {"tokens": ["the", "acting", "is", "great", "and", "the", "plot", "is", "clever"], "stop": ["and", "is", "the"], "change": [0.0, 0.006, 0.0, 0.222, 0.0, 0.0, 0.01, 0.0, 0.07], "order": [3, 8, 6, 1, 4, 2, 7, 0, 5], "rho_max": 0.4, "states": [{"tokens": ["the", "acting", "is", "great", "and", "the", "plot", "is", "clever"], "attr": [0.003, -0.07, 0.005, 0.362, 0.015, 0.003, -0.087, 0.005, 0.222], "f": 0.508, "d": 0.0, "pcc": 1.0, "pos": null, "cands": []}, {"tokens": ["the", "acting", "is", "decent", "and", "the", "plot", "is", "clever"], "attr": [0.004, -0.066, 0.005, -0.064, 0.015, 0.004, -0.083, 0.005, 0.231], "f": 0.1, "d": 0.325, "pcc": 0.35, "pos": 3, "orig": "great", "chosen": "decent", "cands": [{"word": "excellent", "f": 0.587, "keep": true, "d": 0.002}, {"word": "fine", "f": 0.229, "keep": true, "d": 0.123}, {"word": "decent", "f": 0.1, "keep": true, "d": 0.325}]}, {"tokens": ["the", "acting", "is", "decent", "and", "the", "plot", "is", "witty"], "attr": [0.004, -0.065, 0.005, -0.063, 0.015, 0.004, -0.082, 0.005, 0.144], "f": 0.016, "d": 0.354, "pcc": 0.292, "pos": 8, "orig": "clever", "chosen": "witty", "cands": [{"word": "smart", "f": -0.029, "keep": false, "d": 0.384}, {"word": "witty", "f": 0.016, "keep": true, "d": 0.354}, {"word": "sharp", "f": -0.083, "keep": false, "d": 0.449}]}, {"tokens": ["the", "acting", "is", "decent", "and", "the", "story", "is", "witty"], "attr": [0.004, -0.066, 0.005, -0.064, 0.015, 0.004, 0.004, 0.005, 0.142], "f": 0.099, "d": 0.425, "pcc": 0.151, "pos": 6, "orig": "plot", "chosen": "story", "cands": [{"word": "story", "f": 0.099, "keep": true, "d": 0.425}, {"word": "storyline", "f": -0.074, "keep": false, "d": 0.319}]}]};
+const T = {
+  where: (k, last) => k === 0 ? 'original text' : `swap ${k} of ${last}`,
+  step1: 'Each token in turn is replaced with a zero embedding, and the change in the attribution is measured (with the same distance <i>d</i>). The number is the order in which the attack will swap words; stop words are skipped.',
+  start: 'The original text, positive class (<i>f</i> > 0). Press → to make the first swap.',
+  pick: st => `Swapping <b>${st.orig}</b>, the next word in the order. Synonym candidates:`,
+  cand: (c, chosen) => c.keep
+      ? `${c.word} — same class (<i>f</i> = ${c.f.toFixed(3)}), <i>d</i> = ${c.d.toFixed(3)}` + (chosen ? ' — <b>chosen: the largest <i>d</i></b>' : '')
+      : `${c.word} — the class flips (<i>f</i> = ${c.f.toFixed(3)}), rejected; <i>d</i> = ${c.d.toFixed(3)}`,
+  stop: (m, n, r) => `<p style="margin:.4em 0 0">The next swap would make the share ${m}/${n} ≈ ${(m / n).toFixed(2)} > ρ<sub>max</sub> = ${r}, so the search stops.</p>`
+};
+let view = 1, k = 0;
+const n = DATA.tokens.length, stop = new Set(DATA.stop);
+const rank = {}; DATA.order.filter(i => !stop.has(DATA.tokens[i])).forEach((i, r) => rank[i] = r + 1);
+const css = name => VIZ.css(name);
+const fmt = (v, p) => v.toFixed(p == null ? 2 : p);
+function text(ctx, s, x, y, col, size, weight, align, base){
+  ctx.font = `${weight || 400} ${size}px Manrope, system-ui, sans-serif`; ctx.fillStyle = col;
+  ctx.textAlign = align || 'center'; ctx.textBaseline = base || 'middle'; ctx.fillText(s, x, y);
+}
+const stage = VIZ.mount(document.getElementById('c'), (ctx, W, H) => {
+  ctx.clearRect(0, 0, W, H);
+  const s1 = css('--s1'), dot = css('--dot'), ink = css('--ink'), ink2 = css('--ink-2'), muted = css('--muted'), line = css('--line');
+  const m = 14, slot = (W - 2 * m) / n, fs = Math.max(11, Math.min(16, slot * 0.24)), bw = slot * 0.3;
+  const X = i => m + slot * (i + 0.5);
+  if (view === 1){
+    const yb = H - 2.4 * fs - 10, top = 3.0 * fs, mx = Math.max(...DATA.change);
+    ctx.strokeStyle = line; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(m, yb); ctx.lineTo(W - m, yb); ctx.stroke();
+    DATA.tokens.forEach((t, i) => {
+      const h = (yb - top) * DATA.change[i] / mx;
+      ctx.fillStyle = s1; ctx.fillRect(X(i) - bw, yb - h, 2 * bw, h);
+      text(ctx, fmt(DATA.change[i], 3), X(i), yb - h - 0.8 * fs, ink2, fs * 0.85, 500);
+      if (rank[i]) text(ctx, '#' + rank[i], X(i), yb - h - 1.9 * fs, ink, fs * 0.9, 700);
+      text(ctx, t, X(i), yb + 1.0 * fs, stop.has(t) ? muted : ink, fs, stop.has(t) ? 400 : 600);
+    });
+    return;
+  }
+  const st = DATA.states[k], a0 = DATA.states[0].attr;
+  const mx = Math.max(...DATA.states.flatMap(x => x.attr.map(Math.abs)));
+  const top = 1.2 * fs, bot = H - 4.0 * fs - 6, y0 = top + (bot - top) * mx / (mx + 0.12), sc = (y0 - top) / mx;
+  ctx.strokeStyle = line; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(m, y0); ctx.lineTo(W - m, y0); ctx.stroke();
+  st.tokens.forEach((t, i) => {
+    for (const [v, col, dx] of [[a0[i], dot, -bw * 0.55], [st.attr[i], s1, bw * 0.55]]){
+      const h = v * sc; ctx.fillStyle = col;
+      ctx.fillRect(X(i) + dx - bw * 0.5, Math.min(y0, y0 - h), bw, Math.abs(h));
+    }
+    const changed = t !== DATA.tokens[i], ty = bot + 1.2 * fs;
+    text(ctx, t, X(i), ty, stop.has(t) ? muted : ink, fs, changed ? 700 : (stop.has(t) ? 400 : 600));
+    if (changed){
+      text(ctx, DATA.tokens[i], X(i), ty + 1.25 * fs, muted, fs * 0.85, 400);
+      const w = ctx.measureText(DATA.tokens[i]).width;
+      ctx.strokeStyle = muted; ctx.lineWidth = 1.2; ctx.beginPath();
+      ctx.moveTo(X(i) - w / 2, ty + 1.25 * fs); ctx.lineTo(X(i) + w / 2, ty + 1.25 * fs); ctx.stroke();
+    }
+    if (st.pos === i){
+      ctx.strokeStyle = css('--accent'); ctx.lineWidth = 2; ctx.setLineDash([5, 4]);
+      ctx.strokeRect(X(i) - slot * 0.46, top - 0.6 * fs, slot * 0.92, bot - top + 0.6 * fs + 3.2 * fs);
+      ctx.setLineDash([]);
+    }
+  });
+});
+function update(){
+  const st = DATA.states[k], last = DATA.states.length - 1;
+  document.getElementById('nav').style.display = view === 2 ? '' : 'none';
+  document.getElementById('chips').style.display = view === 2 ? '' : 'none';
+  document.getElementById('lg1').style.display = view === 1 ? '' : 'none';
+  document.getElementById('lg2').style.display = view === 2 ? '' : 'none';
+  document.getElementById('where').textContent = T.where(k, last);
+  document.getElementById('prev').disabled = k === 0; document.getElementById('next').disabled = k === last;
+  document.getElementById('rho').textContent = `${k}/${n} ≈ ${fmt(k / n)}`;
+  document.getElementById('d').textContent = fmt(st.d, 3);
+  document.getElementById('pcc').textContent = fmt(st.pcc, 3);
+  document.getElementById('f').textContent = fmt(st.f, 3);
+  let html = view === 1 ? T.step1 : (k === 0 ? T.start : T.pick(st));
+  if (view === 2 && k > 0) html += '<ul>' + st.cands.map(c => '<li>' + T.cand(c, c.word === st.chosen) + '</li>').join('') + '</ul>';
+  if (view === 2 && k === last) html += T.stop(last + 1, n, DATA.rho_max);
+  document.getElementById('note').innerHTML = html;
+  stage.redraw();
+}
+document.querySelectorAll('#tab .viz-tab').forEach(btn => btn.onclick = () => {
+  document.querySelectorAll('#tab .viz-tab').forEach(x => x.classList.remove('active'));
+  btn.classList.add('active'); view = +btn.dataset.v; update();
+});
+document.getElementById('prev').onclick = () => { k = Math.max(0, k - 1); update(); };
+document.getElementById('next').onclick = () => { k = Math.min(DATA.states.length - 1, k + 1); update(); };
+update();
+</script>
+</body>
+</html>

@@ -22,6 +22,7 @@ interpretability_cnn/            block "CNN-based models"
   bilinear/  channels/  receptive-field/
 explanation_attacks/             block "Attacks on explanations"
   geometry/  geodesic-distance, hessian-surfaces, level-set, relu-regions-3d, relu-softplus
+  text/      tef-steps
 EMBED.md        copy-paste iframe template
 STYLE.md        how to build visuals in one consistent style
 README.md
