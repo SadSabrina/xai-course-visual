@@ -16,7 +16,6 @@
 </style>
 </head>
 <body class="viz" data-palette="density">
-<!-- Числа посчитаны скриптом open_xai_platform/scripts/figures/viz_22_tef_steps.py (игрушечный классификатор, IG). -->
   <div class="ctrls" id="tab">
     <button class="viz-tab active" data-v="1">Step 1: token order</button>
     <button class="viz-tab" data-v="2">Step 2: synonym swaps</button>
@@ -48,6 +47,7 @@
 
 <script src="/xai-course-visual/assets/viz.js"></script>
 <script>
+// Числа посчитаны скриптом open_xai_platform/scripts/figures/viz_22_tef_steps.py (игрушечный классификатор, IG).
 const DATA = {"tokens": ["the", "acting", "is", "great", "and", "the", "plot", "is", "clever"], "stop": ["and", "is", "the"], "change": [0.0, 0.006, 0.0, 0.222, 0.0, 0.0, 0.01, 0.0, 0.07], "order": [3, 8, 6, 1, 4, 2, 7, 0, 5], "rho_max": 0.4, "states": [{"tokens": ["the", "acting", "is", "great", "and", "the", "plot", "is", "clever"], "attr": [0.003, -0.07, 0.005, 0.362, 0.015, 0.003, -0.087, 0.005, 0.222], "f": 0.508, "d": 0.0, "pcc": 1.0, "pos": null, "cands": []}, {"tokens": ["the", "acting", "is", "decent", "and", "the", "plot", "is", "clever"], "attr": [0.004, -0.066, 0.005, -0.064, 0.015, 0.004, -0.083, 0.005, 0.231], "f": 0.1, "d": 0.325, "pcc": 0.35, "pos": 3, "orig": "great", "chosen": "decent", "cands": [{"word": "excellent", "f": 0.587, "keep": true, "d": 0.002}, {"word": "fine", "f": 0.229, "keep": true, "d": 0.123}, {"word": "decent", "f": 0.1, "keep": true, "d": 0.325}]}, {"tokens": ["the", "acting", "is", "decent", "and", "the", "plot", "is", "witty"], "attr": [0.004, -0.065, 0.005, -0.063, 0.015, 0.004, -0.082, 0.005, 0.144], "f": 0.016, "d": 0.354, "pcc": 0.292, "pos": 8, "orig": "clever", "chosen": "witty", "cands": [{"word": "smart", "f": -0.029, "keep": false, "d": 0.384}, {"word": "witty", "f": 0.016, "keep": true, "d": 0.354}, {"word": "sharp", "f": -0.083, "keep": false, "d": 0.449}]}, {"tokens": ["the", "acting", "is", "decent", "and", "the", "story", "is", "witty"], "attr": [0.004, -0.066, 0.005, -0.064, 0.015, 0.004, 0.004, 0.005, 0.142], "f": 0.099, "d": 0.425, "pcc": 0.151, "pos": 6, "orig": "plot", "chosen": "story", "cands": [{"word": "story", "f": 0.099, "keep": true, "d": 0.425}, {"word": "storyline", "f": -0.074, "keep": false, "d": 0.319}]}]};
 const T = {
   where: (k, last) => k === 0 ? 'original text' : `swap ${k} of ${last}`,
