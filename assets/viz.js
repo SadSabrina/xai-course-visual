@@ -38,6 +38,7 @@ window.VIZ = (function(){
     new ResizeObserver(resize).observe(canvas);
     const mq = window.matchMedia('(prefers-color-scheme: dark)');
     (mq.addEventListener ? mq.addEventListener('change', paint) : mq.addListener(paint));
+    window.addEventListener('viz-theme', paint);  // тему сменил сайт (embed=site), см. site() ниже
     resize();
     return { redraw: paint, get W(){return W}, get H(){return H} };
   }
@@ -110,5 +111,45 @@ window.VIZ = (function(){
     ctx.globalAlpha=1;
   }
 
-  return { css, gaussian, mount, region, cloud, scatter, alpha, ring, arrow };
+  /* ---------- встраивание на сайт курса: ?embed=site&mod=<index>&theme=light|dark ----------
+     Цвет модуля — та же формула, что web/src/lib/moduleColor.ts сайта: восемь пастельных цветов
+     кругом по index % 8, оттенки из тона и насыщенности цвета. Меняется там — менять и здесь. */
+  const MODULE_COLORS = ['#c6e8ca','#edc8d6','#f5d9b3','#c2e4df','#d9cee7','#f1e7a9','#f4b5a2','#c5def0'];
+  function hsl(r, g, b){
+    const x=r/255, y=g/255, z=b/255, max=Math.max(x,y,z), min=Math.min(x,y,z), l=(max+min)/2;
+    if(max===min) return [0, 0, l*100];
+    const d=max-min, s=l>0.5 ? d/(2-max-min) : d/(max+min);
+    const h = max===x ? (y-z)/d+(y<z?6:0) : max===y ? (z-x)/d+2 : (x-y)/d+4;
+    return [h*60, s*100, l*100];
+  }
+  function moduleVars(index, dark){
+    const hex = MODULE_COLORS[index % MODULE_COLORS.length];
+    const rgb = [1,3,5].map(i => parseInt(hex.slice(i,i+2), 16));
+    const [h, s0] = hsl(...rgb), s = Math.max(s0, 45), sd = Math.min(s, 42);
+    if(dark) return { '--mod':`hsl(${h},${sd}%,21%)`, '--mod-soft':`hsla(${h},${sd}%,21%,0.55)`,
+      '--mod-line':`hsla(${h},${s}%,72%,0.3)`, '--mod-deep':`hsl(${h},${s}%,72%)`, '--mod-ink':`hsl(${h},${s}%,86%)` };
+    return { '--mod':hex, '--mod-soft':`rgb(${rgb.map(c => Math.round(255-(255-c)*0.35)).join(',')})`,
+      '--mod-line':`hsla(${h},${s}%,35%,0.28)`, '--mod-deep':`hsl(${h},${s}%,36%)`, '--mod-ink':`hsl(${h},${s}%,24%)` };
+  }
+  function site(){
+    const q = new URLSearchParams(location.search), root = document.documentElement;
+    if(q.get('embed') !== 'site') return;
+    root.dataset.embed = 'site';
+    const mod = q.get('mod');
+    function theme(t){
+      root.dataset.theme = t === 'dark' ? 'dark' : 'light';
+      if(mod !== null) for(const [k, v] of Object.entries(moduleVars(Number(mod), t === 'dark'))) root.style.setProperty(k, v);
+      window.dispatchEvent(new Event('viz-theme'));
+    }
+    theme(q.get('theme'));
+    // сайт присылает новую тему при переключении и получает высоту рисунка, чтобы iframe был без прокрутки
+    window.addEventListener('message', e => { if(e.data && e.data.type === 'xai-viz-theme') theme(e.data.theme); });
+    // высота body, а не scrollHeight корня: тот не бывает меньше окна, и iframe не сжался бы под рисунок
+    const tell = () => parent.postMessage({ type:'xai-viz-height', height: Math.ceil(document.body.getBoundingClientRect().height) }, '*');
+    new ResizeObserver(tell).observe(document.body);
+    tell();
+  }
+  site();
+
+  return { css, gaussian, mount, region, cloud, scatter, alpha, ring, arrow, moduleVars };
 })();

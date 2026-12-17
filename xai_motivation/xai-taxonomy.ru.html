@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Категоризация методов XAI</title>
+  <link rel="stylesheet" href="/xai-course-visual/assets/viz.css">
+  <style>
+.tx-root{justify-self:center;font-weight:600;padding:0.571em 1.286em;border:0.071em solid var(--frame);border-radius:var(--radius)}
+.tx{display:grid;gap:1.286em;justify-items:stretch}
+.tx-cols{display:grid;gap:1.143em;grid-template-columns:1fr 1.25fr}
+.tx-sub{display:grid;gap:0.857em;grid-template-columns:1fr 1fr;padding:0 1em 1em}
+.tx-sub h5{margin:0 0 0.571em;font-size:var(--fs-label);font-weight:600;color:var(--mod-ink)}
+.tx-list{display:grid;gap:0.429em;padding:0 1em 1em}
+.tx-sub .tx-list{padding:0}
+.tx-levels{padding:0 1em 1em;color:var(--ink-2);font-size:var(--fs-label)}
+.ax{display:grid;grid-template-columns:max-content 1fr;column-gap:1.429em;row-gap:1em;align-items:center}
+.ax-name{font-weight:600;color:var(--mod-ink)}
+.ax-line{display:grid;grid-template-columns:max-content 1fr max-content;align-items:center;gap:0.857em}
+.ax-line hr{border:0;border-top:0.071em solid var(--line);margin:0}
+.ax-pole{display:flex;align-items:center;gap:0.571em}
+.ax-pole.r{flex-direction:row-reverse;text-align:right}
+.ax-pole i{width:0.714em;height:0.714em;border-radius:50%;background:var(--mod-deep);flex:none}
+.ax-pole small{display:block;color:var(--ink-2);font-size:var(--fs-small)}
+.ot{width:100%;border-collapse:collapse;font-size:var(--fs-label)}
+.ot th,.ot td{padding:0.643em 0.857em;border-bottom:0.071em solid var(--line);text-align:left;vertical-align:top}
+.ot thead th{background:var(--mod-soft);color:var(--mod-ink);font-weight:600}
+.ot tbody th{font-weight:600;white-space:nowrap}
+.ot small{display:block;font-weight:400;color:var(--ink-2);font-size:var(--fs-small)}
+@media (max-width:560px){.tx-cols,.tx-sub{grid-template-columns:1fr}.ax{grid-template-columns:1fr}.ot tbody th{white-space:normal}}
+</style>
+</head>
+<!-- Сгенерировано scripts/figures/viz_01_schemes.py платформы open-xai; правки — там. -->
+<body class="viz" data-palette="site">
+<div class="viz-fig">
+<div class="tx">
+  <div class="tx-root">Методы XAI</div>
+  <div class="tx-cols">
+    <div class="viz-card"><h4>Прозрачные модели</h4><p class="note">понятны по устройству, объяснение не пристраивается</p><div class="tx-list"><div class="viz-chip">Линейная и логистическая регрессия</div><div class="viz-chip">Дерево решений</div><div class="viz-chip">Метод ближайших соседей</div><div class="viz-chip">Правиловые системы</div><div class="viz-chip">GAM</div><div class="viz-chip">Байесовские модели</div></div>
+      <p class="tx-levels">Три уровня прозрачности: simulatable · decomposable · algorithmic</p></div>
+    <div class="viz-card"><h4>Post-hoc объяснения</h4><p class="note">модель уже обучена, объяснение строится поверх</p>
+      <div class="tx-sub">
+        <div><h5>Model-agnostic</h5><div class="tx-list"><div class="viz-chip">Упрощение модели</div><div class="viz-chip">Важность признаков</div><div class="viz-chip">Визуализация</div><div class="viz-chip">Локальные объяснения</div></div></div>
+        <div><h5>Model-specific</h5><div class="tx-list"><div class="viz-chip">Ансамбли деревьев</div><div class="viz-chip">SVM</div><div class="viz-chip">Нейросети: полносвязные, CNN, RNN</div></div></div>
+      </div></div>
+  </div>
+</div>
+</div>
+<script src="/xai-course-visual/assets/viz.js"></script>
+</body>
+</html>
