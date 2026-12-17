@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Attention of the current token i: the query is compared with the keys of previous tokens, softmax gives the attention weights, and the output is the weighted sum of the values</title>
+  <link rel="stylesheet" href="/xai-course-visual/assets/viz.css">
+  <style>
+.viz-fig svg .ax{stroke:var(--ink-2);stroke-width:1}
+.viz-fig svg .grid{stroke:var(--line);stroke-width:1}
+.viz-fig svg .tick{fill:var(--ink-2);font-size:var(--fs-small)}
+.viz-fig svg .lab{fill:var(--ink-2);font-size:var(--fs-label)}
+.viz-fig svg .ttl{fill:var(--ink);font-size:var(--fs-label);font-weight:600}
+.viz-fig svg .txt{fill:var(--ink);font-size:var(--fs-label)}
+.viz-fig svg .sm{fill:var(--ink-2);font-size:var(--fs-small)}
+.viz-fig svg .ln-s1{stroke:var(--s1);fill:none;stroke-width:2}
+.viz-fig svg .ln-s2{stroke:var(--s2);fill:none;stroke-width:2}
+.viz-fig svg .ln-mod{stroke:var(--mod-deep);fill:none;stroke-width:2}
+.viz-fig svg .ln-muted{stroke:var(--dot);fill:none;stroke-width:1.5}
+.viz-fig svg .ln-ink{stroke:var(--s3);fill:none;stroke-width:1.5}
+.viz-fig svg .dash{stroke-dasharray:6 5}
+.viz-fig svg .f-s1{fill:var(--s1)} .viz-fig svg .f-s2{fill:var(--s2)} .viz-fig svg .f-mod{fill:var(--mod-deep)}
+.viz-fig svg .f-muted{fill:var(--dot)} .viz-fig svg .f-ink{fill:var(--s3)}
+.viz-fig svg .f-s1-soft{fill:var(--s1);fill-opacity:.14} .viz-fig svg .f-s2-soft{fill:var(--s2);fill-opacity:.16}
+.viz-fig svg .f-mod-soft{fill:var(--mod-soft)} .viz-fig svg .f-surface{fill:var(--surface)}
+.viz-fig svg .ring{stroke:var(--surface);stroke-width:1.5}
+.viz-fig svg .box{fill:var(--surface);stroke:var(--frame);stroke-width:1}
+.viz-fig svg .box-mod{fill:var(--mod-soft);stroke:var(--mod-line);stroke-width:1}
+:root[data-theme="dark"] .viz-fig svg .box-mod{stroke:var(--mod-deep)}  /* в темной теме --mod-line почти не видна на темной карточке */
+.viz-fig svg .box-s1{fill:var(--s1);fill-opacity:.12;stroke:var(--s1);stroke-width:1.2}
+.viz-fig svg .box-s2{fill:var(--s2);fill-opacity:.14;stroke:var(--s2);stroke-width:1.2}
+.viz-fig svg .arrow{stroke:var(--ink-2);stroke-width:1.4;fill:none}
+.viz-fig svg .arrow-mod{stroke:var(--mod-deep);stroke-width:1.6;fill:none}
+.viz-fig svg .arrow-s2{stroke:var(--s2);stroke-width:1.6;fill:none}
+.viz-fig .viz-legend{margin-top:.6em}
+.viz-fig .viz-legend .swatch.s1{background:var(--s1)} .viz-fig .viz-legend .swatch.s2{background:var(--s2)}
+.viz-fig .viz-legend .swatch.mod{background:var(--mod-deep)} .viz-fig .viz-legend .swatch.muted{background:var(--dot)}
+.viz-fig .viz-legend .swatch.ink{background:var(--s3)}
+
+.viz-fig svg .bt{fill:var(--ink);font-size:var(--fs-small)}
+.viz-fig svg .thick{stroke-width:3.2}
+.viz-fig svg .plus{fill:var(--surface);stroke:var(--mod-deep);stroke-width:1.6}
+.viz-fig svg .frame{fill:none;stroke:var(--frame);stroke-width:1.2;stroke-dasharray:6 5}
+.viz-fig svg .lay{fill:var(--mod-soft);stroke:var(--mod-deep);stroke-width:1}
+.viz-fig svg .lay-in{fill:var(--surface);stroke:var(--ink-2);stroke-width:1}
+.viz-fig svg .big{font-size:var(--fs-body);font-weight:600;fill:var(--ink)}
+</style>
+</head>
+<!-- Сгенерировано scripts/figures/viz_28_transformer_inside.py платформы open-xai; правки — там. -->
+<body class="viz" data-palette="site">
+<div class="viz-fig">
+<svg viewBox="0 0 744 372" role="img" aria-label="Attention of the current token i: the query is compared with the keys of previous tokens, softmax gives the attention weights, and the output is the weighted sum of the values"><defs>
+  <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--ink-2)"/></marker>
+  <marker id="ah-mod" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--mod-deep)"/></marker>
+  <marker id="ah-s2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--s2)"/></marker>
+</defs><text x="96.8" y="349.1" text-anchor="middle" class="txt">The</text><rect x="59.6" y="285.2" width="74.4" height="34.1" rx="8" class="box-mod"/><text x="96.8" y="307.2" text-anchor="middle" class="txt"><tspan dy="0" style="font-style:italic">k</tspan><tspan dy="4" style="font-style:italic;font-size:var(--fs-small)">1</tspan></text><rect x="59.6" y="241.8" width="74.4" height="34.1" rx="8" class="box-mod"/><text x="96.8" y="263.9" text-anchor="middle" class="txt"><tspan dy="0" style="font-style:italic">v</tspan><tspan dy="4" style="font-style:italic;font-size:var(--fs-small)">1</tspan></text><rect x="68.9" y="209.0" width="55.8" height="8.0" rx="2" class="f-s1"/><text x="96.8" y="234.4" text-anchor="middle" class="sm">α = 0.05</text><text x="233.2" y="349.1" text-anchor="middle" class="txt">cat</text><rect x="196.0" y="285.2" width="74.4" height="34.1" rx="8" class="box-mod"/><text x="233.2" y="307.2" text-anchor="middle" class="txt"><tspan dy="0" style="font-style:italic">k</tspan><tspan dy="4" style="font-style:italic;font-size:var(--fs-small)">2</tspan></text><rect x="196.0" y="241.8" width="74.4" height="34.1" rx="8" class="box-mod"/><text x="233.2" y="263.9" text-anchor="middle" class="txt"><tspan dy="0" style="font-style:italic">v</tspan><tspan dy="4" style="font-style:italic;font-size:var(--fs-small)">2</tspan></text><rect x="205.3" y="117.8" width="55.8" height="99.2" rx="2" class="f-s1"/><text x="233.2" y="234.4" text-anchor="middle" class="sm">α = 0.62</text><text x="369.6" y="349.1" text-anchor="middle" class="txt">sat</text><rect x="332.4" y="285.2" width="74.4" height="34.1" rx="8" class="box-mod"/><text x="369.6" y="307.2" text-anchor="middle" class="txt"><tspan dy="0" style="font-style:italic">k</tspan><tspan dy="4" style="font-style:italic;font-size:var(--fs-small)">3</tspan></text><rect x="332.4" y="241.8" width="74.4" height="34.1" rx="8" class="box-mod"/><text x="369.6" y="263.9" text-anchor="middle" class="txt"><tspan dy="0" style="font-style:italic">v</tspan><tspan dy="4" style="font-style:italic;font-size:var(--fs-small)">3</tspan></text><rect x="341.7" y="204.2" width="55.8" height="12.8" rx="2" class="f-s1"/><text x="369.6" y="234.4" text-anchor="middle" class="sm">α = 0.08</text><text x="506.0" y="349.1" text-anchor="middle" class="txt">on</text><rect x="468.8" y="285.2" width="74.4" height="34.1" rx="8" class="box-mod"/><text x="506.0" y="307.2" text-anchor="middle" class="txt"><tspan dy="0" style="font-style:italic">k</tspan><tspan dy="4" style="font-style:italic;font-size:var(--fs-small)">4</tspan></text><rect x="468.8" y="241.8" width="74.4" height="34.1" rx="8" class="box-mod"/><text x="506.0" y="263.9" text-anchor="middle" class="txt"><tspan dy="0" style="font-style:italic">v</tspan><tspan dy="4" style="font-style:italic;font-size:var(--fs-small)">4</tspan></text><rect x="478.1" y="201.0" width="55.8" height="16.0" rx="2" class="f-s1"/><text x="506.0" y="234.4" text-anchor="middle" class="sm">α = 0.10</text><text x="642.4" y="349.1" text-anchor="middle" class="big">it</text><rect x="605.2" y="285.2" width="74.4" height="34.1" rx="8" class="box-mod"/><text x="642.4" y="307.2" text-anchor="middle" class="txt"><tspan dy="0" style="font-style:italic">k</tspan><tspan dy="4" style="font-style:italic;font-size:var(--fs-small)">5</tspan></text><rect x="605.2" y="241.8" width="74.4" height="34.1" rx="8" class="box-mod"/><text x="642.4" y="263.9" text-anchor="middle" class="txt"><tspan dy="0" style="font-style:italic">v</tspan><tspan dy="4" style="font-style:italic;font-size:var(--fs-small)">5</tspan></text><rect x="614.5" y="193.0" width="55.8" height="24.0" rx="2" class="f-s1"/><text x="642.4" y="234.4" text-anchor="middle" class="sm">α = 0.15</text><rect x="605.2" y="18.6" width="74.4" height="34.1" rx="8" class="box-mod"/><text x="642.4" y="40.7" text-anchor="middle" class="txt"><tspan dy="0" style="font-style:italic">q</tspan><tspan dy="4" style="font-style:italic;font-size:var(--fs-small)">5</tspan></text><text x="595.9" y="40.7" text-anchor="end" class="sm">query of the current token</text><text x="16.2" y="29.8" text-anchor="start" class="txt"><tspan dy="0">weights</tspan></text><text x="16.2" y="54.6" text-anchor="start" class="txt"><tspan dy="0" style="font-style:italic">α</tspan><tspan dy="4" style="font-style:italic;font-size:var(--fs-small)">ij</tspan><tspan dy="-4"> = softmax</tspan><tspan dy="4" style="font-style:italic;font-size:var(--fs-small)">j</tspan><tspan dy="-4">(</tspan><tspan dy="0" style="font-style:italic">q</tspan><tspan dy="4" style="font-style:italic;font-size:var(--fs-small)">i</tspan><tspan dy="-4"> · </tspan><tspan dy="0" style="font-style:italic">k</tspan><tspan dy="4" style="font-style:italic;font-size:var(--fs-small)">j</tspan><tspan dy="-4"> / √</tspan><tspan dy="0" style="font-style:italic">d</tspan><tspan dy="4" style="font-style:italic;font-size:var(--fs-small)">k</tspan><tspan dy="-4">)</tspan></text><rect x="90.6" y="68.2" width="582.8" height="37.2" rx="8" class="box-mod"/><text x="382.0" y="91.8" text-anchor="middle" class="txt"><tspan dy="0">output  </tspan><tspan dy="0" style="font-style:italic">o</tspan><tspan dy="4" style="font-style:italic;font-size:var(--fs-small)">i</tspan><tspan dy="-4"> = Σ</tspan><tspan dy="4" style="font-style:italic;font-size:var(--fs-small)">j ≤ i</tspan><tspan dy="-4" style="font-style:italic"> α</tspan><tspan dy="4" style="font-style:italic;font-size:var(--fs-small)">ij</tspan><tspan dy="-4" style="font-style:italic"> v</tspan><tspan dy="4" style="font-style:italic;font-size:var(--fs-small)">j</tspan><tspan dy="-4"> — a weighted sum of values</tspan></text></svg>
+</div>
+<script src="/xai-course-visual/assets/viz.js"></script>
+</body>
+</html>

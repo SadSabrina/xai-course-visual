@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Путь токенов промпта через трансформер-декодер: токенизация, эмбеддинги с позиционным кодированием, блоки внимания и MLP с прибавлением в residual stream, выходная голова и выбор следующего токена</title>
+  <link rel="stylesheet" href="/xai-course-visual/assets/viz.css">
+  <style>
+.viz-fig svg .ax{stroke:var(--ink-2);stroke-width:1}
+.viz-fig svg .grid{stroke:var(--line);stroke-width:1}
+.viz-fig svg .tick{fill:var(--ink-2);font-size:var(--fs-small)}
+.viz-fig svg .lab{fill:var(--ink-2);font-size:var(--fs-label)}
+.viz-fig svg .ttl{fill:var(--ink);font-size:var(--fs-label);font-weight:600}
+.viz-fig svg .txt{fill:var(--ink);font-size:var(--fs-label)}
+.viz-fig svg .sm{fill:var(--ink-2);font-size:var(--fs-small)}
+.viz-fig svg .ln-s1{stroke:var(--s1);fill:none;stroke-width:2}
+.viz-fig svg .ln-s2{stroke:var(--s2);fill:none;stroke-width:2}
+.viz-fig svg .ln-mod{stroke:var(--mod-deep);fill:none;stroke-width:2}
+.viz-fig svg .ln-muted{stroke:var(--dot);fill:none;stroke-width:1.5}
+.viz-fig svg .ln-ink{stroke:var(--s3);fill:none;stroke-width:1.5}
+.viz-fig svg .dash{stroke-dasharray:6 5}
+.viz-fig svg .f-s1{fill:var(--s1)} .viz-fig svg .f-s2{fill:var(--s2)} .viz-fig svg .f-mod{fill:var(--mod-deep)}
+.viz-fig svg .f-muted{fill:var(--dot)} .viz-fig svg .f-ink{fill:var(--s3)}
+.viz-fig svg .f-s1-soft{fill:var(--s1);fill-opacity:.14} .viz-fig svg .f-s2-soft{fill:var(--s2);fill-opacity:.16}
+.viz-fig svg .f-mod-soft{fill:var(--mod-soft)} .viz-fig svg .f-surface{fill:var(--surface)}
+.viz-fig svg .ring{stroke:var(--surface);stroke-width:1.5}
+.viz-fig svg .box{fill:var(--surface);stroke:var(--frame);stroke-width:1}
+.viz-fig svg .box-mod{fill:var(--mod-soft);stroke:var(--mod-line);stroke-width:1}
+:root[data-theme="dark"] .viz-fig svg .box-mod{stroke:var(--mod-deep)}  /* в темной теме --mod-line почти не видна на темной карточке */
+.viz-fig svg .box-s1{fill:var(--s1);fill-opacity:.12;stroke:var(--s1);stroke-width:1.2}
+.viz-fig svg .box-s2{fill:var(--s2);fill-opacity:.14;stroke:var(--s2);stroke-width:1.2}
+.viz-fig svg .arrow{stroke:var(--ink-2);stroke-width:1.4;fill:none}
+.viz-fig svg .arrow-mod{stroke:var(--mod-deep);stroke-width:1.6;fill:none}
+.viz-fig svg .arrow-s2{stroke:var(--s2);stroke-width:1.6;fill:none}
+.viz-fig .viz-legend{margin-top:.6em}
+.viz-fig .viz-legend .swatch.s1{background:var(--s1)} .viz-fig .viz-legend .swatch.s2{background:var(--s2)}
+.viz-fig .viz-legend .swatch.mod{background:var(--mod-deep)} .viz-fig .viz-legend .swatch.muted{background:var(--dot)}
+.viz-fig .viz-legend .swatch.ink{background:var(--s3)}
+
+.viz-fig svg .bt{fill:var(--ink);font-size:var(--fs-small)}
+.viz-fig svg .thick{stroke-width:3.2}
+.viz-fig svg .plus{fill:var(--surface);stroke:var(--mod-deep);stroke-width:1.6}
+.viz-fig svg .frame{fill:none;stroke:var(--frame);stroke-width:1.2;stroke-dasharray:6 5}
+.viz-fig svg .lay{fill:var(--mod-soft);stroke:var(--mod-deep);stroke-width:1}
+.viz-fig svg .lay-in{fill:var(--surface);stroke:var(--ink-2);stroke-width:1}
+.viz-fig svg .big{font-size:var(--fs-body);font-weight:600;fill:var(--ink)}
+</style>
+</head>
+<!-- Сгенерировано scripts/figures/viz_28_transformer_inside.py платформы open-xai; правки — там. -->
+<body class="viz" data-palette="site">
+<div class="viz-fig">
+<svg viewBox="0 0 744 268" role="img" aria-label="Путь токенов промпта через трансформер-декодер: токенизация, эмбеддинги с позиционным кодированием, блоки внимания и MLP с прибавлением в residual stream, выходная голова и выбор следующего токена"><defs>
+  <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--ink-2)"/></marker>
+  <marker id="ah-mod" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--mod-deep)"/></marker>
+  <marker id="ah-s2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--s2)"/></marker>
+</defs><text x="11.8" y="19.2" text-anchor="start" class="big">&quot;Prove that pi&quot;</text><rect x="14.4" y="40.2" width="104.0" height="46.8" rx="8" class="box"/><text x="66.4" y="60.6" text-anchor="middle" class="bt">Токенизация</text><text x="66.4" y="76.6" text-anchor="middle" class="bt">текст → id токенов</text><line x1="66.4" y1="27.2" x2="66.4" y2="39.2" class="arrow" marker-end="url(#ah)"/><rect x="14.4" y="113.0" width="104.0" height="67.6" rx="8" class="box-mod"/><text x="66.4" y="135.8" text-anchor="middle" class="bt">Эмбеддинг</text><text x="66.4" y="151.8" text-anchor="middle" class="bt">+ позиционное</text><text x="66.4" y="167.8" text-anchor="middle" class="bt">кодирование</text><line x1="66.4" y1="88.0" x2="66.4" y2="112.0" class="arrow" marker-end="url(#ah)"/><rect x="139.2" y="11.6" width="364.0" height="231.4" rx="0" class="frame"/><text x="321.2" y="29.6" text-anchor="middle" class="sm">Слой трансформера, повторяется L раз</text><line x1="118.4" y1="146.8" x2="524.0" y2="146.8" class="ln-mod thick"/><line x1="503.2" y1="146.8" x2="525.6" y2="146.8" class="arrow-mod" marker-end="url(#ah-mod)"/><text x="147.0" y="168.4" text-anchor="start" class="sm">residual stream</text><line x1="175.6" y1="146.8" x2="175.6" y2="82.8" class="arrow-mod" marker-end="url(#ah-mod)"/><rect x="160.0" y="45.4" width="67.6" height="36.4" rx="8" class="box"/><text x="193.8" y="68.6" text-anchor="middle" class="bt">Norm</text><line x1="228.6" y1="63.6" x2="242.2" y2="63.6" class="arrow" marker-end="url(#ah)"/><rect x="243.2" y="45.4" width="93.6" height="36.4" rx="8" class="box-mod"/><text x="290.0" y="68.6" text-anchor="middle" class="bt">Self-attention</text><line x1="337.8" y1="63.6" x2="357.6" y2="63.6" class="ln-mod"/><line x1="357.6" y1="63.6" x2="357.6" y2="136.4" class="arrow-mod" marker-end="url(#ah-mod)"/><line x1="378.4" y1="146.8" x2="378.4" y2="192.6" class="arrow-mod" marker-end="url(#ah-mod)"/><rect x="344.6" y="193.6" width="67.6" height="36.4" rx="8" class="box"/><text x="378.4" y="216.8" text-anchor="middle" class="bt">Norm</text><line x1="413.2" y1="211.8" x2="419.0" y2="211.8" class="arrow" marker-end="url(#ah)"/><rect x="420.0" y="193.6" width="52.0" height="36.4" rx="8" class="box-mod"/><text x="446.0" y="216.8" text-anchor="middle" class="bt">MLP</text><line x1="473.0" y1="211.8" x2="485.0" y2="211.8" class="ln-mod"/><line x1="485.0" y1="211.8" x2="485.0" y2="157.2" class="arrow-mod" marker-end="url(#ah-mod)"/><circle cx="357.6" cy="146.8" r="9.4" class="plus"/><text x="357.6" y="151.8" text-anchor="middle" class="ttl">+</text><circle cx="485.0" cy="146.8" r="9.4" class="plus"/><text x="485.0" y="151.8" text-anchor="middle" class="ttl">+</text><rect x="526.6" y="115.6" width="88.4" height="62.4" rx="8" class="box-mod"/><text x="570.8" y="135.8" text-anchor="middle" class="bt">Выходная</text><text x="570.8" y="151.8" text-anchor="middle" class="bt">голова</text><text x="570.8" y="167.8" text-anchor="middle" class="bt">(unembedding)</text><line x1="616.0" y1="146.8" x2="625.4" y2="146.8" class="arrow" marker-end="url(#ah)"/><text x="628.0" y="123.2" text-anchor="start" class="txt">P(&quot; is&quot;) = 35%</text><text x="628.0" y="151.8" text-anchor="start" class="sm">P(&quot;&#x27;s&quot;) = 4%</text><text x="628.0" y="180.4" text-anchor="start" class="sm">P(&quot; has&quot;) = 4%</text><text x="628.0" y="211.6" text-anchor="start" class="ttl">выбор → &quot; is&quot;</text></svg>
+</div>
+<script src="/xai-course-visual/assets/viz.js"></script>
+</body>
+</html>

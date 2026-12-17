@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Схема окклюзии: сетка семь на семь, по ней проходят три положения окна три на три с шагом два; в клетках, попавших сразу в два окна, стоит число два — это k из формулы усреднения</title>
+  <link rel="stylesheet" href="/xai-course-visual/assets/viz.css">
+  <style>
+.viz-fig svg .ax{stroke:var(--ink-2);stroke-width:1}
+.viz-fig svg .grid{stroke:var(--line);stroke-width:1}
+.viz-fig svg .tick{fill:var(--ink-2);font-size:var(--fs-small)}
+.viz-fig svg .lab{fill:var(--ink-2);font-size:var(--fs-label)}
+.viz-fig svg .ttl{fill:var(--ink);font-size:var(--fs-label);font-weight:600}
+.viz-fig svg .txt{fill:var(--ink);font-size:var(--fs-label)}
+.viz-fig svg .sm{fill:var(--ink-2);font-size:var(--fs-small)}
+.viz-fig svg .ln-s1{stroke:var(--s1);fill:none;stroke-width:2}
+.viz-fig svg .ln-s2{stroke:var(--s2);fill:none;stroke-width:2}
+.viz-fig svg .ln-mod{stroke:var(--mod-deep);fill:none;stroke-width:2}
+.viz-fig svg .ln-muted{stroke:var(--dot);fill:none;stroke-width:1.5}
+.viz-fig svg .ln-ink{stroke:var(--s3);fill:none;stroke-width:1.5}
+.viz-fig svg .dash{stroke-dasharray:6 5}
+.viz-fig svg .f-s1{fill:var(--s1)} .viz-fig svg .f-s2{fill:var(--s2)} .viz-fig svg .f-mod{fill:var(--mod-deep)}
+.viz-fig svg .f-muted{fill:var(--dot)} .viz-fig svg .f-ink{fill:var(--s3)}
+.viz-fig svg .f-s1-soft{fill:var(--s1);fill-opacity:.14} .viz-fig svg .f-s2-soft{fill:var(--s2);fill-opacity:.16}
+.viz-fig svg .f-mod-soft{fill:var(--mod-soft)} .viz-fig svg .f-surface{fill:var(--surface)}
+.viz-fig svg .ring{stroke:var(--surface);stroke-width:1.5}
+.viz-fig svg .box{fill:var(--surface);stroke:var(--frame);stroke-width:1}
+.viz-fig svg .box-mod{fill:var(--mod-soft);stroke:var(--mod-line);stroke-width:1}
+:root[data-theme="dark"] .viz-fig svg .box-mod{stroke:var(--mod-deep)}  /* в темной теме --mod-line почти не видна на темной карточке */
+.viz-fig svg .box-s1{fill:var(--s1);fill-opacity:.12;stroke:var(--s1);stroke-width:1.2}
+.viz-fig svg .box-s2{fill:var(--s2);fill-opacity:.14;stroke:var(--s2);stroke-width:1.2}
+.viz-fig svg .arrow{stroke:var(--ink-2);stroke-width:1.4;fill:none}
+.viz-fig svg .arrow-mod{stroke:var(--mod-deep);stroke-width:1.6;fill:none}
+.viz-fig svg .arrow-s2{stroke:var(--s2);stroke-width:1.6;fill:none}
+.viz-fig .viz-legend{margin-top:.6em}
+.viz-fig .viz-legend .swatch.s1{background:var(--s1)} .viz-fig .viz-legend .swatch.s2{background:var(--s2)}
+.viz-fig .viz-legend .swatch.mod{background:var(--mod-deep)} .viz-fig .viz-legend .swatch.muted{background:var(--dot)}
+.viz-fig .viz-legend .swatch.ink{background:var(--s3)}
+
+.viz-fig svg .mth{fill:var(--ink);font-size:var(--fs-body)}
+.viz-fig svg .fr{fill:none;stroke:var(--ink-2);stroke-width:1}
+.viz-fig svg .fr-bold{fill:none;stroke:var(--ink);stroke-width:2.4}
+.viz-fig svg .cellg{fill:none;stroke:var(--line);stroke-width:1}
+</style>
+</head>
+<!-- Сгенерировано scripts/figures/viz_21_perturbation.py платформы open-xai; правки — там. -->
+<body class="viz" data-palette="site">
+<div class="viz-fig">
+<svg viewBox="0 0 744 347" role="img" aria-label="Окклюзия: окно идет с шагом меньше своего размера"><defs>
+  <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--ink-2)"/></marker>
+  <marker id="ah-mod" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--mod-deep)"/></marker>
+  <marker id="ah-s2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--s2)"/></marker>
+</defs><rect x="47.7" y="27.0" width="32.9" height="32.9" rx="0" class="cellg"/><rect x="80.6" y="27.0" width="32.9" height="32.9" rx="0" class="cellg"/><rect x="113.4" y="27.0" width="32.9" height="32.9" rx="0" class="cellg"/><rect x="146.3" y="27.0" width="32.9" height="32.9" rx="0" class="cellg"/><rect x="179.1" y="27.0" width="32.9" height="32.9" rx="0" class="cellg"/><rect x="212.0" y="27.0" width="32.9" height="32.9" rx="0" class="cellg"/><rect x="244.9" y="27.0" width="32.9" height="32.9" rx="0" class="cellg"/><rect x="47.7" y="59.9" width="32.9" height="32.9" rx="0" class="cellg"/><rect x="80.6" y="59.9" width="32.9" height="32.9" rx="0" class="cellg"/><rect x="113.4" y="59.9" width="32.9" height="32.9" rx="0" class="cellg"/><rect x="146.3" y="59.9" width="32.9" height="32.9" rx="0" class="cellg"/><rect x="179.1" y="59.9" width="32.9" height="32.9" rx="0" class="cellg"/><rect x="212.0" y="59.9" width="32.9" height="32.9" rx="0" class="cellg"/><rect x="244.9" y="59.9" width="32.9" height="32.9" rx="0" class="cellg"/><rect x="47.7" y="92.8" width="32.9" height="32.9" rx="0" class="cellg"/><rect x="80.6" y="92.8" width="32.9" height="32.9" rx="0" class="cellg"/><rect x="113.4" y="92.8" width="32.9" height="32.9" rx="0" class="cellg"/><rect x="146.3" y="92.8" width="32.9" height="32.9" rx="0" class="cellg"/><rect x="179.1" y="92.8" width="32.9" height="32.9" rx="0" class="cellg"/><rect x="212.0" y="92.8" width="32.9" height="32.9" rx="0" class="cellg"/><rect x="244.9" y="92.8" width="32.9" height="32.9" rx="0" class="cellg"/><rect x="47.7" y="125.6" width="32.9" height="32.9" rx="0" class="cellg"/><rect x="80.6" y="125.6" width="32.9" height="32.9" rx="0" class="cellg"/><rect x="113.4" y="125.6" width="32.9" height="32.9" rx="0" class="cellg"/><rect x="146.3" y="125.6" width="32.9" height="32.9" rx="0" class="cellg"/><rect x="179.1" y="125.6" width="32.9" height="32.9" rx="0" class="cellg"/><rect x="212.0" y="125.6" width="32.9" height="32.9" rx="0" class="cellg"/><rect x="244.9" y="125.6" width="32.9" height="32.9" rx="0" class="cellg"/><rect x="47.7" y="158.5" width="32.9" height="32.9" rx="0" class="cellg"/><rect x="80.6" y="158.5" width="32.9" height="32.9" rx="0" class="cellg"/><rect x="113.4" y="158.5" width="32.9" height="32.9" rx="0" class="cellg"/><rect x="146.3" y="158.5" width="32.9" height="32.9" rx="0" class="cellg"/><rect x="179.1" y="158.5" width="32.9" height="32.9" rx="0" class="cellg"/><rect x="212.0" y="158.5" width="32.9" height="32.9" rx="0" class="cellg"/><rect x="244.9" y="158.5" width="32.9" height="32.9" rx="0" class="cellg"/><rect x="47.7" y="191.3" width="32.9" height="32.9" rx="0" class="cellg"/><rect x="80.6" y="191.3" width="32.9" height="32.9" rx="0" class="cellg"/><rect x="113.4" y="191.3" width="32.9" height="32.9" rx="0" class="cellg"/><rect x="146.3" y="191.3" width="32.9" height="32.9" rx="0" class="cellg"/><rect x="179.1" y="191.3" width="32.9" height="32.9" rx="0" class="cellg"/><rect x="212.0" y="191.3" width="32.9" height="32.9" rx="0" class="cellg"/><rect x="244.9" y="191.3" width="32.9" height="32.9" rx="0" class="cellg"/><rect x="47.7" y="224.2" width="32.9" height="32.9" rx="0" class="cellg"/><rect x="80.6" y="224.2" width="32.9" height="32.9" rx="0" class="cellg"/><rect x="113.4" y="224.2" width="32.9" height="32.9" rx="0" class="cellg"/><rect x="146.3" y="224.2" width="32.9" height="32.9" rx="0" class="cellg"/><rect x="179.1" y="224.2" width="32.9" height="32.9" rx="0" class="cellg"/><rect x="212.0" y="224.2" width="32.9" height="32.9" rx="0" class="cellg"/><rect x="244.9" y="224.2" width="32.9" height="32.9" rx="0" class="cellg"/><rect x="47.7" y="59.9" width="98.6" height="98.6" rx="0" class="box-s1"/><text x="97.0" y="16.6" text-anchor="middle" class="ttl">1</text><rect x="113.4" y="59.9" width="98.6" height="98.6" rx="0" class="box-s2"/><text x="162.7" y="16.6" text-anchor="middle" class="ttl">2</text><rect x="179.1" y="59.9" width="98.6" height="98.6" class="ln-ink dash" style="stroke-width:1.8"/><text x="228.4" y="16.6" text-anchor="middle" class="ttl">3</text><rect x="113.4" y="59.9" width="32.9" height="32.9" rx="0" class="fr-bold"/><text x="129.9" y="81.3" text-anchor="middle" class="ttl">2</text><rect x="113.4" y="92.8" width="32.9" height="32.9" rx="0" class="fr-bold"/><text x="129.9" y="114.2" text-anchor="middle" class="ttl">2</text><rect x="113.4" y="125.6" width="32.9" height="32.9" rx="0" class="fr-bold"/><text x="129.9" y="147.0" text-anchor="middle" class="ttl">2</text><rect x="179.1" y="59.9" width="32.9" height="32.9" rx="0" class="fr-bold"/><text x="195.6" y="81.3" text-anchor="middle" class="ttl">2</text><rect x="179.1" y="92.8" width="32.9" height="32.9" rx="0" class="fr-bold"/><text x="195.6" y="114.2" text-anchor="middle" class="ttl">2</text><rect x="179.1" y="125.6" width="32.9" height="32.9" rx="0" class="fr-bold"/><text x="195.6" y="147.0" text-anchor="middle" class="ttl">2</text><text x="304.2" y="50.0" text-anchor="start" class="lab">цифра сверху — номер положения окна</text><text x="304.2" y="95.0" text-anchor="start" class="txt">число в клетке — сколько окон ее накрыли,</text><text x="304.2" y="113.0" text-anchor="start" class="txt">это и есть k из формулы</text><text x="304.2" y="160.2" text-anchor="start" class="sm">Окно 3 × 3, шаг 2. Соседние окна делят один столбец,</text><text x="304.2" y="176.2" text-anchor="start" class="sm">поэтому пиксель попадает сразу в несколько регионов</text><text x="304.2" y="192.2" text-anchor="start" class="sm">R₁, …, Rₖ, и атрибуцию ему приходится усреднять.</text><text x="371.0" y="326.6" text-anchor="middle" class="mth">Occ<tspan dy="0.3em" style="font-size:var(--fs-small)">i</tspan><tspan dy="-0.3em">​</tspan>(x) = (1/k) Σ<tspan dy="0.3em" style="font-size:var(--fs-small)">j=1</tspan><tspan dy="-0.3em">​</tspan><tspan dy="-0.45em" style="font-size:var(--fs-small)">k</tspan><tspan dy="0.45em">​</tspan> (f(x) − f(x<tspan dy="-0.45em" style="font-size:var(--fs-small)">(R<tspan dy="0.3em">j</tspan><tspan dy="-0.3em">​</tspan>→b)</tspan><tspan dy="0.45em">​</tspan>))</text></svg>
+</div>
+<script src="/xai-course-visual/assets/viz.js"></script>
+</body>
+</html>

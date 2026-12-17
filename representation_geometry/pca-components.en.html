@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Scatter ellipse of a point cloud in the axes x1 and x2: the first principal component along the long axis, the second perpendicular to it</title>
+  <link rel="stylesheet" href="/xai-course-visual/assets/viz.css">
+  <style>
+.viz-fig svg .ax{stroke:var(--ink-2);stroke-width:1}
+.viz-fig svg .grid{stroke:var(--line);stroke-width:1}
+.viz-fig svg .tick{fill:var(--ink-2);font-size:var(--fs-small)}
+.viz-fig svg .lab{fill:var(--ink-2);font-size:var(--fs-label)}
+.viz-fig svg .ttl{fill:var(--ink);font-size:var(--fs-label);font-weight:600}
+.viz-fig svg .txt{fill:var(--ink);font-size:var(--fs-label)}
+.viz-fig svg .sm{fill:var(--ink-2);font-size:var(--fs-small)}
+.viz-fig svg .ln-s1{stroke:var(--s1);fill:none;stroke-width:2}
+.viz-fig svg .ln-s2{stroke:var(--s2);fill:none;stroke-width:2}
+.viz-fig svg .ln-mod{stroke:var(--mod-deep);fill:none;stroke-width:2}
+.viz-fig svg .ln-muted{stroke:var(--dot);fill:none;stroke-width:1.5}
+.viz-fig svg .ln-ink{stroke:var(--s3);fill:none;stroke-width:1.5}
+.viz-fig svg .dash{stroke-dasharray:6 5}
+.viz-fig svg .f-s1{fill:var(--s1)} .viz-fig svg .f-s2{fill:var(--s2)} .viz-fig svg .f-mod{fill:var(--mod-deep)}
+.viz-fig svg .f-muted{fill:var(--dot)} .viz-fig svg .f-ink{fill:var(--s3)}
+.viz-fig svg .f-s1-soft{fill:var(--s1);fill-opacity:.14} .viz-fig svg .f-s2-soft{fill:var(--s2);fill-opacity:.16}
+.viz-fig svg .f-mod-soft{fill:var(--mod-soft)} .viz-fig svg .f-surface{fill:var(--surface)}
+.viz-fig svg .ring{stroke:var(--surface);stroke-width:1.5}
+.viz-fig svg .box{fill:var(--surface);stroke:var(--frame);stroke-width:1}
+.viz-fig svg .box-mod{fill:var(--mod-soft);stroke:var(--mod-line);stroke-width:1}
+:root[data-theme="dark"] .viz-fig svg .box-mod{stroke:var(--mod-deep)}  /* в темной теме --mod-line почти не видна на темной карточке */
+.viz-fig svg .box-s1{fill:var(--s1);fill-opacity:.12;stroke:var(--s1);stroke-width:1.2}
+.viz-fig svg .box-s2{fill:var(--s2);fill-opacity:.14;stroke:var(--s2);stroke-width:1.2}
+.viz-fig svg .arrow{stroke:var(--ink-2);stroke-width:1.4;fill:none}
+.viz-fig svg .arrow-mod{stroke:var(--mod-deep);stroke-width:1.6;fill:none}
+.viz-fig svg .arrow-s2{stroke:var(--s2);stroke-width:1.6;fill:none}
+.viz-fig .viz-legend{margin-top:.6em}
+.viz-fig .viz-legend .swatch.s1{background:var(--s1)} .viz-fig .viz-legend .swatch.s2{background:var(--s2)}
+.viz-fig .viz-legend .swatch.mod{background:var(--mod-deep)} .viz-fig .viz-legend .swatch.muted{background:var(--dot)}
+.viz-fig .viz-legend .swatch.ink{background:var(--s3)}
+
+.viz-fig svg text{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+.viz-fig svg .stream{stroke:var(--mod-deep);stroke-width:3.5;fill:none}
+.viz-fig svg .blk{fill:none;stroke:var(--frame);stroke-width:1.2;stroke-dasharray:6 5}
+.viz-fig svg .frame-mod{fill:none;stroke:var(--mod-deep);stroke-width:2}
+.viz-fig svg .cellb{stroke:var(--surface);stroke-width:1.5}
+.viz-fig svg .celli{stroke:var(--ink-2);stroke-width:1}
+.viz-fig svg .ln-s1o{stroke:var(--s1);fill:none;stroke-width:2}
+.viz-fig svg .ln-s2o{stroke:var(--s2);fill:none;stroke-width:2.2}
+.viz-fig svg .ln-inko{stroke:var(--ink-2);fill:none;stroke-width:2}
+.viz-fig svg .clu-ink{fill:var(--ink-2);fill-opacity:.07;stroke:var(--ink-2);stroke-width:1.2;stroke-dasharray:6 5}
+.viz-fig svg .dash-mod{stroke-dasharray:6 5}
+.viz-fig svg .cmb{font-family:"Times New Roman",Times,serif}
+</style>
+</head>
+<!-- Сгенерировано scripts/figures/viz_35_geometry.py платформы open-xai; правки — там. -->
+<body class="viz" data-palette="site">
+<div class="viz-fig">
+<svg viewBox="0 0 744 450" role="img" aria-label="Scatter ellipse of a point cloud in the axes x1 and x2: the first principal component along the long axis, the second perpendicular to it"><defs>
+  <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--ink-2)"/></marker>
+  <marker id="ah-mod" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--mod-deep)"/></marker>
+  <marker id="ah-s2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--s2)"/></marker>
+</defs><ellipse cx="372.0" cy="230.0" rx="220.0" ry="110.0" transform="rotate(-35.00 372.0 230.0)" style="fill:var(--mod-soft);stroke:var(--mod-deep);stroke-width:1.4"/><line x1="52.0" y1="230.0" x2="692.0" y2="230.0" class="arrow" marker-end="url(#ah)"/><line x1="372.0" y1="430.0" x2="372.0" y2="30.0" class="arrow" marker-end="url(#ah)"/><text x="702.0" y="248.0" text-anchor="end" class="txt">x<tspan baseline-shift="-0.3em" style="font-size:var(--fs-small)">1</tspan></text><text x="382.0" y="31.0" text-anchor="start" class="txt">x<tspan baseline-shift="-0.3em" style="font-size:var(--fs-small)">2</tspan></text><line x1="183.7" y1="361.9" x2="552.1" y2="103.9" class="ln-s1" style="stroke-width:2.4"/><polygon points="560.3,98.1 554.7,107.6 549.6,100.2" class="f-s1"/><line x1="437.9" y1="324.2" x2="311.8" y2="144.0" class="ln-s2" style="stroke-width:2.4"/><polygon points="306.1,135.8 315.5,141.4 308.1,146.6" class="f-s2"/><text x="570.3" y="88.1" text-anchor="end" class="sm">l<tspan baseline-shift="-0.3em" style="font-size:var(--fs-small)">1</tspan> (1st principal component)</text><text x="294.1" y="129.8" text-anchor="end" class="sm">l<tspan baseline-shift="-0.3em" style="font-size:var(--fs-small)">2</tspan> (2nd principal component)</text><circle cx="372.0" cy="230.0" r="5" class="f-ink"/><path d="M178.0,386.0 Q342.0,380.0 370.0,237.0" class="ln-ink"/><text x="82.0" y="390.0" text-anchor="start" class="sm">center of mass</text></svg>
+</div>
+<script src="/xai-course-visual/assets/viz.js"></script>
+</body>
+</html>

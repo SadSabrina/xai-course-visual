@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The model graph G with nodes a, b, c and the interpretation graph I with node F: nodes a and b implement F and get activations from another input with the same value of F, the unimportant node c from any other input</title>
+  <link rel="stylesheet" href="/xai-course-visual/assets/viz.css">
+  <style>
+.viz-fig svg .ax{stroke:var(--ink-2);stroke-width:1}
+.viz-fig svg .grid{stroke:var(--line);stroke-width:1}
+.viz-fig svg .tick{fill:var(--ink-2);font-size:var(--fs-small)}
+.viz-fig svg .lab{fill:var(--ink-2);font-size:var(--fs-label)}
+.viz-fig svg .ttl{fill:var(--ink);font-size:var(--fs-label);font-weight:600}
+.viz-fig svg .txt{fill:var(--ink);font-size:var(--fs-label)}
+.viz-fig svg .sm{fill:var(--ink-2);font-size:var(--fs-small)}
+.viz-fig svg .ln-s1{stroke:var(--s1);fill:none;stroke-width:2}
+.viz-fig svg .ln-s2{stroke:var(--s2);fill:none;stroke-width:2}
+.viz-fig svg .ln-mod{stroke:var(--mod-deep);fill:none;stroke-width:2}
+.viz-fig svg .ln-muted{stroke:var(--dot);fill:none;stroke-width:1.5}
+.viz-fig svg .ln-ink{stroke:var(--s3);fill:none;stroke-width:1.5}
+.viz-fig svg .dash{stroke-dasharray:6 5}
+.viz-fig svg .f-s1{fill:var(--s1)} .viz-fig svg .f-s2{fill:var(--s2)} .viz-fig svg .f-mod{fill:var(--mod-deep)}
+.viz-fig svg .f-muted{fill:var(--dot)} .viz-fig svg .f-ink{fill:var(--s3)}
+.viz-fig svg .f-s1-soft{fill:var(--s1);fill-opacity:.14} .viz-fig svg .f-s2-soft{fill:var(--s2);fill-opacity:.16}
+.viz-fig svg .f-mod-soft{fill:var(--mod-soft)} .viz-fig svg .f-surface{fill:var(--surface)}
+.viz-fig svg .ring{stroke:var(--surface);stroke-width:1.5}
+.viz-fig svg .box{fill:var(--surface);stroke:var(--frame);stroke-width:1}
+.viz-fig svg .box-mod{fill:var(--mod-soft);stroke:var(--mod-line);stroke-width:1}
+:root[data-theme="dark"] .viz-fig svg .box-mod{stroke:var(--mod-deep)}  /* в темной теме --mod-line почти не видна на темной карточке */
+.viz-fig svg .box-s1{fill:var(--s1);fill-opacity:.12;stroke:var(--s1);stroke-width:1.2}
+.viz-fig svg .box-s2{fill:var(--s2);fill-opacity:.14;stroke:var(--s2);stroke-width:1.2}
+.viz-fig svg .arrow{stroke:var(--ink-2);stroke-width:1.4;fill:none}
+.viz-fig svg .arrow-mod{stroke:var(--mod-deep);stroke-width:1.6;fill:none}
+.viz-fig svg .arrow-s2{stroke:var(--s2);stroke-width:1.6;fill:none}
+.viz-fig .viz-legend{margin-top:.6em}
+.viz-fig .viz-legend .swatch.s1{background:var(--s1)} .viz-fig .viz-legend .swatch.s2{background:var(--s2)}
+.viz-fig .viz-legend .swatch.mod{background:var(--mod-deep)} .viz-fig .viz-legend .swatch.muted{background:var(--dot)}
+.viz-fig .viz-legend .swatch.ink{background:var(--s3)}
+
+.viz-fig svg text{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+.viz-fig svg .stream{stroke:var(--mod-deep);stroke-width:3.5;fill:none}
+.viz-fig svg .blk{fill:none;stroke:var(--frame);stroke-width:1.2;stroke-dasharray:6 5}
+.viz-fig svg .frame-mod{fill:none;stroke:var(--mod-deep);stroke-width:2}
+.viz-fig svg .cellb{stroke:var(--surface);stroke-width:1.5}
+.viz-fig svg .celli{stroke:var(--ink-2);stroke-width:1}
+.viz-fig svg .ln-s1o{stroke:var(--s1);fill:none;stroke-width:2}
+.viz-fig svg .ln-s2o{stroke:var(--s2);fill:none;stroke-width:2.2}
+.viz-fig svg .ln-inko{stroke:var(--ink-2);fill:none;stroke-width:2}
+.viz-fig svg .clu-ink{fill:var(--ink-2);fill-opacity:.07;stroke:var(--ink-2);stroke-width:1.2;stroke-dasharray:6 5}
+.viz-fig svg .dash-mod{stroke-dasharray:6 5}
+.viz-fig svg .cmb{font-family:"Times New Roman",Times,serif}
+
+.viz-fig svg .node{fill:var(--surface);stroke:var(--ink);stroke-width:1.6}
+.viz-fig svg .node-s2{fill:var(--s2);fill-opacity:.16;stroke:var(--s2);stroke-width:1.8}
+.viz-fig svg .node-muted{fill:var(--surface);stroke:var(--ink-2);stroke-width:1.6}
+.viz-fig svg .node-mod{fill:var(--mod-soft);stroke:var(--mod-deep);stroke-width:1.8}
+</style>
+</head>
+<!-- Сгенерировано scripts/figures/viz_32_rigor.py платформы open-xai; правки — там. -->
+<body class="viz" data-palette="site">
+<div class="viz-fig">
+<svg viewBox="0 0 744 400" role="img" aria-label="The model graph G with nodes a, b, c and the interpretation graph I with node F: nodes a and b implement F and get activations from another input with the same value of F, the unimportant node c from any other input"><defs>
+  <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--ink-2)"/></marker>
+  <marker id="ah-mod" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--mod-deep)"/></marker>
+  <marker id="ah-s2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--s2)"/></marker>
+</defs><text x="150.0" y="20.0" text-anchor="middle" class="ttl">model graph G</text><text x="630.0" y="20.0" text-anchor="middle" class="ttl">interpretation graph I</text><path d="M168,152 Q390,95 606,163" class="arrow-mod dash-mod"/><path d="M74,190 Q340,245 606,177" class="arrow-mod dash-mod"/><text x="390.0" y="104.0" text-anchor="middle" class="sm">correspondence: nodes a and b implement F</text><line x1="150.0" y1="270.0" x2="60.0" y2="170.0" class="ln-ink"/><line x1="150.0" y1="270.0" x2="150.0" y2="170.0" class="ln-ink"/><line x1="150.0" y1="270.0" x2="240.0" y2="170.0" class="ln-ink"/><line x1="60.0" y1="170.0" x2="150.0" y2="70.0" class="ln-ink"/><line x1="150.0" y1="170.0" x2="150.0" y2="70.0" class="ln-ink"/><line x1="240.0" y1="170.0" x2="150.0" y2="70.0" class="ln-ink"/><line x1="630.0" y1="270.0" x2="630.0" y2="70.0" class="ln-ink"/><circle cx="150.0" cy="270.0" r="24" class="f-surface"/><circle cx="150.0" cy="270.0" r="24" class="node"/><text x="150.0" y="275.0" text-anchor="middle" class="txt">in</text><circle cx="60.0" cy="170.0" r="24" class="f-surface"/><circle cx="60.0" cy="170.0" r="24" class="node-s2"/><text x="60.0" y="175.0" text-anchor="middle" class="txt">a</text><circle cx="150.0" cy="170.0" r="24" class="f-surface"/><circle cx="150.0" cy="170.0" r="24" class="node-s2"/><text x="150.0" y="175.0" text-anchor="middle" class="txt">b</text><circle cx="240.0" cy="170.0" r="24" class="f-surface"/><circle cx="240.0" cy="170.0" r="24" class="node-muted"/><text x="240.0" y="175.0" text-anchor="middle" class="txt">c</text><circle cx="150.0" cy="70.0" r="24" class="f-surface"/><circle cx="150.0" cy="70.0" r="24" class="node"/><text x="150.0" y="75.0" text-anchor="middle" class="txt">out</text><circle cx="630.0" cy="270.0" r="24" class="f-surface"/><circle cx="630.0" cy="270.0" r="24" class="node-mod"/><text x="630.0" y="275.0" text-anchor="middle" class="txt">X</text><circle cx="630.0" cy="170.0" r="24" class="f-surface"/><circle cx="630.0" cy="170.0" r="24" class="node-mod"/><text x="630.0" y="175.0" text-anchor="middle" class="txt">F</text><circle cx="630.0" cy="70.0" r="24" class="f-surface"/><circle cx="630.0" cy="70.0" r="24" class="node-mod"/><text x="630.0" y="75.0" text-anchor="middle" class="txt">Y</text><rect x="92.0" y="304.0" width="560.0" height="50.0" rx="8" class="box-mod"/><text x="372.0" y="326.0" text-anchor="middle" class="sm">important node (a, b) ← its activation on another input with the same value of F</text><text x="372.0" y="342.0" text-anchor="middle" class="sm">unimportant node (c) ← its activation on any other input from D</text><text x="372.0" y="386.0" text-anchor="middle" class="txt">all allowed replacements at once;  R(H) = (L<tspan baseline-shift="-0.3em" style="font-size:var(--fs-small)">base</tspan> − L<tspan baseline-shift="-0.3em" style="font-size:var(--fs-small)">scrub</tspan>) / (L<tspan baseline-shift="-0.3em" style="font-size:var(--fs-small)">base</tspan> − L<tspan baseline-shift="-0.3em" style="font-size:var(--fs-small)">orig</tspan>)</text></svg>
+</div>
+<script src="/xai-course-visual/assets/viz.js"></script>
+</body>
+</html>

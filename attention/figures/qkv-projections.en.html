@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>A self-attention table for two words: the embeddings, queries, keys, and values obtained by multiplying by three trainable matrices</title>
+  <link rel="stylesheet" href="/xai-course-visual/assets/viz.css">
+  <style>
+.viz-fig svg .ax{stroke:var(--ink-2);stroke-width:1}
+.viz-fig svg .grid{stroke:var(--line);stroke-width:1}
+.viz-fig svg .tick{fill:var(--ink-2);font-size:var(--fs-small)}
+.viz-fig svg .lab{fill:var(--ink-2);font-size:var(--fs-label)}
+.viz-fig svg .ttl{fill:var(--ink);font-size:var(--fs-label);font-weight:600}
+.viz-fig svg .txt{fill:var(--ink);font-size:var(--fs-label)}
+.viz-fig svg .sm{fill:var(--ink-2);font-size:var(--fs-small)}
+.viz-fig svg .ln-s1{stroke:var(--s1);fill:none;stroke-width:2}
+.viz-fig svg .ln-s2{stroke:var(--s2);fill:none;stroke-width:2}
+.viz-fig svg .ln-mod{stroke:var(--mod-deep);fill:none;stroke-width:2}
+.viz-fig svg .ln-muted{stroke:var(--dot);fill:none;stroke-width:1.5}
+.viz-fig svg .ln-ink{stroke:var(--s3);fill:none;stroke-width:1.5}
+.viz-fig svg .dash{stroke-dasharray:6 5}
+.viz-fig svg .f-s1{fill:var(--s1)} .viz-fig svg .f-s2{fill:var(--s2)} .viz-fig svg .f-mod{fill:var(--mod-deep)}
+.viz-fig svg .f-muted{fill:var(--dot)} .viz-fig svg .f-ink{fill:var(--s3)}
+.viz-fig svg .f-s1-soft{fill:var(--s1);fill-opacity:.14} .viz-fig svg .f-s2-soft{fill:var(--s2);fill-opacity:.16}
+.viz-fig svg .f-mod-soft{fill:var(--mod-soft)} .viz-fig svg .f-surface{fill:var(--surface)}
+.viz-fig svg .ring{stroke:var(--surface);stroke-width:1.5}
+.viz-fig svg .box{fill:var(--surface);stroke:var(--frame);stroke-width:1}
+.viz-fig svg .box-mod{fill:var(--mod-soft);stroke:var(--mod-line);stroke-width:1}
+:root[data-theme="dark"] .viz-fig svg .box-mod{stroke:var(--mod-deep)}  /* в темной теме --mod-line почти не видна на темной карточке */
+.viz-fig svg .box-s1{fill:var(--s1);fill-opacity:.12;stroke:var(--s1);stroke-width:1.2}
+.viz-fig svg .box-s2{fill:var(--s2);fill-opacity:.14;stroke:var(--s2);stroke-width:1.2}
+.viz-fig svg .arrow{stroke:var(--ink-2);stroke-width:1.4;fill:none}
+.viz-fig svg .arrow-mod{stroke:var(--mod-deep);stroke-width:1.6;fill:none}
+.viz-fig svg .arrow-s2{stroke:var(--s2);stroke-width:1.6;fill:none}
+.viz-fig .viz-legend{margin-top:.6em}
+.viz-fig .viz-legend .swatch.s1{background:var(--s1)} .viz-fig .viz-legend .swatch.s2{background:var(--s2)}
+.viz-fig .viz-legend .swatch.mod{background:var(--mod-deep)} .viz-fig .viz-legend .swatch.muted{background:var(--dot)}
+.viz-fig .viz-legend .swatch.ink{background:var(--s3)}
+
+.viz-fig svg .sb{font-size:var(--fs-small);font-style:normal}
+.viz-fig svg .it{font-style:italic}
+.viz-fig svg .up{font-style:normal}
+.viz-fig svg .big{font-size:var(--fs-body)}
+.viz-fig svg .huge{font-size:var(--fs-title)}
+.viz-fig svg .node-mod{fill:var(--surface);stroke:var(--mod-deep);stroke-width:1.6}
+.viz-fig svg .frame{fill:none;stroke:var(--frame);stroke-width:1.2}
+.viz-fig svg .cell{fill:var(--mod-soft);stroke:var(--mod-deep);stroke-width:1}
+.viz-fig svg .faint{opacity:.4}
+.viz-fig svg .hot{stroke-width:2.6}
+.viz-fig svg .c-s1{fill:var(--surface);stroke:var(--s1);stroke-width:1.6}
+.viz-fig svg .c-s2{fill:var(--surface);stroke:var(--s2);stroke-width:1.6}
+.viz-fig svg .c-ink{fill:var(--surface);stroke:var(--ink-2);stroke-width:1.6;stroke-dasharray:4 3}
+.viz-fig svg .c-mute{fill:var(--surface);stroke:var(--dot);stroke-width:1.6}
+.viz-fig svg .arrow-s1{stroke:var(--s1);stroke-width:1.6;fill:none}
+.viz-fig svg .arrow-ink{stroke:var(--ink-2);stroke-width:1.6;fill:none}
+.viz-fig svg .soft{opacity:.6}
+.viz-fig svg .on-dark{fill:var(--surface)}
+.viz-fig svg .paren{font-size:6em;font-weight:300}
+.viz-fig svg .bar{fill:var(--dot);stroke:var(--ink-2);stroke-width:.8}
+</style>
+</head>
+<!-- Сгенерировано scripts/figures/viz_14_attention.py платформы open-xai; правки — там. -->
+<body class="viz" data-palette="site">
+<div class="viz-fig">
+<svg viewBox="0 0 744 358" role="img" aria-label="A self-attention table for two words: the embeddings, queries, keys, and values obtained by multiplying by three trainable matrices"><defs>
+  <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--ink-2)"/></marker>
+  <marker id="ah-mod" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--mod-deep)"/></marker>
+  <marker id="ah-s2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--s2)"/></marker>
+</defs><defs><marker id="ah-s1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--s1)"/></marker></defs><text x="14.3" y="31.4" text-anchor="start" class="txt">Input</text><text x="14.3" y="75.7" text-anchor="start" class="txt">Embedding</text><text x="14.3" y="145.3" text-anchor="start" class="txt">Queries</text><text x="14.3" y="227.6" text-anchor="start" class="txt">Keys</text><text x="14.3" y="309.9" text-anchor="start" class="txt">Values</text><text x="206.8" y="31.4" text-anchor="middle" class="txt b">Thinking</text><rect x="166.3" y="60.5" width="20.3" height="20.3" rx="0" class="cell"/><rect x="186.5" y="60.5" width="20.3" height="20.3" rx="0" class="cell"/><rect x="206.8" y="60.5" width="20.3" height="20.3" rx="0" class="cell"/><rect x="227.0" y="60.5" width="20.3" height="20.3" rx="0" class="cell"/><text x="158.7" y="75.7" text-anchor="end" class="txt it">x<tspan class="sb" baseline-shift="-4">1</tspan> </text><rect x="176.4" y="130.2" width="20.3" height="20.3" rx="0" class="cell"/><rect x="196.6" y="130.2" width="20.3" height="20.3" rx="0" class="cell"/><rect x="216.9" y="130.2" width="20.3" height="20.3" rx="0" class="cell"/><text x="168.8" y="145.3" text-anchor="end" class="txt it">q<tspan class="sb" baseline-shift="-4">1</tspan> </text><rect x="176.4" y="212.5" width="20.3" height="20.3" rx="0" class="cell"/><rect x="196.6" y="212.5" width="20.3" height="20.3" rx="0" class="cell"/><rect x="216.9" y="212.5" width="20.3" height="20.3" rx="0" class="cell"/><text x="168.8" y="227.6" text-anchor="end" class="txt it">k<tspan class="sb" baseline-shift="-4">1</tspan> </text><rect x="176.4" y="294.8" width="20.3" height="20.3" rx="0" class="cell"/><rect x="196.6" y="294.8" width="20.3" height="20.3" rx="0" class="cell"/><rect x="216.9" y="294.8" width="20.3" height="20.3" rx="0" class="cell"/><text x="168.8" y="309.9" text-anchor="end" class="txt it">v<tspan class="sb" baseline-shift="-4">1</tspan> </text><text x="352.4" y="31.4" text-anchor="middle" class="txt b">Machines</text><rect x="311.9" y="60.5" width="20.3" height="20.3" rx="0" class="cell"/><rect x="332.1" y="60.5" width="20.3" height="20.3" rx="0" class="cell"/><rect x="352.4" y="60.5" width="20.3" height="20.3" rx="0" class="cell"/><rect x="372.6" y="60.5" width="20.3" height="20.3" rx="0" class="cell"/><text x="304.3" y="75.7" text-anchor="end" class="txt it">x<tspan class="sb" baseline-shift="-4">2</tspan> </text><rect x="322.0" y="130.2" width="20.3" height="20.3" rx="0" class="cell"/><rect x="342.2" y="130.2" width="20.3" height="20.3" rx="0" class="cell"/><rect x="362.5" y="130.2" width="20.3" height="20.3" rx="0" class="cell"/><text x="314.4" y="145.3" text-anchor="end" class="txt it">q<tspan class="sb" baseline-shift="-4">2</tspan> </text><rect x="322.0" y="212.5" width="20.3" height="20.3" rx="0" class="cell"/><rect x="342.2" y="212.5" width="20.3" height="20.3" rx="0" class="cell"/><rect x="362.5" y="212.5" width="20.3" height="20.3" rx="0" class="cell"/><text x="314.4" y="227.6" text-anchor="end" class="txt it">k<tspan class="sb" baseline-shift="-4">2</tspan> </text><rect x="322.0" y="294.8" width="20.3" height="20.3" rx="0" class="cell"/><rect x="342.2" y="294.8" width="20.3" height="20.3" rx="0" class="cell"/><rect x="362.5" y="294.8" width="20.3" height="20.3" rx="0" class="cell"/><text x="314.4" y="309.9" text-anchor="end" class="txt it">v<tspan class="sb" baseline-shift="-4">2</tspan> </text><rect x="444.8" y="158.0" width="17.7" height="17.7" rx="0" class="cell"/><rect x="462.5" y="158.0" width="17.7" height="17.7" rx="0" class="cell"/><rect x="480.3" y="158.0" width="17.7" height="17.7" rx="0" class="cell"/><rect x="444.8" y="140.3" width="17.7" height="17.7" rx="0" class="cell"/><rect x="462.5" y="140.3" width="17.7" height="17.7" rx="0" class="cell"/><rect x="480.3" y="140.3" width="17.7" height="17.7" rx="0" class="cell"/><rect x="444.8" y="122.6" width="17.7" height="17.7" rx="0" class="cell"/><rect x="462.5" y="122.6" width="17.7" height="17.7" rx="0" class="cell"/><rect x="480.3" y="122.6" width="17.7" height="17.7" rx="0" class="cell"/><rect x="444.8" y="104.9" width="17.7" height="17.7" rx="0" class="cell"/><rect x="462.5" y="104.9" width="17.7" height="17.7" rx="0" class="cell"/><rect x="480.3" y="104.9" width="17.7" height="17.7" rx="0" class="cell"/><text x="511.3" y="145.3" text-anchor="start" class="big it">W<tspan class="sb" baseline-shift="6">Q</tspan> </text><rect x="444.8" y="240.3" width="17.7" height="17.7" rx="0" class="cell"/><rect x="462.5" y="240.3" width="17.7" height="17.7" rx="0" class="cell"/><rect x="480.3" y="240.3" width="17.7" height="17.7" rx="0" class="cell"/><rect x="444.8" y="222.6" width="17.7" height="17.7" rx="0" class="cell"/><rect x="462.5" y="222.6" width="17.7" height="17.7" rx="0" class="cell"/><rect x="480.3" y="222.6" width="17.7" height="17.7" rx="0" class="cell"/><rect x="444.8" y="204.9" width="17.7" height="17.7" rx="0" class="cell"/><rect x="462.5" y="204.9" width="17.7" height="17.7" rx="0" class="cell"/><rect x="480.3" y="204.9" width="17.7" height="17.7" rx="0" class="cell"/><rect x="444.8" y="187.2" width="17.7" height="17.7" rx="0" class="cell"/><rect x="462.5" y="187.2" width="17.7" height="17.7" rx="0" class="cell"/><rect x="480.3" y="187.2" width="17.7" height="17.7" rx="0" class="cell"/><text x="511.3" y="227.6" text-anchor="start" class="big it">W<tspan class="sb" baseline-shift="6">K</tspan> </text><rect x="444.8" y="322.6" width="17.7" height="17.7" rx="0" class="cell"/><rect x="462.5" y="322.6" width="17.7" height="17.7" rx="0" class="cell"/><rect x="480.3" y="322.6" width="17.7" height="17.7" rx="0" class="cell"/><rect x="444.8" y="304.9" width="17.7" height="17.7" rx="0" class="cell"/><rect x="462.5" y="304.9" width="17.7" height="17.7" rx="0" class="cell"/><rect x="480.3" y="304.9" width="17.7" height="17.7" rx="0" class="cell"/><rect x="444.8" y="287.2" width="17.7" height="17.7" rx="0" class="cell"/><rect x="462.5" y="287.2" width="17.7" height="17.7" rx="0" class="cell"/><rect x="480.3" y="287.2" width="17.7" height="17.7" rx="0" class="cell"/><rect x="444.8" y="269.4" width="17.7" height="17.7" rx="0" class="cell"/><rect x="462.5" y="269.4" width="17.7" height="17.7" rx="0" class="cell"/><rect x="480.3" y="269.4" width="17.7" height="17.7" rx="0" class="cell"/><text x="511.3" y="309.9" text-anchor="start" class="big it">W<tspan class="sb" baseline-shift="6">V</tspan> </text><text x="571.4" y="91.0" text-anchor="start" class="txt">There are 3 trainable</text><text x="571.4" y="108.0" text-anchor="start" class="txt">matrices in the</text><text x="571.4" y="125.0" text-anchor="start" class="txt">self-attention block:</text><text x="571.4" y="211.7" text-anchor="start" class="txt">Q – query</text><text x="571.4" y="224.7" text-anchor="start" class="txt"></text><text x="571.4" y="237.7" text-anchor="start" class="txt">K – key</text><text x="571.4" y="250.7" text-anchor="start" class="txt"></text><text x="571.4" y="263.7" text-anchor="start" class="txt">V – value</text></svg>
+</div>
+<script src="/xai-course-visual/assets/viz.js"></script>
+</body>
+</html>

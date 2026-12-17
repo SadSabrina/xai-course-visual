@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Доля внимания на первом токене по 12 слоям GPT-2 small для двух фраз: начиная с шестого слоя она выше 0.6, а при равномерном внимании была бы 0.16 и 0.25</title>
+  <link rel="stylesheet" href="/xai-course-visual/assets/viz.css">
+  <style>
+.viz-fig svg .ax{stroke:var(--ink-2);stroke-width:1}
+.viz-fig svg .grid{stroke:var(--line);stroke-width:1}
+.viz-fig svg .tick{fill:var(--ink-2);font-size:var(--fs-small)}
+.viz-fig svg .lab{fill:var(--ink-2);font-size:var(--fs-label)}
+.viz-fig svg .ttl{fill:var(--ink);font-size:var(--fs-label);font-weight:600}
+.viz-fig svg .txt{fill:var(--ink);font-size:var(--fs-label)}
+.viz-fig svg .sm{fill:var(--ink-2);font-size:var(--fs-small)}
+.viz-fig svg .ln-s1{stroke:var(--s1);fill:none;stroke-width:2}
+.viz-fig svg .ln-s2{stroke:var(--s2);fill:none;stroke-width:2}
+.viz-fig svg .ln-mod{stroke:var(--mod-deep);fill:none;stroke-width:2}
+.viz-fig svg .ln-muted{stroke:var(--dot);fill:none;stroke-width:1.5}
+.viz-fig svg .ln-ink{stroke:var(--s3);fill:none;stroke-width:1.5}
+.viz-fig svg .dash{stroke-dasharray:6 5}
+.viz-fig svg .f-s1{fill:var(--s1)} .viz-fig svg .f-s2{fill:var(--s2)} .viz-fig svg .f-mod{fill:var(--mod-deep)}
+.viz-fig svg .f-muted{fill:var(--dot)} .viz-fig svg .f-ink{fill:var(--s3)}
+.viz-fig svg .f-s1-soft{fill:var(--s1);fill-opacity:.14} .viz-fig svg .f-s2-soft{fill:var(--s2);fill-opacity:.16}
+.viz-fig svg .f-mod-soft{fill:var(--mod-soft)} .viz-fig svg .f-surface{fill:var(--surface)}
+.viz-fig svg .ring{stroke:var(--surface);stroke-width:1.5}
+.viz-fig svg .box{fill:var(--surface);stroke:var(--frame);stroke-width:1}
+.viz-fig svg .box-mod{fill:var(--mod-soft);stroke:var(--mod-line);stroke-width:1}
+:root[data-theme="dark"] .viz-fig svg .box-mod{stroke:var(--mod-deep)}  /* в темной теме --mod-line почти не видна на темной карточке */
+.viz-fig svg .box-s1{fill:var(--s1);fill-opacity:.12;stroke:var(--s1);stroke-width:1.2}
+.viz-fig svg .box-s2{fill:var(--s2);fill-opacity:.14;stroke:var(--s2);stroke-width:1.2}
+.viz-fig svg .arrow{stroke:var(--ink-2);stroke-width:1.4;fill:none}
+.viz-fig svg .arrow-mod{stroke:var(--mod-deep);stroke-width:1.6;fill:none}
+.viz-fig svg .arrow-s2{stroke:var(--s2);stroke-width:1.6;fill:none}
+.viz-fig .viz-legend{margin-top:.6em}
+.viz-fig .viz-legend .swatch.s1{background:var(--s1)} .viz-fig .viz-legend .swatch.s2{background:var(--s2)}
+.viz-fig .viz-legend .swatch.mod{background:var(--mod-deep)} .viz-fig .viz-legend .swatch.muted{background:var(--dot)}
+.viz-fig .viz-legend .swatch.ink{background:var(--s3)}
+
+.viz-fig svg .sb{font-size:var(--fs-small);font-style:normal}
+.viz-fig svg .it{font-style:italic}
+.viz-fig svg .up{font-style:normal}
+.viz-fig svg .big{font-size:var(--fs-body)}
+.viz-fig svg .huge{font-size:var(--fs-title)}
+.viz-fig svg .node-mod{fill:var(--surface);stroke:var(--mod-deep);stroke-width:1.6}
+.viz-fig svg .frame{fill:none;stroke:var(--frame);stroke-width:1.2}
+.viz-fig svg .cell{fill:var(--mod-soft);stroke:var(--mod-deep);stroke-width:1}
+.viz-fig svg .faint{opacity:.4}
+.viz-fig svg .hot{stroke-width:2.6}
+.viz-fig svg .c-s1{fill:var(--surface);stroke:var(--s1);stroke-width:1.6}
+.viz-fig svg .c-s2{fill:var(--surface);stroke:var(--s2);stroke-width:1.6}
+.viz-fig svg .c-ink{fill:var(--surface);stroke:var(--ink-2);stroke-width:1.6;stroke-dasharray:4 3}
+.viz-fig svg .c-mute{fill:var(--surface);stroke:var(--dot);stroke-width:1.6}
+.viz-fig svg .arrow-s1{stroke:var(--s1);stroke-width:1.6;fill:none}
+.viz-fig svg .arrow-ink{stroke:var(--ink-2);stroke-width:1.6;fill:none}
+.viz-fig svg .soft{opacity:.6}
+.viz-fig svg .on-dark{fill:var(--surface)}
+.viz-fig svg .paren{font-size:6em;font-weight:300}
+.viz-fig svg .bar{fill:var(--dot);stroke:var(--ink-2);stroke-width:.8}
+</style>
+</head>
+<!-- Сгенерировано scripts/figures/viz_14_attention.py платформы open-xai; правки — там. -->
+<body class="viz" data-palette="site">
+<div class="viz-fig">
+<svg viewBox="0 0 744 330" role="img" aria-label="Доля внимания на первом токене по 12 слоям GPT-2 small для двух фраз: начиная с шестого слоя она выше 0.6, а при равномерном внимании была бы 0.16 и 0.25"><defs>
+  <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--ink-2)"/></marker>
+  <marker id="ah-mod" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--mod-deep)"/></marker>
+  <marker id="ah-s2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--s2)"/></marker>
+</defs><line x1="58.0" y1="284.0" x2="732.0" y2="284.0" class="grid"/><line x1="58.0" y1="228.8" x2="732.0" y2="228.8" class="grid"/><line x1="58.0" y1="173.6" x2="732.0" y2="173.6" class="grid"/><line x1="58.0" y1="118.4" x2="732.0" y2="118.4" class="grid"/><line x1="58.0" y1="63.2" x2="732.0" y2="63.2" class="grid"/><line x1="58.0" y1="8.0" x2="732.0" y2="8.0" class="grid"/><line x1="58.0" y1="284.0" x2="732.0" y2="284.0" class="ax"/><line x1="58.0" y1="8.0" x2="58.0" y2="284.0" class="ax"/><text x="80.8" y="301.0" text-anchor="middle" class="tick">1</text><text x="138.0" y="301.0" text-anchor="middle" class="tick">2</text><text x="195.1" y="301.0" text-anchor="middle" class="tick">3</text><text x="252.2" y="301.0" text-anchor="middle" class="tick">4</text><text x="309.3" y="301.0" text-anchor="middle" class="tick">5</text><text x="366.4" y="301.0" text-anchor="middle" class="tick">6</text><text x="423.6" y="301.0" text-anchor="middle" class="tick">7</text><text x="480.7" y="301.0" text-anchor="middle" class="tick">8</text><text x="537.8" y="301.0" text-anchor="middle" class="tick">9</text><text x="594.9" y="301.0" text-anchor="middle" class="tick">10</text><text x="652.0" y="301.0" text-anchor="middle" class="tick">11</text><text x="709.2" y="301.0" text-anchor="middle" class="tick">12</text><text x="51.0" y="288.0" text-anchor="end" class="tick">0</text><text x="51.0" y="232.8" text-anchor="end" class="tick">0.2</text><text x="51.0" y="177.6" text-anchor="end" class="tick">0.4</text><text x="51.0" y="122.4" text-anchor="end" class="tick">0.6</text><text x="51.0" y="67.2" text-anchor="end" class="tick">0.8</text><text x="51.0" y="12.0" text-anchor="end" class="tick">1</text><text x="395.0" y="322.0" text-anchor="middle" class="lab">слой GPT-2 small</text><text transform="translate(14.0,146.0) rotate(-90)" text-anchor="middle" class="lab">доля внимания на первом токене</text><line x1="58.0" y1="240.2" x2="732.0" y2="240.2" class="ln-s1 dash"/><polyline points="80.8,223.8 138.0,177.5 195.1,180.9 252.2,142.2 309.3,133.7 366.4,82.9 423.6,98.5 480.7,56.0 537.8,87.3 594.9,68.1 652.0,74.1 709.2,108.2" class="ln-s1"/><circle cx="80.8" cy="223.8" r="4" class="f-s1 ring"/><circle cx="138.0" cy="177.5" r="4" class="f-s1 ring"/><circle cx="195.1" cy="180.9" r="4" class="f-s1 ring"/><circle cx="252.2" cy="142.2" r="4" class="f-s1 ring"/><circle cx="309.3" cy="133.7" r="4" class="f-s1 ring"/><circle cx="366.4" cy="82.9" r="4" class="f-s1 ring"/><circle cx="423.6" cy="98.5" r="4" class="f-s1 ring"/><circle cx="480.7" cy="56.0" r="4" class="f-s1 ring"/><circle cx="537.8" cy="87.3" r="4" class="f-s1 ring"/><circle cx="594.9" cy="68.1" r="4" class="f-s1 ring"/><circle cx="652.0" cy="74.1" r="4" class="f-s1 ring"/><circle cx="709.2" cy="108.2" r="4" class="f-s1 ring"/><line x1="58.0" y1="216.3" x2="732.0" y2="216.3" class="ln-s2 dash"/><polyline points="80.8,191.4 138.0,137.9 195.1,144.1 252.2,121.2 309.3,109.7 366.4,68.6 423.6,64.9 480.7,45.8 537.8,57.9 594.9,43.2 652.0,45.2 709.2,82.5" class="ln-s2"/><circle cx="80.8" cy="191.4" r="4" class="f-s2 ring"/><circle cx="138.0" cy="137.9" r="4" class="f-s2 ring"/><circle cx="195.1" cy="144.1" r="4" class="f-s2 ring"/><circle cx="252.2" cy="121.2" r="4" class="f-s2 ring"/><circle cx="309.3" cy="109.7" r="4" class="f-s2 ring"/><circle cx="366.4" cy="68.6" r="4" class="f-s2 ring"/><circle cx="423.6" cy="64.9" r="4" class="f-s2 ring"/><circle cx="480.7" cy="45.8" r="4" class="f-s2 ring"/><circle cx="537.8" cy="57.9" r="4" class="f-s2 ring"/><circle cx="594.9" cy="43.2" r="4" class="f-s2 ring"/><circle cx="652.0" cy="45.2" r="4" class="f-s2 ring"/><circle cx="709.2" cy="82.5" r="4" class="f-s2 ring"/></svg><div class="viz-legend"><span class="item"><span class="swatch s1"></span>«When Mary and John went to the store, John gave a drink to Mary.» (16 токенов)</span><span class="item"><span class="swatch s2"></span>«The key to the cabinets is missing.» (8 токенов)</span></div>
+</div>
+<script src="/xai-course-visual/assets/viz.js"></script>
+</body>
+</html>

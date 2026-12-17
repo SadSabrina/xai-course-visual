@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The matrix form of the representation update: the sum of the original representations and the attention result collapses into the identity plus the attention matrix, times the representations</title>
+  <link rel="stylesheet" href="/xai-course-visual/assets/viz.css">
+  <style>
+.viz-fig svg .ax{stroke:var(--ink-2);stroke-width:1}
+.viz-fig svg .grid{stroke:var(--line);stroke-width:1}
+.viz-fig svg .tick{fill:var(--ink-2);font-size:var(--fs-small)}
+.viz-fig svg .lab{fill:var(--ink-2);font-size:var(--fs-label)}
+.viz-fig svg .ttl{fill:var(--ink);font-size:var(--fs-label);font-weight:600}
+.viz-fig svg .txt{fill:var(--ink);font-size:var(--fs-label)}
+.viz-fig svg .sm{fill:var(--ink-2);font-size:var(--fs-small)}
+.viz-fig svg .ln-s1{stroke:var(--s1);fill:none;stroke-width:2}
+.viz-fig svg .ln-s2{stroke:var(--s2);fill:none;stroke-width:2}
+.viz-fig svg .ln-mod{stroke:var(--mod-deep);fill:none;stroke-width:2}
+.viz-fig svg .ln-muted{stroke:var(--dot);fill:none;stroke-width:1.5}
+.viz-fig svg .ln-ink{stroke:var(--s3);fill:none;stroke-width:1.5}
+.viz-fig svg .dash{stroke-dasharray:6 5}
+.viz-fig svg .f-s1{fill:var(--s1)} .viz-fig svg .f-s2{fill:var(--s2)} .viz-fig svg .f-mod{fill:var(--mod-deep)}
+.viz-fig svg .f-muted{fill:var(--dot)} .viz-fig svg .f-ink{fill:var(--s3)}
+.viz-fig svg .f-s1-soft{fill:var(--s1);fill-opacity:.14} .viz-fig svg .f-s2-soft{fill:var(--s2);fill-opacity:.16}
+.viz-fig svg .f-mod-soft{fill:var(--mod-soft)} .viz-fig svg .f-surface{fill:var(--surface)}
+.viz-fig svg .ring{stroke:var(--surface);stroke-width:1.5}
+.viz-fig svg .box{fill:var(--surface);stroke:var(--frame);stroke-width:1}
+.viz-fig svg .box-mod{fill:var(--mod-soft);stroke:var(--mod-line);stroke-width:1}
+:root[data-theme="dark"] .viz-fig svg .box-mod{stroke:var(--mod-deep)}  /* в темной теме --mod-line почти не видна на темной карточке */
+.viz-fig svg .box-s1{fill:var(--s1);fill-opacity:.12;stroke:var(--s1);stroke-width:1.2}
+.viz-fig svg .box-s2{fill:var(--s2);fill-opacity:.14;stroke:var(--s2);stroke-width:1.2}
+.viz-fig svg .arrow{stroke:var(--ink-2);stroke-width:1.4;fill:none}
+.viz-fig svg .arrow-mod{stroke:var(--mod-deep);stroke-width:1.6;fill:none}
+.viz-fig svg .arrow-s2{stroke:var(--s2);stroke-width:1.6;fill:none}
+.viz-fig .viz-legend{margin-top:.6em}
+.viz-fig .viz-legend .swatch.s1{background:var(--s1)} .viz-fig .viz-legend .swatch.s2{background:var(--s2)}
+.viz-fig .viz-legend .swatch.mod{background:var(--mod-deep)} .viz-fig .viz-legend .swatch.muted{background:var(--dot)}
+.viz-fig .viz-legend .swatch.ink{background:var(--s3)}
+
+.viz-fig svg .sb{font-size:var(--fs-small);font-style:normal}
+.viz-fig svg .it{font-style:italic}
+.viz-fig svg .up{font-style:normal}
+.viz-fig svg .big{font-size:var(--fs-body)}
+.viz-fig svg .huge{font-size:var(--fs-title)}
+.viz-fig svg .node-mod{fill:var(--surface);stroke:var(--mod-deep);stroke-width:1.6}
+.viz-fig svg .frame{fill:none;stroke:var(--frame);stroke-width:1.2}
+.viz-fig svg .cell{fill:var(--mod-soft);stroke:var(--mod-deep);stroke-width:1}
+.viz-fig svg .faint{opacity:.4}
+.viz-fig svg .hot{stroke-width:2.6}
+.viz-fig svg .c-s1{fill:var(--surface);stroke:var(--s1);stroke-width:1.6}
+.viz-fig svg .c-s2{fill:var(--surface);stroke:var(--s2);stroke-width:1.6}
+.viz-fig svg .c-ink{fill:var(--surface);stroke:var(--ink-2);stroke-width:1.6;stroke-dasharray:4 3}
+.viz-fig svg .c-mute{fill:var(--surface);stroke:var(--dot);stroke-width:1.6}
+.viz-fig svg .arrow-s1{stroke:var(--s1);stroke-width:1.6;fill:none}
+.viz-fig svg .arrow-ink{stroke:var(--ink-2);stroke-width:1.6;fill:none}
+.viz-fig svg .soft{opacity:.6}
+.viz-fig svg .on-dark{fill:var(--surface)}
+.viz-fig svg .paren{font-size:6em;font-weight:300}
+.viz-fig svg .bar{fill:var(--dot);stroke:var(--ink-2);stroke-width:.8}
+</style>
+</head>
+<!-- Сгенерировано scripts/figures/viz_14_attention.py платформы open-xai; правки — там. -->
+<body class="viz" data-palette="site">
+<div class="viz-fig">
+<svg viewBox="0 0 744 422" role="img" aria-label="The matrix form of the representation update: the sum of the original representations and the attention result collapses into the identity plus the attention matrix, times the representations"><defs>
+  <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--ink-2)"/></marker>
+  <marker id="ah-mod" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--mod-deep)"/></marker>
+  <marker id="ah-s2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--s2)"/></marker>
+</defs><defs><marker id="ah-s1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--s1)"/></marker></defs><path d="M47.9,148.0 L25.5,148.0 L25.5,22.0 L47.9,22.0" class="ln-ink hot"/><path d="M136.1,148.0 L158.5,148.0 L158.5,22.0 L136.1,22.0" class="ln-ink hot"/><text x="92.0" y="90.0" text-anchor="middle" class="huge it">H<tspan class="sb" baseline-shift="6">(l+1)</tspan> </text><text x="190.0" y="90.0" text-anchor="middle" class="huge">=</text><path d="M243.9,148.0 L221.5,148.0 L221.5,22.0 L243.9,22.0" class="ln-s1 hot"/><path d="M332.1,148.0 L354.5,148.0 L354.5,22.0 L332.1,22.0" class="ln-s1 hot"/><text x="288.0" y="90.0" text-anchor="middle" class="huge it">H<tspan class="sb" baseline-shift="6">(l)</tspan> </text><text x="389.5" y="90.0" text-anchor="middle" class="huge">+</text><path d="M446.9,148.0 L424.5,148.0 L424.5,22.0 L446.9,22.0" class="ln-s2 hot"/><path d="M535.1,148.0 L557.5,148.0 L557.5,22.0 L535.1,22.0" class="ln-s2 hot"/><text x="491.0" y="90.0" text-anchor="middle" class="huge it">W<tspan class="sb" baseline-shift="-4">att</tspan> </text><path d="M590.4,148.0 L568.0,148.0 L568.0,22.0 L590.4,22.0" class="ln-s1 hot"/><path d="M678.6,148.0 L701.0,148.0 L701.0,22.0 L678.6,22.0" class="ln-s1 hot"/><text x="634.5" y="90.0" text-anchor="middle" class="huge it">H<tspan class="sb" baseline-shift="6">(l)</tspan> </text><text transform="translate(389.5,184.5) rotate(90)" text-anchor="middle" class="huge">=</text><path d="M47.9,330.0 L25.5,330.0 L25.5,204.0 L47.9,204.0" class="ln-ink hot"/><path d="M136.1,330.0 L158.5,330.0 L158.5,204.0 L136.1,204.0" class="ln-ink hot"/><text x="92.0" y="272.0" text-anchor="middle" class="huge it">H<tspan class="sb" baseline-shift="6">(l+1)</tspan> </text><text x="190.0" y="272.0" text-anchor="middle" class="huge">=</text><text x="214.5" y="310.5" text-anchor="middle" class="paren">(</text><path d="M257.9,330.0 L235.5,330.0 L235.5,204.0 L257.9,204.0" class="ln-muted hot"/><path d="M332.1,330.0 L354.5,330.0 L354.5,204.0 L332.1,204.0" class="ln-muted hot"/><text x="295.0" y="272.0" text-anchor="middle" class="huge it">I</text><text x="389.5" y="272.0" text-anchor="middle" class="huge">+</text><path d="M446.9,330.0 L424.5,330.0 L424.5,204.0 L446.9,204.0" class="ln-s2 hot"/><path d="M521.1,330.0 L543.5,330.0 L543.5,204.0 L521.1,204.0" class="ln-s2 hot"/><text x="484.0" y="272.0" text-anchor="middle" class="huge it">W<tspan class="sb" baseline-shift="-4">att</tspan> </text><text x="561.0" y="310.5" text-anchor="middle" class="paren">)</text><path d="M607.9,330.0 L585.5,330.0 L585.5,204.0 L607.9,204.0" class="ln-s1 hot"/><path d="M682.1,330.0 L704.5,330.0 L704.5,204.0 L682.1,204.0" class="ln-s1 hot"/><text x="645.0" y="272.0" text-anchor="middle" class="huge it">H<tspan class="sb" baseline-shift="6">(l)</tspan> </text><text x="368.5" y="394.5" text-anchor="middle" class="big it">H<tspan class="sb" baseline-shift="6">(l+1)</tspan>  = H<tspan class="sb" baseline-shift="6">(l)</tspan>  + W<tspan class="sb" baseline-shift="-4">att</tspan>  H<tspan class="sb" baseline-shift="6">(l)</tspan>  = (I + W<tspan class="sb" baseline-shift="-4">att</tspan> ) H<tspan class="sb" baseline-shift="6">(l)</tspan> </text></svg>
+</div>
+<script src="/xai-course-visual/assets/viz.js"></script>
+</body>
+</html>

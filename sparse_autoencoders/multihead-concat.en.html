@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Multi-head attention: each head has its own query, key and value matrices, the head outputs are concatenated and multiplied by the output matrix</title>
+  <link rel="stylesheet" href="/xai-course-visual/assets/viz.css">
+  <style>
+.viz-fig svg .ax{stroke:var(--ink-2);stroke-width:1}
+.viz-fig svg .grid{stroke:var(--line);stroke-width:1}
+.viz-fig svg .tick{fill:var(--ink-2);font-size:var(--fs-small)}
+.viz-fig svg .lab{fill:var(--ink-2);font-size:var(--fs-label)}
+.viz-fig svg .ttl{fill:var(--ink);font-size:var(--fs-label);font-weight:600}
+.viz-fig svg .txt{fill:var(--ink);font-size:var(--fs-label)}
+.viz-fig svg .sm{fill:var(--ink-2);font-size:var(--fs-small)}
+.viz-fig svg .ln-s1{stroke:var(--s1);fill:none;stroke-width:2}
+.viz-fig svg .ln-s2{stroke:var(--s2);fill:none;stroke-width:2}
+.viz-fig svg .ln-mod{stroke:var(--mod-deep);fill:none;stroke-width:2}
+.viz-fig svg .ln-muted{stroke:var(--dot);fill:none;stroke-width:1.5}
+.viz-fig svg .ln-ink{stroke:var(--s3);fill:none;stroke-width:1.5}
+.viz-fig svg .dash{stroke-dasharray:6 5}
+.viz-fig svg .f-s1{fill:var(--s1)} .viz-fig svg .f-s2{fill:var(--s2)} .viz-fig svg .f-mod{fill:var(--mod-deep)}
+.viz-fig svg .f-muted{fill:var(--dot)} .viz-fig svg .f-ink{fill:var(--s3)}
+.viz-fig svg .f-s1-soft{fill:var(--s1);fill-opacity:.14} .viz-fig svg .f-s2-soft{fill:var(--s2);fill-opacity:.16}
+.viz-fig svg .f-mod-soft{fill:var(--mod-soft)} .viz-fig svg .f-surface{fill:var(--surface)}
+.viz-fig svg .ring{stroke:var(--surface);stroke-width:1.5}
+.viz-fig svg .box{fill:var(--surface);stroke:var(--frame);stroke-width:1}
+.viz-fig svg .box-mod{fill:var(--mod-soft);stroke:var(--mod-line);stroke-width:1}
+:root[data-theme="dark"] .viz-fig svg .box-mod{stroke:var(--mod-deep)}  /* в темной теме --mod-line почти не видна на темной карточке */
+.viz-fig svg .box-s1{fill:var(--s1);fill-opacity:.12;stroke:var(--s1);stroke-width:1.2}
+.viz-fig svg .box-s2{fill:var(--s2);fill-opacity:.14;stroke:var(--s2);stroke-width:1.2}
+.viz-fig svg .arrow{stroke:var(--ink-2);stroke-width:1.4;fill:none}
+.viz-fig svg .arrow-mod{stroke:var(--mod-deep);stroke-width:1.6;fill:none}
+.viz-fig svg .arrow-s2{stroke:var(--s2);stroke-width:1.6;fill:none}
+.viz-fig .viz-legend{margin-top:.6em}
+.viz-fig .viz-legend .swatch.s1{background:var(--s1)} .viz-fig .viz-legend .swatch.s2{background:var(--s2)}
+.viz-fig .viz-legend .swatch.mod{background:var(--mod-deep)} .viz-fig .viz-legend .swatch.muted{background:var(--dot)}
+.viz-fig .viz-legend .swatch.ink{background:var(--s3)}
+
+.viz-fig svg text{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+.viz-fig svg .stream{stroke:var(--mod-deep);stroke-width:3.5;fill:none}
+.viz-fig svg .blk{fill:none;stroke:var(--frame);stroke-width:1.2;stroke-dasharray:6 5}
+.viz-fig svg .frame-mod{fill:none;stroke:var(--mod-deep);stroke-width:2}
+.viz-fig svg .cellb{stroke:var(--surface);stroke-width:1.5}
+.viz-fig svg .celli{stroke:var(--ink-2);stroke-width:1}
+.viz-fig svg .ln-s1o{stroke:var(--s1);fill:none;stroke-width:2}
+.viz-fig svg .ln-s2o{stroke:var(--s2);fill:none;stroke-width:2.2}
+.viz-fig svg .ln-inko{stroke:var(--ink-2);fill:none;stroke-width:2}
+.viz-fig svg .clu-ink{fill:var(--ink-2);fill-opacity:.07;stroke:var(--ink-2);stroke-width:1.2;stroke-dasharray:6 5}
+.viz-fig svg .dash-mod{stroke-dasharray:6 5}
+.viz-fig svg .cmb{font-family:"Times New Roman",Times,serif}
+</style>
+</head>
+<!-- Сгенерировано scripts/figures/viz_30_sae.py платформы open-xai; правки — там. -->
+<body class="viz" data-palette="site">
+<div class="viz-fig">
+<svg viewBox="0 0 744 300" role="img" aria-label="Multi-head attention: each head has its own query, key and value matrices, the head outputs are concatenated and multiplied by the output matrix"><defs>
+  <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--ink-2)"/></marker>
+  <marker id="ah-mod" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--mod-deep)"/></marker>
+  <marker id="ah-s2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--s2)"/></marker>
+</defs><rect x="0.0" y="112.0" width="80.0" height="56.0" rx="8" class="box"/><text x="40.0" y="136.0" text-anchor="middle" class="txt">input</text><text x="40.0" y="154.0" text-anchor="middle" class="txt">X (n × d)</text><rect x="96.0" y="17.0" width="170.0" height="46.0" rx="8" class="box-mod"/><text x="181.0" y="45.0" text-anchor="middle" class="txt">W<tspan baseline-shift="0.5em" style="font-size:var(--fs-small)">Q</tspan><tspan baseline-shift="-0.3em" style="font-size:var(--fs-small)">0</tspan>, W<tspan baseline-shift="0.5em" style="font-size:var(--fs-small)">K</tspan><tspan baseline-shift="-0.3em" style="font-size:var(--fs-small)">0</tspan>, W<tspan baseline-shift="0.5em" style="font-size:var(--fs-small)">V</tspan><tspan baseline-shift="-0.3em" style="font-size:var(--fs-small)">0</tspan></text><rect x="282.0" y="17.0" width="222.0" height="46.0" rx="8" class="box-mod"/><text x="393.0" y="45.0" text-anchor="middle" class="sm">head 0: Z<tspan baseline-shift="-0.3em" style="font-size:var(--fs-small)">0</tspan> = softmax(QKᵀ/√d<tspan baseline-shift="-0.3em" style="font-size:var(--fs-small)">k</tspan>)V</text><line x1="82.0" y1="140.0" x2="94.0" y2="40.0" class="arrow" marker-end="url(#ah)"/><line x1="268.0" y1="40.0" x2="280.0" y2="40.0" class="arrow" marker-end="url(#ah)"/><line x1="506.0" y1="40.0" x2="518.0" y2="140.0" class="arrow" marker-end="url(#ah)"/><rect x="96.0" y="117.0" width="170.0" height="46.0" rx="8" class="box-mod"/><text x="181.0" y="145.0" text-anchor="middle" class="txt">W<tspan baseline-shift="0.5em" style="font-size:var(--fs-small)">Q</tspan><tspan baseline-shift="-0.3em" style="font-size:var(--fs-small)">1</tspan>, W<tspan baseline-shift="0.5em" style="font-size:var(--fs-small)">K</tspan><tspan baseline-shift="-0.3em" style="font-size:var(--fs-small)">1</tspan>, W<tspan baseline-shift="0.5em" style="font-size:var(--fs-small)">V</tspan><tspan baseline-shift="-0.3em" style="font-size:var(--fs-small)">1</tspan></text><rect x="282.0" y="117.0" width="222.0" height="46.0" rx="8" class="box-mod"/><text x="393.0" y="145.0" text-anchor="middle" class="sm">head 1: Z<tspan baseline-shift="-0.3em" style="font-size:var(--fs-small)">1</tspan> = softmax(QKᵀ/√d<tspan baseline-shift="-0.3em" style="font-size:var(--fs-small)">k</tspan>)V</text><line x1="82.0" y1="140.0" x2="94.0" y2="140.0" class="arrow" marker-end="url(#ah)"/><line x1="268.0" y1="140.0" x2="280.0" y2="140.0" class="arrow" marker-end="url(#ah)"/><line x1="506.0" y1="140.0" x2="518.0" y2="140.0" class="arrow" marker-end="url(#ah)"/><rect x="96.0" y="237.0" width="170.0" height="46.0" rx="8" class="box-mod"/><text x="181.0" y="265.0" text-anchor="middle" class="txt">W<tspan baseline-shift="0.5em" style="font-size:var(--fs-small)">Q</tspan><tspan baseline-shift="-0.3em" style="font-size:var(--fs-small)">H−1</tspan>, W<tspan baseline-shift="0.5em" style="font-size:var(--fs-small)">K</tspan><tspan baseline-shift="-0.3em" style="font-size:var(--fs-small)">H−1</tspan>, W<tspan baseline-shift="0.5em" style="font-size:var(--fs-small)">V</tspan><tspan baseline-shift="-0.3em" style="font-size:var(--fs-small)">H−1</tspan></text><rect x="282.0" y="237.0" width="222.0" height="46.0" rx="8" class="box-mod"/><text x="393.0" y="265.0" text-anchor="middle" class="sm">head H−1: Z<tspan baseline-shift="-0.3em" style="font-size:var(--fs-small)">H−1</tspan> = softmax(QKᵀ/√d<tspan baseline-shift="-0.3em" style="font-size:var(--fs-small)">k</tspan>)V</text><line x1="82.0" y1="140.0" x2="94.0" y2="260.0" class="arrow" marker-end="url(#ah)"/><line x1="268.0" y1="260.0" x2="280.0" y2="260.0" class="arrow" marker-end="url(#ah)"/><line x1="506.0" y1="260.0" x2="518.0" y2="140.0" class="arrow" marker-end="url(#ah)"/><text x="393.0" y="206.0" text-anchor="middle" class="ttl">⋮</text><rect x="520.0" y="112.0" width="96.0" height="56.0" rx="8" class="box-mod"/><text x="568.0" y="137.0" text-anchor="middle" class="sm">concat</text><text x="568.0" y="153.0" text-anchor="middle" class="sm">[Z<tspan baseline-shift="-0.3em" style="font-size:var(--fs-small)">0</tspan>, …, Z<tspan baseline-shift="-0.3em" style="font-size:var(--fs-small)">H−1</tspan>]</text><line x1="618.0" y1="140.0" x2="630.0" y2="140.0" class="arrow" marker-end="url(#ah)"/><rect x="632.0" y="117.0" width="50.0" height="46.0" rx="8" class="box-mod"/><text x="657.0" y="145.0" text-anchor="middle" class="txt">× W<tspan baseline-shift="0.5em" style="font-size:var(--fs-small)">O</tspan></text><line x1="684.0" y1="140.0" x2="694.0" y2="140.0" class="arrow" marker-end="url(#ah)"/><rect x="696.0" y="112.0" width="48.0" height="56.0" rx="8" class="box"/><text x="720.0" y="137.0" text-anchor="middle" class="sm">Z</text><text x="720.0" y="153.0" text-anchor="middle" class="sm">(n × d)</text></svg>
+</div>
+<script src="/xai-course-visual/assets/viz.js"></script>
+</body>
+</html>

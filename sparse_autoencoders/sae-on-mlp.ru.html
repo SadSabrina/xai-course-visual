@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Разреженный автокодировщик на активациях MLP трансформера: энкодер переводит активации в разреженные признаки, декодер восстанавливает активации</title>
+  <link rel="stylesheet" href="/xai-course-visual/assets/viz.css">
+  <style>
+.viz-fig svg .ax{stroke:var(--ink-2);stroke-width:1}
+.viz-fig svg .grid{stroke:var(--line);stroke-width:1}
+.viz-fig svg .tick{fill:var(--ink-2);font-size:var(--fs-small)}
+.viz-fig svg .lab{fill:var(--ink-2);font-size:var(--fs-label)}
+.viz-fig svg .ttl{fill:var(--ink);font-size:var(--fs-label);font-weight:600}
+.viz-fig svg .txt{fill:var(--ink);font-size:var(--fs-label)}
+.viz-fig svg .sm{fill:var(--ink-2);font-size:var(--fs-small)}
+.viz-fig svg .ln-s1{stroke:var(--s1);fill:none;stroke-width:2}
+.viz-fig svg .ln-s2{stroke:var(--s2);fill:none;stroke-width:2}
+.viz-fig svg .ln-mod{stroke:var(--mod-deep);fill:none;stroke-width:2}
+.viz-fig svg .ln-muted{stroke:var(--dot);fill:none;stroke-width:1.5}
+.viz-fig svg .ln-ink{stroke:var(--s3);fill:none;stroke-width:1.5}
+.viz-fig svg .dash{stroke-dasharray:6 5}
+.viz-fig svg .f-s1{fill:var(--s1)} .viz-fig svg .f-s2{fill:var(--s2)} .viz-fig svg .f-mod{fill:var(--mod-deep)}
+.viz-fig svg .f-muted{fill:var(--dot)} .viz-fig svg .f-ink{fill:var(--s3)}
+.viz-fig svg .f-s1-soft{fill:var(--s1);fill-opacity:.14} .viz-fig svg .f-s2-soft{fill:var(--s2);fill-opacity:.16}
+.viz-fig svg .f-mod-soft{fill:var(--mod-soft)} .viz-fig svg .f-surface{fill:var(--surface)}
+.viz-fig svg .ring{stroke:var(--surface);stroke-width:1.5}
+.viz-fig svg .box{fill:var(--surface);stroke:var(--frame);stroke-width:1}
+.viz-fig svg .box-mod{fill:var(--mod-soft);stroke:var(--mod-line);stroke-width:1}
+:root[data-theme="dark"] .viz-fig svg .box-mod{stroke:var(--mod-deep)}  /* в темной теме --mod-line почти не видна на темной карточке */
+.viz-fig svg .box-s1{fill:var(--s1);fill-opacity:.12;stroke:var(--s1);stroke-width:1.2}
+.viz-fig svg .box-s2{fill:var(--s2);fill-opacity:.14;stroke:var(--s2);stroke-width:1.2}
+.viz-fig svg .arrow{stroke:var(--ink-2);stroke-width:1.4;fill:none}
+.viz-fig svg .arrow-mod{stroke:var(--mod-deep);stroke-width:1.6;fill:none}
+.viz-fig svg .arrow-s2{stroke:var(--s2);stroke-width:1.6;fill:none}
+.viz-fig .viz-legend{margin-top:.6em}
+.viz-fig .viz-legend .swatch.s1{background:var(--s1)} .viz-fig .viz-legend .swatch.s2{background:var(--s2)}
+.viz-fig .viz-legend .swatch.mod{background:var(--mod-deep)} .viz-fig .viz-legend .swatch.muted{background:var(--dot)}
+.viz-fig .viz-legend .swatch.ink{background:var(--s3)}
+
+.viz-fig svg text{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+.viz-fig svg .stream{stroke:var(--mod-deep);stroke-width:3.5;fill:none}
+.viz-fig svg .blk{fill:none;stroke:var(--frame);stroke-width:1.2;stroke-dasharray:6 5}
+.viz-fig svg .frame-mod{fill:none;stroke:var(--mod-deep);stroke-width:2}
+.viz-fig svg .cellb{stroke:var(--surface);stroke-width:1.5}
+.viz-fig svg .celli{stroke:var(--ink-2);stroke-width:1}
+.viz-fig svg .ln-s1o{stroke:var(--s1);fill:none;stroke-width:2}
+.viz-fig svg .ln-s2o{stroke:var(--s2);fill:none;stroke-width:2.2}
+.viz-fig svg .ln-inko{stroke:var(--ink-2);fill:none;stroke-width:2}
+.viz-fig svg .clu-ink{fill:var(--ink-2);fill-opacity:.07;stroke:var(--ink-2);stroke-width:1.2;stroke-dasharray:6 5}
+.viz-fig svg .dash-mod{stroke-dasharray:6 5}
+.viz-fig svg .cmb{font-family:"Times New Roman",Times,serif}
+</style>
+</head>
+<!-- Сгенерировано scripts/figures/viz_30_sae.py платформы open-xai; правки — там. -->
+<body class="viz" data-palette="site">
+<div class="viz-fig">
+<svg viewBox="0 0 744 340" role="img" aria-label="Разреженный автокодировщик на активациях MLP трансформера: энкодер переводит активации в разреженные признаки, декодер восстанавливает активации"><defs>
+  <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--ink-2)"/></marker>
+  <marker id="ah-mod" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--mod-deep)"/></marker>
+  <marker id="ah-s2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--s2)"/></marker>
+</defs><line x1="80.0" y1="52.0" x2="80.0" y2="292.0" class="stream"/><rect x="30.0" y="20.0" width="100.0" height="34.0" rx="8" class="box-mod"/><text x="80.0" y="42.0" text-anchor="middle" class="txt">unembed</text><rect x="30.0" y="292.0" width="100.0" height="34.0" rx="8" class="box-mod"/><text x="80.0" y="314.0" text-anchor="middle" class="txt">embed</text><text x="8.0" y="160.0" text-anchor="start" class="sm">residual</text><text x="8.0" y="176.0" text-anchor="start" class="sm">stream</text><rect x="118.0" y="120.0" width="96.0" height="34.0" rx="8" class="box-mod"/><text x="166.0" y="142.0" text-anchor="middle" class="txt" style="font-weight:600;">MLP</text><rect x="118.0" y="210.0" width="96.0" height="34.0" rx="8" class="box-mod"/><text x="166.0" y="232.0" text-anchor="middle" class="txt">attention</text><line x1="82.0" y1="170.0" x2="116.0" y2="148.0" class="arrow" marker-end="url(#ah)"/><line x1="116.0" y1="126.0" x2="84.0" y2="106.0" class="arrow-mod" marker-end="url(#ah-mod)"/><line x1="82.0" y1="260.0" x2="116.0" y2="238.0" class="arrow" marker-end="url(#ah)"/><line x1="116.0" y1="216.0" x2="84.0" y2="196.0" class="arrow-mod" marker-end="url(#ah-mod)"/><line x1="216" y1="137" x2="236" y2="137" class="arrow-mod dash-mod" marker-end="url(#ah-mod)"/><rect x="240.0" y="24.0" width="500.0" height="300.0" rx="16" class="frame-mod"/><text x="490.0" y="50.0" text-anchor="middle" class="ttl">SAE</text><rect x="250.0" y="140.0" width="96.0" height="54.0" rx="8" class="box"/><text x="298.0" y="164.0" text-anchor="middle" class="sm">x</text><text x="298.0" y="180.0" text-anchor="middle" class="sm">активация MLP</text><line x1="348.0" y1="167.0" x2="358.0" y2="167.0" class="arrow" marker-end="url(#ah)"/><polygon points="360.0,77.0 360.0,257.0 450.0,222.0 450.0,112.0" class="box-mod"/><text x="405.0" y="162.0" text-anchor="middle" class="txt">W<tspan baseline-shift="-0.3em" style="font-size:var(--fs-small)">enc</tspan></text><text x="405.0" y="180.0" text-anchor="middle" class="txt">+ ReLU</text><circle cx="474.0" cy="75.0" r="9" class="box"/><circle cx="474.0" cy="101.0" r="9" class="f-s2 ring"/><circle cx="474.0" cy="127.0" r="9" class="box"/><circle cx="474.0" cy="153.0" r="9" class="box"/><circle cx="474.0" cy="179.0" r="9" class="box"/><circle cx="474.0" cy="205.0" r="9" class="f-s2 ring"/><circle cx="474.0" cy="231.0" r="9" class="box"/><circle cx="474.0" cy="257.0" r="9" class="box"/><text x="474.0" y="290.0" text-anchor="middle" class="sm">h: широкие, разреженные</text><text x="474.0" y="305.0" text-anchor="middle" class="sm">«признаки»</text><polygon points="498.0,112.0 498.0,222.0 588.0,257.0 588.0,77.0" class="box-mod"/><text x="543.0" y="172.0" text-anchor="middle" class="txt">W<tspan baseline-shift="-0.3em" style="font-size:var(--fs-small)">dec</tspan></text><line x1="590.0" y1="167.0" x2="600.0" y2="167.0" class="arrow" marker-end="url(#ah)"/><rect x="602.0" y="140.0" width="128.0" height="54.0" rx="8" class="box"/><text x="666.0" y="164.0" text-anchor="middle" class="sm"><tspan class="cmb">x̂</tspan></text><text x="666.0" y="180.0" text-anchor="middle" class="sm">реконструкция</text></svg>
+</div>
+<script src="/xai-course-visual/assets/viz.js"></script>
+</body>
+</html>

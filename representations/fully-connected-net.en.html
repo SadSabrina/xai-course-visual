@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>A three-layer fully connected network: input, hidden, and output layers with all connections between neighboring layers</title>
+  <link rel="stylesheet" href="/xai-course-visual/assets/viz.css">
+  <style>
+.viz-fig svg .ax{stroke:var(--ink-2);stroke-width:1}
+.viz-fig svg .grid{stroke:var(--line);stroke-width:1}
+.viz-fig svg .tick{fill:var(--ink-2);font-size:var(--fs-small)}
+.viz-fig svg .lab{fill:var(--ink-2);font-size:var(--fs-label)}
+.viz-fig svg .ttl{fill:var(--ink);font-size:var(--fs-label);font-weight:600}
+.viz-fig svg .txt{fill:var(--ink);font-size:var(--fs-label)}
+.viz-fig svg .sm{fill:var(--ink-2);font-size:var(--fs-small)}
+.viz-fig svg .ln-s1{stroke:var(--s1);fill:none;stroke-width:2}
+.viz-fig svg .ln-s2{stroke:var(--s2);fill:none;stroke-width:2}
+.viz-fig svg .ln-mod{stroke:var(--mod-deep);fill:none;stroke-width:2}
+.viz-fig svg .ln-muted{stroke:var(--dot);fill:none;stroke-width:1.5}
+.viz-fig svg .ln-ink{stroke:var(--s3);fill:none;stroke-width:1.5}
+.viz-fig svg .dash{stroke-dasharray:6 5}
+.viz-fig svg .f-s1{fill:var(--s1)} .viz-fig svg .f-s2{fill:var(--s2)} .viz-fig svg .f-mod{fill:var(--mod-deep)}
+.viz-fig svg .f-muted{fill:var(--dot)} .viz-fig svg .f-ink{fill:var(--s3)}
+.viz-fig svg .f-s1-soft{fill:var(--s1);fill-opacity:.14} .viz-fig svg .f-s2-soft{fill:var(--s2);fill-opacity:.16}
+.viz-fig svg .f-mod-soft{fill:var(--mod-soft)} .viz-fig svg .f-surface{fill:var(--surface)}
+.viz-fig svg .ring{stroke:var(--surface);stroke-width:1.5}
+.viz-fig svg .box{fill:var(--surface);stroke:var(--frame);stroke-width:1}
+.viz-fig svg .box-mod{fill:var(--mod-soft);stroke:var(--mod-line);stroke-width:1}
+:root[data-theme="dark"] .viz-fig svg .box-mod{stroke:var(--mod-deep)}  /* в темной теме --mod-line почти не видна на темной карточке */
+.viz-fig svg .box-s1{fill:var(--s1);fill-opacity:.12;stroke:var(--s1);stroke-width:1.2}
+.viz-fig svg .box-s2{fill:var(--s2);fill-opacity:.14;stroke:var(--s2);stroke-width:1.2}
+.viz-fig svg .arrow{stroke:var(--ink-2);stroke-width:1.4;fill:none}
+.viz-fig svg .arrow-mod{stroke:var(--mod-deep);stroke-width:1.6;fill:none}
+.viz-fig svg .arrow-s2{stroke:var(--s2);stroke-width:1.6;fill:none}
+.viz-fig .viz-legend{margin-top:.6em}
+.viz-fig .viz-legend .swatch.s1{background:var(--s1)} .viz-fig .viz-legend .swatch.s2{background:var(--s2)}
+.viz-fig .viz-legend .swatch.mod{background:var(--mod-deep)} .viz-fig .viz-legend .swatch.muted{background:var(--dot)}
+.viz-fig .viz-legend .swatch.ink{background:var(--s3)}
+
+.viz-fig svg .mth{fill:var(--ink);font-size:var(--fs-body)}
+.viz-fig svg .halo{paint-order:stroke;stroke:var(--surface);stroke-width:3;stroke-linejoin:round}
+.viz-fig svg .on{fill:var(--surface)}
+.viz-fig svg .cellt{font-size:var(--fs-small)}
+.viz-fig svg .edge{stroke:var(--dot);stroke-width:1}
+.viz-fig svg .fr{fill:none;stroke:var(--ink-2);stroke-width:1}
+</style>
+</head>
+<!-- Сгенерировано scripts/figures/viz_18_representations.py платформы open-xai; правки — там. -->
+<body class="viz" data-palette="site">
+<div class="viz-fig">
+<svg viewBox="0 0 744 360" role="img" aria-label="A fully connected network: input, hidden and output layers"><defs>
+  <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--ink-2)"/></marker>
+  <marker id="ah-mod" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--mod-deep)"/></marker>
+  <marker id="ah-s2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--s2)"/></marker>
+</defs><line x1="300.0" y1="70.0" x2="300.0" y2="175.0" class="edge"/><line x1="300.0" y1="70.0" x2="370.0" y2="175.0" class="edge"/><line x1="300.0" y1="70.0" x2="440.0" y2="175.0" class="edge"/><line x1="300.0" y1="70.0" x2="510.0" y2="175.0" class="edge"/><line x1="370.0" y1="70.0" x2="300.0" y2="175.0" class="edge"/><line x1="370.0" y1="70.0" x2="370.0" y2="175.0" class="edge"/><line x1="370.0" y1="70.0" x2="440.0" y2="175.0" class="edge"/><line x1="370.0" y1="70.0" x2="510.0" y2="175.0" class="edge"/><line x1="440.0" y1="70.0" x2="300.0" y2="175.0" class="edge"/><line x1="440.0" y1="70.0" x2="370.0" y2="175.0" class="edge"/><line x1="440.0" y1="70.0" x2="440.0" y2="175.0" class="edge"/><line x1="440.0" y1="70.0" x2="510.0" y2="175.0" class="edge"/><line x1="510.0" y1="70.0" x2="300.0" y2="175.0" class="edge"/><line x1="510.0" y1="70.0" x2="370.0" y2="175.0" class="edge"/><line x1="510.0" y1="70.0" x2="440.0" y2="175.0" class="edge"/><line x1="510.0" y1="70.0" x2="510.0" y2="175.0" class="edge"/><line x1="300.0" y1="175.0" x2="300.0" y2="280.0" class="edge"/><line x1="300.0" y1="175.0" x2="370.0" y2="280.0" class="edge"/><line x1="300.0" y1="175.0" x2="440.0" y2="280.0" class="edge"/><line x1="300.0" y1="175.0" x2="510.0" y2="280.0" class="edge"/><line x1="370.0" y1="175.0" x2="300.0" y2="280.0" class="edge"/><line x1="370.0" y1="175.0" x2="370.0" y2="280.0" class="edge"/><line x1="370.0" y1="175.0" x2="440.0" y2="280.0" class="edge"/><line x1="370.0" y1="175.0" x2="510.0" y2="280.0" class="edge"/><line x1="440.0" y1="175.0" x2="300.0" y2="280.0" class="edge"/><line x1="440.0" y1="175.0" x2="370.0" y2="280.0" class="edge"/><line x1="440.0" y1="175.0" x2="440.0" y2="280.0" class="edge"/><line x1="440.0" y1="175.0" x2="510.0" y2="280.0" class="edge"/><line x1="510.0" y1="175.0" x2="300.0" y2="280.0" class="edge"/><line x1="510.0" y1="175.0" x2="370.0" y2="280.0" class="edge"/><line x1="510.0" y1="175.0" x2="440.0" y2="280.0" class="edge"/><line x1="510.0" y1="175.0" x2="510.0" y2="280.0" class="edge"/><line x1="300.0" y1="12.0" x2="300.0" y2="50.0" class="arrow" marker-end="url(#ah)"/><line x1="300.0" y1="300.0" x2="300.0" y2="346.0" class="arrow" marker-end="url(#ah)"/><line x1="370.0" y1="12.0" x2="370.0" y2="50.0" class="arrow" marker-end="url(#ah)"/><line x1="370.0" y1="300.0" x2="370.0" y2="346.0" class="arrow" marker-end="url(#ah)"/><line x1="440.0" y1="12.0" x2="440.0" y2="50.0" class="arrow" marker-end="url(#ah)"/><line x1="440.0" y1="300.0" x2="440.0" y2="346.0" class="arrow" marker-end="url(#ah)"/><line x1="510.0" y1="12.0" x2="510.0" y2="50.0" class="arrow" marker-end="url(#ah)"/><line x1="510.0" y1="300.0" x2="510.0" y2="346.0" class="arrow" marker-end="url(#ah)"/><text x="258.0" y="75.0" text-anchor="end" class="txt">input layer</text><circle cx="300" cy="70" r="18" class="box-mod"/><circle cx="370" cy="70" r="18" class="box-mod"/><circle cx="440" cy="70" r="18" class="box-mod"/><circle cx="510" cy="70" r="18" class="box-mod"/><text x="258.0" y="180.0" text-anchor="end" class="txt">hidden layer</text><circle cx="300" cy="175" r="18" class="box-mod"/><circle cx="370" cy="175" r="18" class="box-mod"/><circle cx="440" cy="175" r="18" class="box-mod"/><circle cx="510" cy="175" r="18" class="box-mod"/><text x="258.0" y="285.0" text-anchor="end" class="txt">output layer</text><circle cx="300" cy="280" r="18" class="box-mod"/><circle cx="370" cy="280" r="18" class="box-mod"/><circle cx="440" cy="280" r="18" class="box-mod"/><circle cx="510" cy="280" r="18" class="box-mod"/><text x="548.0" y="163.0" text-anchor="start" class="sm">hidden states:</text><text x="548.0" y="179.0" text-anchor="start" class="sm">intermediate</text><text x="548.0" y="195.0" text-anchor="start" class="sm">representations</text></svg>
+</div>
+<script src="/xai-course-visual/assets/viz.js"></script>
+</body>
+</html>

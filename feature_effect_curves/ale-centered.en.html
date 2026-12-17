@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Centered ALE by interval midpoints: the curve rises from −6.14 through −0.71 to +6.96</title>
+  <link rel="stylesheet" href="/xai-course-visual/assets/viz.css">
+  <style>
+.viz-fig svg .ax{stroke:var(--ink-2);stroke-width:1}
+.viz-fig svg .grid{stroke:var(--line);stroke-width:1}
+.viz-fig svg .tick{fill:var(--ink-2);font-size:var(--fs-small)}
+.viz-fig svg .lab{fill:var(--ink-2);font-size:var(--fs-label)}
+.viz-fig svg .ttl{fill:var(--ink);font-size:var(--fs-label);font-weight:600}
+.viz-fig svg .txt{fill:var(--ink);font-size:var(--fs-label)}
+.viz-fig svg .sm{fill:var(--ink-2);font-size:var(--fs-small)}
+.viz-fig svg .ln-s1{stroke:var(--s1);fill:none;stroke-width:2}
+.viz-fig svg .ln-s2{stroke:var(--s2);fill:none;stroke-width:2}
+.viz-fig svg .ln-mod{stroke:var(--mod-deep);fill:none;stroke-width:2}
+.viz-fig svg .ln-muted{stroke:var(--dot);fill:none;stroke-width:1.5}
+.viz-fig svg .ln-ink{stroke:var(--s3);fill:none;stroke-width:1.5}
+.viz-fig svg .dash{stroke-dasharray:6 5}
+.viz-fig svg .f-s1{fill:var(--s1)} .viz-fig svg .f-s2{fill:var(--s2)} .viz-fig svg .f-mod{fill:var(--mod-deep)}
+.viz-fig svg .f-muted{fill:var(--dot)} .viz-fig svg .f-ink{fill:var(--s3)}
+.viz-fig svg .f-s1-soft{fill:var(--s1);fill-opacity:.14} .viz-fig svg .f-s2-soft{fill:var(--s2);fill-opacity:.16}
+.viz-fig svg .f-mod-soft{fill:var(--mod-soft)} .viz-fig svg .f-surface{fill:var(--surface)}
+.viz-fig svg .ring{stroke:var(--surface);stroke-width:1.5}
+.viz-fig svg .box{fill:var(--surface);stroke:var(--frame);stroke-width:1}
+.viz-fig svg .box-mod{fill:var(--mod-soft);stroke:var(--mod-line);stroke-width:1}
+:root[data-theme="dark"] .viz-fig svg .box-mod{stroke:var(--mod-deep)}  /* в темной теме --mod-line почти не видна на темной карточке */
+.viz-fig svg .box-s1{fill:var(--s1);fill-opacity:.12;stroke:var(--s1);stroke-width:1.2}
+.viz-fig svg .box-s2{fill:var(--s2);fill-opacity:.14;stroke:var(--s2);stroke-width:1.2}
+.viz-fig svg .arrow{stroke:var(--ink-2);stroke-width:1.4;fill:none}
+.viz-fig svg .arrow-mod{stroke:var(--mod-deep);stroke-width:1.6;fill:none}
+.viz-fig svg .arrow-s2{stroke:var(--s2);stroke-width:1.6;fill:none}
+.viz-fig .viz-legend{margin-top:.6em}
+.viz-fig .viz-legend .swatch.s1{background:var(--s1)} .viz-fig .viz-legend .swatch.s2{background:var(--s2)}
+.viz-fig .viz-legend .swatch.mod{background:var(--mod-deep)} .viz-fig .viz-legend .swatch.muted{background:var(--dot)}
+.viz-fig .viz-legend .swatch.ink{background:var(--s3)}
+
+.viz-fig svg .ice{stroke-width:.8}
+.viz-fig svg .halo{paint-order:stroke;stroke:var(--surface);stroke-width:3}
+.viz-fig svg .tk{stroke:var(--ink-2);stroke-width:1.2}
+.viz-fig svg .cl{stroke:var(--ink-2);stroke-width:.6;fill:none}
+.viz-fig svg .cellb{stroke:var(--surface);stroke-width:1}
+</style>
+</head>
+<!-- Сгенерировано scripts/figures/viz_06_feature_effects.py платформы open-xai; правки — там. -->
+<body class="viz" data-palette="site">
+<div class="viz-fig">
+<svg viewBox="0 0 744 330" role="img" aria-label="Centered ALE by interval midpoints: the curve rises from −6.14 through −0.71 to +6.96"><defs>
+  <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--ink-2)"/></marker>
+  <marker id="ah-mod" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--mod-deep)"/></marker>
+  <marker id="ah-s2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--s2)"/></marker>
+</defs><line x1="118.0" y1="222.7" x2="608.0" y2="222.7" class="grid"/><line x1="118.0" y1="146.0" x2="608.0" y2="146.0" class="grid"/><line x1="118.0" y1="69.3" x2="608.0" y2="69.3" class="grid"/><line x1="118.0" y1="284.0" x2="608.0" y2="284.0" class="ax"/><line x1="118.0" y1="8.0" x2="118.0" y2="284.0" class="ax"/><text x="140.3" y="301.0" text-anchor="middle" class="tick">25</text><text x="265.6" y="301.0" text-anchor="middle" class="tick">34</text><text x="585.7" y="301.0" text-anchor="middle" class="tick">57</text><text x="111.0" y="226.7" text-anchor="end" class="tick">−5</text><text x="111.0" y="150.0" text-anchor="end" class="tick">0</text><text x="111.0" y="73.3" text-anchor="end" class="tick">5</text><text x="363.0" y="322.0" text-anchor="middle" class="lab">interval midpoint (age)</text><text transform="translate(74.0,146.0) rotate(-90)" text-anchor="middle" class="lab">centered ALE</text><line x1="118.0" y1="146.0" x2="608.0" y2="146.0" class="ln-muted"/><polyline points="140.3,240.1 265.6,156.9 585.7,39.3" class="ln-s1"/><circle cx="140.3" cy="240.1" r="4.5" class="f-s1 ring"/><circle cx="265.6" cy="156.9" r="4.5" class="f-s1 ring"/><circle cx="585.7" cy="39.3" r="4.5" class="f-s1 ring"/><text x="140.3" y="228.1" text-anchor="middle" class="sm">−6.14</text><text x="265.6" y="144.9" text-anchor="middle" class="sm">−0.71</text><text x="585.7" y="27.3" text-anchor="middle" class="sm">+6.96</text></svg>
+</div>
+<script src="/xai-course-visual/assets/viz.js"></script>
+</body>
+</html>
