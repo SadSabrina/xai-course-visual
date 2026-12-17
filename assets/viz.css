@@ -178,6 +178,10 @@ body.viz{
    поэтому у серии свой токен, светлее синего (находка при переводе картинок модуля 05, 17.12.2026) */
 :root[data-embed="site"] body.viz{ background: transparent; padding: 0; gap: 0; }
 :root[data-embed="site"] .viz-stage{ border: 0; }
+/* сцена без холста (SVG и HTML в потоке) на сайте — по высоте содержимого и без обрезки: на узком экране ее колонки
+   переносятся друг под друга и не помещались в растянутую сцену (находка manual_tester 17.12.2026, receptive-growth
+   на 375 px); холстовая сцена по-прежнему растянута на iframe */
+:root[data-embed="site"] .viz-stage:not(:has(canvas)){ flex: 0 0 auto; overflow: visible; }
 /* статичный рисунок на сайте — высотой по содержимому: viz.js сообщает ее сайту, и iframe не больше рисунка.
    Холстовые визуалы (viz-stage) по-прежнему растянуты на высоту iframe. */
 :root[data-embed="site"]:has(.viz-fig), :root[data-embed="site"]:has(.viz-fig) body.viz{ height:auto }
