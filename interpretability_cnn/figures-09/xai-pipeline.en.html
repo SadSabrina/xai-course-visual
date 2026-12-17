@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Diagram of where explanations stand in model development: data, explainability requirements, the model, explanation methods, prediction, monitoring, and feedback on explanations</title>
+  <link rel="stylesheet" href="/xai-course-visual/assets/viz.css">
+  <style>
+.viz-fig svg .ax{stroke:var(--ink-2);stroke-width:1}
+.viz-fig svg .grid{stroke:var(--line);stroke-width:1}
+.viz-fig svg .tick{fill:var(--ink-2);font-size:var(--fs-small)}
+.viz-fig svg .lab{fill:var(--ink-2);font-size:var(--fs-label)}
+.viz-fig svg .ttl{fill:var(--ink);font-size:var(--fs-label);font-weight:600}
+.viz-fig svg .txt{fill:var(--ink);font-size:var(--fs-label)}
+.viz-fig svg .sm{fill:var(--ink-2);font-size:var(--fs-small)}
+.viz-fig svg .ln-s1{stroke:var(--s1);fill:none;stroke-width:2}
+.viz-fig svg .ln-s2{stroke:var(--s2);fill:none;stroke-width:2}
+.viz-fig svg .ln-mod{stroke:var(--mod-deep);fill:none;stroke-width:2}
+.viz-fig svg .ln-muted{stroke:var(--dot);fill:none;stroke-width:1.5}
+.viz-fig svg .ln-ink{stroke:var(--s3);fill:none;stroke-width:1.5}
+.viz-fig svg .dash{stroke-dasharray:6 5}
+.viz-fig svg .f-s1{fill:var(--s1)} .viz-fig svg .f-s2{fill:var(--s2)} .viz-fig svg .f-mod{fill:var(--mod-deep)}
+.viz-fig svg .f-muted{fill:var(--dot)} .viz-fig svg .f-ink{fill:var(--s3)}
+.viz-fig svg .f-s1-soft{fill:var(--s1);fill-opacity:.14} .viz-fig svg .f-s2-soft{fill:var(--s2);fill-opacity:.16}
+.viz-fig svg .f-mod-soft{fill:var(--mod-soft)} .viz-fig svg .f-surface{fill:var(--surface)}
+.viz-fig svg .ring{stroke:var(--surface);stroke-width:1.5}
+.viz-fig svg .box{fill:var(--surface);stroke:var(--frame);stroke-width:1}
+.viz-fig svg .box-mod{fill:var(--mod-soft);stroke:var(--mod-line);stroke-width:1}
+:root[data-theme="dark"] .viz-fig svg .box-mod{stroke:var(--mod-deep)}  /* в темной теме --mod-line почти не видна на темной карточке */
+.viz-fig svg .box-s1{fill:var(--s1);fill-opacity:.12;stroke:var(--s1);stroke-width:1.2}
+.viz-fig svg .box-s2{fill:var(--s2);fill-opacity:.14;stroke:var(--s2);stroke-width:1.2}
+.viz-fig svg .arrow{stroke:var(--ink-2);stroke-width:1.4;fill:none}
+.viz-fig svg .arrow-mod{stroke:var(--mod-deep);stroke-width:1.6;fill:none}
+.viz-fig svg .arrow-s2{stroke:var(--s2);stroke-width:1.6;fill:none}
+.viz-fig .viz-legend{margin-top:.6em}
+.viz-fig .viz-legend .swatch.s1{background:var(--s1)} .viz-fig .viz-legend .swatch.s2{background:var(--s2)}
+.viz-fig .viz-legend .swatch.mod{background:var(--mod-deep)} .viz-fig .viz-legend .swatch.muted{background:var(--dot)}
+.viz-fig .viz-legend .swatch.ink{background:var(--s3)}
+
+.viz-fig svg .win{fill:none;stroke:var(--s1);stroke-width:3.2}
+.viz-fig svg .box-hi{fill:var(--mod-soft);stroke:var(--mod-deep);stroke-width:2.2}
+.viz-fig svg .num{font-size:var(--fs-body)}
+.viz-fig svg .op{font-size:var(--fs-title)}
+.viz-fig svg .m-concept{fill:var(--s2);fill-opacity:.22;stroke:var(--s2);stroke-width:2;stroke-dasharray:6 4}
+.viz-fig svg .m-unit{fill:var(--s1);fill-opacity:.22;stroke:var(--s1);stroke-width:2}
+.iou{display:grid;grid-template-columns:repeat(5,1fr);gap:0.857em}
+.iou figure{margin:0;text-align:center}
+.iou svg{border:0.071em solid var(--line);border-radius:var(--radius)}
+.iou figcaption{margin-top:0.5em;color:var(--ink-2);font-size:var(--fs-small);line-height:1.35}
+.iou-leg{display:flex;flex-wrap:wrap;justify-content:center;gap:0.5em 1.6em;margin-top:1.1em;color:var(--ink-2)}
+.iou-leg > span{display:inline-flex;align-items:center;gap:0.5em}
+.iou-leg i.sw{display:inline-block;width:1.8em;height:0;border-top:0.2em solid var(--s2)}
+.iou-leg i.sw.c{border-top-style:dashed} .iou-leg i.sw.u{border-top-color:var(--s1)}
+@media (max-width:35em){.iou{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<!-- Сгенерировано scripts/figures/viz_09_cnn.py платформы open-xai; правки — там. -->
+<body class="viz" data-palette="site">
+<div class="viz-fig">
+<svg viewBox="0 0 744 300" role="img" aria-label="Diagram of where explanations stand in model development: data, explainability requirements, the model, explanation methods, prediction, monitoring, and feedback on explanations"><defs>
+  <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--ink-2)"/></marker>
+  <marker id="ah-mod" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--mod-deep)"/></marker>
+  <marker id="ah-s2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--s2)"/></marker>
+</defs><rect x="10.0" y="196.0" width="78.0" height="64.0" rx="8" class="box-mod"/><text x="49.0" y="233.0" text-anchor="middle" class="txt">Data</text><rect x="124.0" y="196.0" width="104.0" height="64.0" rx="8" class="box-hi"/><text x="176.0" y="224.0" text-anchor="middle" class="txt">ML / DL</text><text x="176.0" y="242.0" text-anchor="middle" class="txt">model</text><rect x="264.0" y="196.0" width="158.0" height="64.0" rx="8" class="box-mod"/><text x="343.0" y="224.0" text-anchor="middle" class="txt">Integrate</text><text x="343.0" y="242.0" text-anchor="middle" class="txt">explanation methods</text><rect x="458.0" y="196.0" width="84.0" height="64.0" rx="8" class="box-mod"/><text x="500.0" y="233.0" text-anchor="middle" class="txt">Predict</text><rect x="578.0" y="196.0" width="156.0" height="64.0" rx="8" class="box-mod"/><text x="656.0" y="224.0" text-anchor="middle" class="txt">Monitor and</text><text x="656.0" y="242.0" text-anchor="middle" class="txt">explain the model</text><rect x="96.0" y="20.0" width="160.0" height="76.0" rx="8" class="box-mod"/><text x="176.0" y="54.0" text-anchor="middle" class="txt">Gather explainability</text><text x="176.0" y="72.0" text-anchor="middle" class="txt">requirements</text><rect x="566.0" y="20.0" width="170.0" height="76.0" rx="8" class="box-mod"/><text x="651.0" y="54.0" text-anchor="middle" class="txt">Feedback from users</text><text x="651.0" y="72.0" text-anchor="middle" class="txt">on explanations</text><line x1="92.0" y1="228.0" x2="120.0" y2="228.0" class="arrow" marker-end="url(#ah)"/><line x1="232.0" y1="228.0" x2="260.0" y2="228.0" class="arrow" marker-end="url(#ah)"/><line x1="426.0" y1="228.0" x2="454.0" y2="228.0" class="arrow" marker-end="url(#ah)"/><line x1="546.0" y1="228.0" x2="574.0" y2="228.0" class="arrow" marker-end="url(#ah)"/><line x1="176.0" y1="100.0" x2="176.0" y2="192.0" class="arrow" marker-end="url(#ah)"/><line x1="632.0" y1="100.0" x2="632.0" y2="192.0" class="arrow" marker-end="url(#ah)"/><line x1="686.0" y1="192.0" x2="686.0" y2="100.0" class="arrow" marker-end="url(#ah)"/><path d="M500,192 C510,140 530,80 560,62" class="arrow" marker-end="url(#ah)"/></svg>
+</div>
+<script src="/xai-course-visual/assets/viz.js"></script>
+</body>
+</html>

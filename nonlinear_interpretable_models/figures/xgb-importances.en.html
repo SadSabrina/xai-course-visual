@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Five XGBoost importance types on one model</title>
+  <link rel="stylesheet" href="/xai-course-visual/assets/viz.css">
+  <style>
+.viz-fig svg .ax{stroke:var(--ink-2);stroke-width:1}
+.viz-fig svg .grid{stroke:var(--line);stroke-width:1}
+.viz-fig svg .tick{fill:var(--ink-2);font-size:var(--fs-small)}
+.viz-fig svg .lab{fill:var(--ink-2);font-size:var(--fs-label)}
+.viz-fig svg .ttl{fill:var(--ink);font-size:var(--fs-label);font-weight:600}
+.viz-fig svg .txt{fill:var(--ink);font-size:var(--fs-label)}
+.viz-fig svg .sm{fill:var(--ink-2);font-size:var(--fs-small)}
+.viz-fig svg .ln-s1{stroke:var(--s1);fill:none;stroke-width:2}
+.viz-fig svg .ln-s2{stroke:var(--s2);fill:none;stroke-width:2}
+.viz-fig svg .ln-mod{stroke:var(--mod-deep);fill:none;stroke-width:2}
+.viz-fig svg .ln-muted{stroke:var(--dot);fill:none;stroke-width:1.5}
+.viz-fig svg .ln-ink{stroke:var(--s3);fill:none;stroke-width:1.5}
+.viz-fig svg .dash{stroke-dasharray:6 5}
+.viz-fig svg .f-s1{fill:var(--s1)} .viz-fig svg .f-s2{fill:var(--s2)} .viz-fig svg .f-mod{fill:var(--mod-deep)}
+.viz-fig svg .f-muted{fill:var(--dot)} .viz-fig svg .f-ink{fill:var(--s3)}
+.viz-fig svg .f-s1-soft{fill:var(--s1);fill-opacity:.14} .viz-fig svg .f-s2-soft{fill:var(--s2);fill-opacity:.16}
+.viz-fig svg .f-mod-soft{fill:var(--mod-soft)} .viz-fig svg .f-surface{fill:var(--surface)}
+.viz-fig svg .ring{stroke:var(--surface);stroke-width:1.5}
+.viz-fig svg .box{fill:var(--surface);stroke:var(--frame);stroke-width:1}
+.viz-fig svg .box-mod{fill:var(--mod-soft);stroke:var(--mod-line);stroke-width:1}
+:root[data-theme="dark"] .viz-fig svg .box-mod{stroke:var(--mod-deep)}  /* в темной теме --mod-line почти не видна на темной карточке */
+.viz-fig svg .box-s1{fill:var(--s1);fill-opacity:.12;stroke:var(--s1);stroke-width:1.2}
+.viz-fig svg .box-s2{fill:var(--s2);fill-opacity:.14;stroke:var(--s2);stroke-width:1.2}
+.viz-fig svg .arrow{stroke:var(--ink-2);stroke-width:1.4;fill:none}
+.viz-fig svg .arrow-mod{stroke:var(--mod-deep);stroke-width:1.6;fill:none}
+.viz-fig svg .arrow-s2{stroke:var(--s2);stroke-width:1.6;fill:none}
+.viz-fig .viz-legend{margin-top:.6em}
+.viz-fig .viz-legend .swatch.s1{background:var(--s1)} .viz-fig .viz-legend .swatch.s2{background:var(--s2)}
+.viz-fig .viz-legend .swatch.mod{background:var(--mod-deep)} .viz-fig .viz-legend .swatch.muted{background:var(--dot)}
+.viz-fig .viz-legend .swatch.ink{background:var(--s3)}
+
+.viz-fig svg text.mk{fill:var(--mod-ink)}
+.viz-fig svg text.bd{font-weight:600}
+.viz-fig svg text.fx{font-size:var(--fs-title);fill:var(--ink)}
+.viz-fig svg .it{font-style:italic}
+.viz-fig svg .sb{font-size:max(0.8em,var(--fs-small))}
+.viz-fig svg .fr{fill:none;stroke:var(--frame);stroke-width:1}
+.viz-fig svg .fr-mod{fill:none;stroke:var(--mod-deep);stroke-width:1.6}
+.viz-fig svg .box-hot{fill:var(--mod);stroke:var(--mod-deep);stroke-width:1.4}
+.viz-fig svg .box-line{fill:var(--surface);stroke:var(--mod-line);stroke-width:1}
+.viz-fig svg .band{fill:var(--dot);fill-opacity:.45}
+.viz-fig svg .ring-ink{fill:none;stroke:var(--ink);stroke-width:1.5}
+.viz-fig svg .f-ink0{fill:var(--ink)}
+.viz-fig svg .op{fill-opacity:.85}
+.viz-fig svg .op5{fill-opacity:.5}
+.viz-fig svg .ln-ink0{stroke:var(--ink);fill:none;stroke-width:2}
+.viz-fig svg .ln-modw{stroke:var(--mod-deep);fill:none}
+.viz-fig svg .ln-mutedw{stroke:var(--dot);fill:none;stroke-width:1.2}
+.cb{grid-template-columns:1fr 1fr}
+.cb p{margin:0;padding:0.714em 1em 0.429em}
+@media (max-width:35em){.cb{grid-template-columns:1fr}}
+</style>
+</head>
+<!-- Сгенерировано scripts/figures/viz_04_nonlinear.py платформы open-xai; правки — там. -->
+<body class="viz" data-palette="site">
+<div class="viz-fig">
+<svg viewBox="0 0 744 296" role="img" aria-label="Five XGBoost importance types on one model"><defs>
+  <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--ink-2)"/></marker>
+  <marker id="ah-mod" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--mod-deep)"/></marker>
+  <marker id="ah-s2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--s2)"/></marker>
+</defs><text x="124.0" y="46.2" text-anchor="end" class="sm" style="fill:var(--ink)">Glucose</text><text x="124.0" y="74.2" text-anchor="end" class="sm" style="fill:var(--ink)">Age</text><text x="124.0" y="102.2" text-anchor="end" class="sm" style="fill:var(--ink)">BMI</text><text x="124.0" y="130.2" text-anchor="end" class="sm" style="fill:var(--ink)">Insulin</text><text x="124.0" y="158.2" text-anchor="end" class="sm" style="fill:var(--ink)">Pregnancies</text><text x="124.0" y="186.2" text-anchor="end" class="sm" style="fill:var(--ink)">SkinThickness</text><text x="124.0" y="214.2" text-anchor="end" class="sm" style="fill:var(--ink)">DiabetesPedigree</text><text x="124.0" y="242.2" text-anchor="end" class="sm" style="fill:var(--ink)">BloodPressure</text><text x="132.0" y="16.9" text-anchor="start" class="ttl">weight</text><line x1="132.0" y1="28.0" x2="132.0" y2="252.0" class="grid"/><text x="132.0" y="272.2" text-anchor="middle" class="tick">0</text><line x1="198.8" y1="28.0" x2="198.8" y2="252.0" class="grid"/><text x="198.8" y="272.2" text-anchor="middle" class="tick">50</text><line x1="132.0" y1="28.0" x2="132.0" y2="252.0" class="ax"/><rect x="132.0" y="33.0" width="82.8" height="18.0" rx="2" class="f-s1"/><rect x="132.0" y="61.0" width="62.8" height="18.0" rx="2" class="f-s1"/><rect x="132.0" y="89.0" width="101.5" height="18.0" rx="2" class="f-s1"/><rect x="132.0" y="117.0" width="45.4" height="18.0" rx="2" class="f-s1"/><rect x="132.0" y="145.0" width="36.1" height="18.0" rx="2" class="f-s1"/><rect x="132.0" y="173.0" width="24.0" height="18.0" rx="2" class="f-s1"/><rect x="132.0" y="201.0" width="94.8" height="18.0" rx="2" class="f-s1"/><rect x="132.0" y="229.0" width="36.1" height="18.0" rx="2" class="f-s1"/><text x="255.6" y="16.9" text-anchor="start" class="ttl">gain</text><line x1="255.6" y1="28.0" x2="255.6" y2="252.0" class="grid"/><text x="255.6" y="272.2" text-anchor="middle" class="tick">0</text><line x1="306.6" y1="28.0" x2="306.6" y2="252.0" class="grid"/><text x="306.6" y="272.2" text-anchor="middle" class="tick">5</text><line x1="357.5" y1="28.0" x2="357.5" y2="252.0" class="grid"/><text x="357.5" y="272.2" text-anchor="middle" class="tick">10</text><line x1="255.6" y1="28.0" x2="255.6" y2="252.0" class="ax"/><rect x="255.6" y="33.0" width="101.5" height="18.0" rx="2" class="f-s1"/><rect x="255.6" y="61.0" width="46.8" height="18.0" rx="2" class="f-s1"/><rect x="255.6" y="89.0" width="40.2" height="18.0" rx="2" class="f-s1"/><rect x="255.6" y="117.0" width="26.5" height="18.0" rx="2" class="f-s1"/><rect x="255.6" y="145.0" width="26.1" height="18.0" rx="2" class="f-s1"/><rect x="255.6" y="173.0" width="24.4" height="18.0" rx="2" class="f-s1"/><rect x="255.6" y="201.0" width="23.7" height="18.0" rx="2" class="f-s1"/><rect x="255.6" y="229.0" width="20.1" height="18.0" rx="2" class="f-s1"/><text x="379.2" y="16.9" text-anchor="start" class="ttl">cover</text><line x1="379.2" y1="28.0" x2="379.2" y2="252.0" class="grid"/><text x="379.2" y="272.2" text-anchor="middle" class="tick">0</text><line x1="450.1" y1="28.0" x2="450.1" y2="252.0" class="grid"/><text x="450.1" y="272.2" text-anchor="middle" class="tick">50</text><line x1="379.2" y1="28.0" x2="379.2" y2="252.0" class="ax"/><rect x="379.2" y="33.0" width="101.5" height="18.0" rx="2" class="f-s1"/><rect x="379.2" y="61.0" width="89.0" height="18.0" rx="2" class="f-s1"/><rect x="379.2" y="89.0" width="87.3" height="18.0" rx="2" class="f-s1"/><rect x="379.2" y="117.0" width="60.8" height="18.0" rx="2" class="f-s1"/><rect x="379.2" y="145.0" width="55.9" height="18.0" rx="2" class="f-s1"/><rect x="379.2" y="173.0" width="33.4" height="18.0" rx="2" class="f-s1"/><rect x="379.2" y="201.0" width="94.9" height="18.0" rx="2" class="f-s1"/><rect x="379.2" y="229.0" width="67.3" height="18.0" rx="2" class="f-s1"/><text x="502.8" y="16.9" text-anchor="start" class="ttl">total gain</text><line x1="502.8" y1="28.0" x2="502.8" y2="252.0" class="grid"/><text x="502.8" y="272.2" text-anchor="middle" class="tick">0</text><line x1="585.0" y1="28.0" x2="585.0" y2="252.0" class="grid"/><text x="585.0" y="272.2" text-anchor="middle" class="tick">500</text><line x1="502.8" y1="28.0" x2="502.8" y2="252.0" class="ax"/><rect x="502.8" y="33.0" width="101.5" height="18.0" rx="2" class="f-s1"/><rect x="502.8" y="61.0" width="35.5" height="18.0" rx="2" class="f-s1"/><rect x="502.8" y="89.0" width="49.2" height="18.0" rx="2" class="f-s1"/><rect x="502.8" y="117.0" width="14.5" height="18.0" rx="2" class="f-s1"/><rect x="502.8" y="145.0" width="11.4" height="18.0" rx="2" class="f-s1"/><rect x="502.8" y="173.0" width="7.1" height="18.0" rx="2" class="f-s1"/><rect x="502.8" y="201.0" width="27.1" height="18.0" rx="2" class="f-s1"/><rect x="502.8" y="229.0" width="8.8" height="18.0" rx="2" class="f-s1"/><text x="626.4" y="16.9" text-anchor="start" class="ttl">total cover</text><line x1="626.4" y1="28.0" x2="626.4" y2="252.0" class="grid"/><text x="626.4" y="272.2" text-anchor="middle" class="tick">0</text><line x1="669.1" y1="28.0" x2="669.1" y2="252.0" class="grid"/><text x="669.1" y="272.2" text-anchor="middle" class="tick">2000</text><line x1="711.9" y1="28.0" x2="711.9" y2="252.0" class="grid"/><text x="711.9" y="272.2" text-anchor="middle" class="tick">4000</text><line x1="626.4" y1="28.0" x2="626.4" y2="252.0" class="ax"/><rect x="626.4" y="33.0" width="94.8" height="18.0" rx="2" class="f-s1"/><rect x="626.4" y="61.0" width="63.0" height="18.0" rx="2" class="f-s1"/><rect x="626.4" y="89.0" width="100.0" height="18.0" rx="2" class="f-s1"/><rect x="626.4" y="117.0" width="31.1" height="18.0" rx="2" class="f-s1"/><rect x="626.4" y="145.0" width="22.7" height="18.0" rx="2" class="f-s1"/><rect x="626.4" y="173.0" width="9.0" height="18.0" rx="2" class="f-s1"/><rect x="626.4" y="201.0" width="101.5" height="18.0" rx="2" class="f-s1"/><rect x="626.4" y="229.0" width="27.4" height="18.0" rx="2" class="f-s1"/></svg>
+</div>
+<script src="/xai-course-visual/assets/viz.js"></script>
+</body>
+</html>

@@ -172,8 +172,10 @@ body.viz{
    14.8 / 16.6 (dark). Не проходят: насыщенность синего #335b80 (0.076, ниже порога), контраст оранжевого
    #e58f55 к белому 2.5:1 (WARN) и полоса светлоты темных #9fc3e3 / #e8a273. Цвета решены гайдлайном Леры и
    не меняются; поэтому серия на сайте всегда подписана текстом (легенда или подпись у метки), цвет не один. */
-:root[data-embed="site"] .viz[data-palette="site"]{ --s1:#335b80; --s2:#e58f55; }
-:root[data-embed="site"][data-theme="dark"] .viz[data-palette="site"]{ --s1:#9fc3e3; --s2:#e8a273; }
+:root[data-embed="site"] .viz[data-palette="site"]{ --s1:#335b80; --s2:#e58f55; --s3:#4b555d; }
+:root[data-embed="site"][data-theme="dark"] .viz[data-palette="site"]{ --s1:#9fc3e3; --s2:#e8a273; --s3:#f5f7fa; }
+/* --s3 — третья серия (нейтральная, пунктиром): в темной теме #cdd9e2 вторичного текста сливался с синим #9fc3e3,
+   поэтому у серии свой токен, светлее синего (находка при переводе картинок модуля 05, 17.12.2026) */
 :root[data-embed="site"] body.viz{ background: transparent; padding: 0; gap: 0; }
 :root[data-embed="site"] .viz-stage{ border: 0; }
 /* статичный рисунок на сайте — высотой по содержимому: viz.js сообщает ее сайту, и iframe не больше рисунка.

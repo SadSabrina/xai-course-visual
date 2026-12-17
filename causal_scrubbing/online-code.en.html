@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The online code: the data are split into blocks, the first block is sent with a uniform code, each next block is encoded by a probe trained on the labels already sent and costs its cross-entropy on the block</title>
+  <link rel="stylesheet" href="/xai-course-visual/assets/viz.css">
+  <style>
+.viz-fig svg .ax{stroke:var(--ink-2);stroke-width:1}
+.viz-fig svg .grid{stroke:var(--line);stroke-width:1}
+.viz-fig svg .tick{fill:var(--ink-2);font-size:var(--fs-small)}
+.viz-fig svg .lab{fill:var(--ink-2);font-size:var(--fs-label)}
+.viz-fig svg .ttl{fill:var(--ink);font-size:var(--fs-label);font-weight:600}
+.viz-fig svg .txt{fill:var(--ink);font-size:var(--fs-label)}
+.viz-fig svg .sm{fill:var(--ink-2);font-size:var(--fs-small)}
+.viz-fig svg .ln-s1{stroke:var(--s1);fill:none;stroke-width:2}
+.viz-fig svg .ln-s2{stroke:var(--s2);fill:none;stroke-width:2}
+.viz-fig svg .ln-mod{stroke:var(--mod-deep);fill:none;stroke-width:2}
+.viz-fig svg .ln-muted{stroke:var(--dot);fill:none;stroke-width:1.5}
+.viz-fig svg .ln-ink{stroke:var(--s3);fill:none;stroke-width:1.5}
+.viz-fig svg .dash{stroke-dasharray:6 5}
+.viz-fig svg .f-s1{fill:var(--s1)} .viz-fig svg .f-s2{fill:var(--s2)} .viz-fig svg .f-mod{fill:var(--mod-deep)}
+.viz-fig svg .f-muted{fill:var(--dot)} .viz-fig svg .f-ink{fill:var(--s3)}
+.viz-fig svg .f-s1-soft{fill:var(--s1);fill-opacity:.14} .viz-fig svg .f-s2-soft{fill:var(--s2);fill-opacity:.16}
+.viz-fig svg .f-mod-soft{fill:var(--mod-soft)} .viz-fig svg .f-surface{fill:var(--surface)}
+.viz-fig svg .ring{stroke:var(--surface);stroke-width:1.5}
+.viz-fig svg .box{fill:var(--surface);stroke:var(--frame);stroke-width:1}
+.viz-fig svg .box-mod{fill:var(--mod-soft);stroke:var(--mod-line);stroke-width:1}
+:root[data-theme="dark"] .viz-fig svg .box-mod{stroke:var(--mod-deep)}  /* в темной теме --mod-line почти не видна на темной карточке */
+.viz-fig svg .box-s1{fill:var(--s1);fill-opacity:.12;stroke:var(--s1);stroke-width:1.2}
+.viz-fig svg .box-s2{fill:var(--s2);fill-opacity:.14;stroke:var(--s2);stroke-width:1.2}
+.viz-fig svg .arrow{stroke:var(--ink-2);stroke-width:1.4;fill:none}
+.viz-fig svg .arrow-mod{stroke:var(--mod-deep);stroke-width:1.6;fill:none}
+.viz-fig svg .arrow-s2{stroke:var(--s2);stroke-width:1.6;fill:none}
+.viz-fig .viz-legend{margin-top:.6em}
+.viz-fig .viz-legend .swatch.s1{background:var(--s1)} .viz-fig .viz-legend .swatch.s2{background:var(--s2)}
+.viz-fig .viz-legend .swatch.mod{background:var(--mod-deep)} .viz-fig .viz-legend .swatch.muted{background:var(--dot)}
+.viz-fig .viz-legend .swatch.ink{background:var(--s3)}
+
+.viz-fig svg text{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+.viz-fig svg .stream{stroke:var(--mod-deep);stroke-width:3.5;fill:none}
+.viz-fig svg .blk{fill:none;stroke:var(--frame);stroke-width:1.2;stroke-dasharray:6 5}
+.viz-fig svg .frame-mod{fill:none;stroke:var(--mod-deep);stroke-width:2}
+.viz-fig svg .cellb{stroke:var(--surface);stroke-width:1.5}
+.viz-fig svg .celli{stroke:var(--ink-2);stroke-width:1}
+.viz-fig svg .ln-s1o{stroke:var(--s1);fill:none;stroke-width:2}
+.viz-fig svg .ln-s2o{stroke:var(--s2);fill:none;stroke-width:2.2}
+.viz-fig svg .ln-inko{stroke:var(--ink-2);fill:none;stroke-width:2}
+.viz-fig svg .clu-ink{fill:var(--ink-2);fill-opacity:.07;stroke:var(--ink-2);stroke-width:1.2;stroke-dasharray:6 5}
+.viz-fig svg .dash-mod{stroke-dasharray:6 5}
+.viz-fig svg .cmb{font-family:"Times New Roman",Times,serif}
+
+.viz-fig svg .node{fill:var(--surface);stroke:var(--ink);stroke-width:1.6}
+.viz-fig svg .node-s2{fill:var(--s2);fill-opacity:.16;stroke:var(--s2);stroke-width:1.8}
+.viz-fig svg .node-muted{fill:var(--surface);stroke:var(--ink-2);stroke-width:1.6}
+.viz-fig svg .node-mod{fill:var(--mod-soft);stroke:var(--mod-deep);stroke-width:1.8}
+</style>
+</head>
+<!-- Сгенерировано scripts/figures/viz_32_rigor.py платформы open-xai; правки — там. -->
+<body class="viz" data-palette="site">
+<div class="viz-fig">
+<svg viewBox="0 0 744 300" role="img" aria-label="The online code: the data are split into blocks, the first block is sent with a uniform code, each next block is encoded by a probe trained on the labels already sent and costs its cross-entropy on the block"><defs>
+  <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--ink-2)"/></marker>
+  <marker id="ah-mod" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--mod-deep)"/></marker>
+  <marker id="ah-s2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--s2)"/></marker>
+</defs><rect x="11.5" y="120.0" width="62.8" height="52.0" rx="4" class="box"/><text x="42.9" y="151.0" text-anchor="middle" class="sm">block 1</text><rect x="77.3" y="120.0" width="62.8" height="52.0" rx="4" class="box-mod"/><text x="108.7" y="151.0" text-anchor="middle" class="sm">block 2</text><rect x="143.1" y="120.0" width="62.8" height="52.0" rx="4" class="box-mod"/><text x="174.5" y="151.0" text-anchor="middle" class="sm">block 3</text><rect x="209.0" y="120.0" width="62.8" height="52.0" rx="4" class="box-mod"/><text x="240.4" y="151.0" text-anchor="middle" class="sm">block 4</text><rect x="274.8" y="120.0" width="62.8" height="52.0" rx="4" class="box-mod"/><text x="306.2" y="151.0" text-anchor="middle" class="sm">block 5</text><rect x="340.6" y="120.0" width="62.8" height="52.0" rx="4" class="box-mod"/><text x="372.0" y="151.0" text-anchor="middle" class="sm">block 6</text><rect x="406.4" y="120.0" width="62.8" height="52.0" rx="4" class="box-mod"/><text x="437.8" y="151.0" text-anchor="middle" class="sm">block 7</text><rect x="472.2" y="120.0" width="62.8" height="52.0" rx="4" class="box-mod"/><text x="503.6" y="151.0" text-anchor="middle" class="sm">block 8</text><rect x="538.0" y="120.0" width="62.8" height="52.0" rx="4" class="box-mod"/><text x="569.5" y="151.0" text-anchor="middle" class="sm">block 9</text><rect x="603.9" y="120.0" width="62.8" height="52.0" rx="4" class="box-mod"/><text x="635.3" y="151.0" text-anchor="middle" class="sm">block 10</text><rect x="669.7" y="120.0" width="62.8" height="52.0" rx="4" class="box-mod"/><text x="701.1" y="151.0" text-anchor="middle" class="sm">block 11</text><text x="10.0" y="190.0" text-anchor="middle" class="sm">0%</text><text x="75.8" y="190.0" text-anchor="middle" class="sm">0.1%</text><text x="141.6" y="190.0" text-anchor="middle" class="sm">0.2%</text><text x="207.5" y="190.0" text-anchor="middle" class="sm">0.4%</text><text x="273.3" y="190.0" text-anchor="middle" class="sm">0.8%</text><text x="339.1" y="190.0" text-anchor="middle" class="sm">1.6%</text><text x="404.9" y="190.0" text-anchor="middle" class="sm">3.2%</text><text x="470.7" y="190.0" text-anchor="middle" class="sm">6.25%</text><text x="536.5" y="190.0" text-anchor="middle" class="sm">12.5%</text><text x="602.4" y="190.0" text-anchor="middle" class="sm">25%</text><text x="668.2" y="190.0" text-anchor="middle" class="sm">50%</text><text x="734.0" y="190.0" text-anchor="middle" class="sm">100%</text><text x="10.0" y="218.0" text-anchor="start" class="sm">share of the dataset</text><text x="50.9" y="76.0" text-anchor="middle" class="sm">uniform code:</text><text x="50.9" y="92.0" text-anchor="middle" class="sm">t<tspan baseline-shift="-0.3em" style="font-size:var(--fs-small)">1</tspan> log<tspan baseline-shift="-0.3em" style="font-size:var(--fs-small)">2</tspan> K bits</text><path d="M108.7,44 Q181.1,12 246.9,112" class="arrow-mod" marker-end="url(#ah-mod)"/><text x="279.9" y="22.0" text-anchor="start" class="sm">each next block is encoded by a probe</text><text x="279.9" y="38.0" text-anchor="start" class="sm">trained on all labels sent so far:</text><text x="279.9" y="54.0" text-anchor="start" class="sm">cost = its cross-entropy on the block, in bits</text><text x="372.0" y="256.0" text-anchor="middle" class="txt">L<tspan baseline-shift="-0.3em" style="font-size:var(--fs-small)">online</tspan> = t<tspan baseline-shift="-0.3em" style="font-size:var(--fs-small)">1</tspan> log<tspan baseline-shift="-0.3em" style="font-size:var(--fs-small)">2</tspan> K − Σ<tspan baseline-shift="-0.3em" style="font-size:var(--fs-small)">i</tspan> log<tspan baseline-shift="-0.3em" style="font-size:var(--fs-small)">2</tspan> p<tspan baseline-shift="-0.3em" style="font-size:var(--fs-small)">θᵢ</tspan>(y<tspan baseline-shift="-0.3em" style="font-size:var(--fs-small)">tᵢ+1:tᵢ₊₁</tspan> | x<tspan baseline-shift="-0.3em" style="font-size:var(--fs-small)">tᵢ+1:tᵢ₊₁</tspan>);</text><text x="372.0" y="284.0" text-anchor="middle" class="txt">compression = n log<tspan baseline-shift="-0.3em" style="font-size:var(--fs-small)">2</tspan> K / L<tspan baseline-shift="-0.3em" style="font-size:var(--fs-small)">online</tspan></text></svg>
+</div>
+<script src="/xai-course-visual/assets/viz.js"></script>
+</body>
+</html>

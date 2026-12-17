@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Перебор всех подмножеств признаков: число вариантов растет как два в степени числа признаков</title>
+  <link rel="stylesheet" href="/xai-course-visual/assets/viz.css">
+  <style>
+.viz-fig svg .ax{stroke:var(--ink-2);stroke-width:1}
+.viz-fig svg .grid{stroke:var(--line);stroke-width:1}
+.viz-fig svg .tick{fill:var(--ink-2);font-size:var(--fs-small)}
+.viz-fig svg .lab{fill:var(--ink-2);font-size:var(--fs-label)}
+.viz-fig svg .ttl{fill:var(--ink);font-size:var(--fs-label);font-weight:600}
+.viz-fig svg .txt{fill:var(--ink);font-size:var(--fs-label)}
+.viz-fig svg .sm{fill:var(--ink-2);font-size:var(--fs-small)}
+.viz-fig svg .ln-s1{stroke:var(--s1);fill:none;stroke-width:2}
+.viz-fig svg .ln-s2{stroke:var(--s2);fill:none;stroke-width:2}
+.viz-fig svg .ln-mod{stroke:var(--mod-deep);fill:none;stroke-width:2}
+.viz-fig svg .ln-muted{stroke:var(--dot);fill:none;stroke-width:1.5}
+.viz-fig svg .ln-ink{stroke:var(--s3);fill:none;stroke-width:1.5}
+.viz-fig svg .dash{stroke-dasharray:6 5}
+.viz-fig svg .f-s1{fill:var(--s1)} .viz-fig svg .f-s2{fill:var(--s2)} .viz-fig svg .f-mod{fill:var(--mod-deep)}
+.viz-fig svg .f-muted{fill:var(--dot)} .viz-fig svg .f-ink{fill:var(--s3)}
+.viz-fig svg .f-s1-soft{fill:var(--s1);fill-opacity:.14} .viz-fig svg .f-s2-soft{fill:var(--s2);fill-opacity:.16}
+.viz-fig svg .f-mod-soft{fill:var(--mod-soft)} .viz-fig svg .f-surface{fill:var(--surface)}
+.viz-fig svg .ring{stroke:var(--surface);stroke-width:1.5}
+.viz-fig svg .box{fill:var(--surface);stroke:var(--frame);stroke-width:1}
+.viz-fig svg .box-mod{fill:var(--mod-soft);stroke:var(--mod-line);stroke-width:1}
+:root[data-theme="dark"] .viz-fig svg .box-mod{stroke:var(--mod-deep)}  /* в темной теме --mod-line почти не видна на темной карточке */
+.viz-fig svg .box-s1{fill:var(--s1);fill-opacity:.12;stroke:var(--s1);stroke-width:1.2}
+.viz-fig svg .box-s2{fill:var(--s2);fill-opacity:.14;stroke:var(--s2);stroke-width:1.2}
+.viz-fig svg .arrow{stroke:var(--ink-2);stroke-width:1.4;fill:none}
+.viz-fig svg .arrow-mod{stroke:var(--mod-deep);stroke-width:1.6;fill:none}
+.viz-fig svg .arrow-s2{stroke:var(--s2);stroke-width:1.6;fill:none}
+.viz-fig .viz-legend{margin-top:.6em}
+.viz-fig .viz-legend .swatch.s1{background:var(--s1)} .viz-fig .viz-legend .swatch.s2{background:var(--s2)}
+.viz-fig .viz-legend .swatch.mod{background:var(--mod-deep)} .viz-fig .viz-legend .swatch.muted{background:var(--dot)}
+.viz-fig .viz-legend .swatch.ink{background:var(--s3)}
+
+.viz-fig svg text{font-variant-ligatures:none;white-space:pre}
+.viz-fig svg.ch text.sm,.viz-fig svg.ch text.txt{paint-order:stroke;stroke:var(--surface);stroke-width:3;stroke-linejoin:round}
+.viz-fig svg .gk{font-family:"Times New Roman",Times,serif;font-style:italic}
+.viz-fig svg .fm{fill:var(--ink);font-size:var(--fs-body)}
+.viz-fig svg .ln-s1.thick,.viz-fig svg .ln-s2.thick{stroke-width:3.2}
+.viz-fig svg .ln-thin{stroke-width:1}
+.viz-fig svg .dot{stroke-dasharray:1.5 3}
+.viz-fig svg .pale{fill-opacity:.45}
+.viz-fig svg .ring-ink{fill:var(--surface);stroke:var(--ink);stroke-width:2}
+.viz-fig svg .ring-s2{fill:var(--surface);stroke:var(--s2);stroke-width:2}
+.viz-fig .viz-legend .swatch.ink{background:var(--ink-2)}
+.ld{display:grid;grid-template-columns:1fr auto 1fr;gap:1.143em;align-items:stretch}
+.ld .viz-card{display:flex;flex-direction:column}
+.ld .note{padding-top:0.714em}
+.ld-list{display:grid;gap:0.429em;padding:0 1em 1em}
+.ld-bar{width:0.5em;border-radius:0.25em;background:var(--ink)}
+.ld-cap{grid-column:1 / -1;text-align:center;font-weight:600}
+@media (max-width:35em){.ld{grid-template-columns:1fr}.ld-bar{width:auto;height:0.5em}}
+</style>
+</head>
+<!-- Сгенерировано scripts/figures/viz_02_linear.py платформы open-xai; правки — там. -->
+<body class="viz" data-palette="site">
+<div class="viz-fig">
+<svg class="ch" viewBox="0 0 744 360" role="img" aria-label="Перебор всех подмножеств признаков: число вариантов растет как два в степени числа признаков"><defs>
+  <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--ink-2)"/></marker>
+  <marker id="ah-mod" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--mod-deep)"/></marker>
+  <marker id="ah-s2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--s2)"/></marker>
+</defs><defs>
+  <marker id="ah-s1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--s1)"/></marker>
+  <marker id="ah-s2b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--s2)"/></marker>
+</defs><text x="42.0" y="14.0" text-anchor="start" class="ttl">Линейная шкала: стена</text><line x1="42.0" y1="284.0" x2="318.0" y2="284.0" class="ax"/><line x1="42.0" y1="24.0" x2="42.0" y2="284.0" class="ax"/><text x="42.0" y="301.0" text-anchor="middle" class="tick">0</text><text x="95.1" y="301.0" text-anchor="middle" class="tick">5</text><text x="148.2" y="301.0" text-anchor="middle" class="tick">10</text><text x="201.2" y="301.0" text-anchor="middle" class="tick">15</text><text x="254.3" y="301.0" text-anchor="middle" class="tick">20</text><text x="307.4" y="301.0" text-anchor="middle" class="tick">25</text><text x="180.0" y="322.0" text-anchor="middle" class="lab">число признаков p</text><line x1="42.0" y1="284.0" x2="318.0" y2="284.0" class="grid"/><text x="35.0" y="288.0" text-anchor="end" class="tick">0</text><line x1="42.0" y1="211.8" x2="318.0" y2="211.8" class="grid"/><text x="35.0" y="215.8" text-anchor="end" class="tick">10 млн</text><line x1="42.0" y1="139.6" x2="318.0" y2="139.6" class="grid"/><text x="35.0" y="143.6" text-anchor="end" class="tick">20 млн</text><line x1="42.0" y1="67.3" x2="318.0" y2="67.3" class="grid"/><text x="35.0" y="71.3" text-anchor="end" class="tick">30 млн</text><polyline points="42.0,284.0 52.6,284.0 63.2,284.0 73.8,284.0 84.5,284.0 95.1,284.0 105.7,284.0 116.3,284.0 126.9,284.0 137.5,284.0 148.2,284.0 158.8,284.0 169.4,284.0 180.0,284.0 190.6,284.0 201.2,284.0 211.8,284.0 222.5,284.0 233.1,284.0 243.7,284.0 254.3,284.0 264.9,284.0 275.5,284.0 286.2,284.0 296.8,284.0 307.4,284.0" class="ln-ink dash"/><polyline points="42.0,284.0 52.6,284.0 63.2,284.0 73.8,284.0 84.5,284.0 95.1,284.0 105.7,284.0 116.3,284.0 126.9,284.0 137.5,284.0 148.2,284.0 158.8,284.0 169.4,284.0 180.0,283.9 190.6,283.9 201.2,283.8 211.8,283.5 222.5,283.1 233.1,282.1 243.7,280.2 254.3,276.4 264.9,268.9 275.5,253.7 286.2,223.4 296.8,162.8 307.4,41.7" class="ln-s1"/><text x="290.9" y="144.8" text-anchor="end" class="txt" style="font-weight:600">2<tspan style="baseline-shift:0.4em;font-size:80%">p</tspan></text><text x="126.9" y="274.0" text-anchor="start" class="sm">p² для сравнения</text><text x="52.6" y="172.1" text-anchor="start" class="sm">до p ≈ 20 на глаз</text><text x="52.6" y="188.1" text-anchor="start" class="sm">вообще ничего не происходит</text><path d="M148.2,194.1 Q211.8,211.8 233.1,279.1" class="arrow"/><text x="388.0" y="14.0" text-anchor="start" class="ttl">Логарифмическая шкала: цена перебора</text><line x1="388.0" y1="284.0" x2="732.0" y2="284.0" class="ax"/><line x1="388.0" y1="24.0" x2="388.0" y2="284.0" class="ax"/><text x="388.0" y="301.0" text-anchor="middle" class="tick">0</text><text x="447.3" y="301.0" text-anchor="middle" class="tick">10</text><text x="506.6" y="301.0" text-anchor="middle" class="tick">20</text><text x="565.9" y="301.0" text-anchor="middle" class="tick">30</text><text x="625.2" y="301.0" text-anchor="middle" class="tick">40</text><text x="684.6" y="301.0" text-anchor="middle" class="tick">50</text><text x="560.0" y="322.0" text-anchor="middle" class="lab">число признаков p</text><text transform="translate(344.0,154.0) rotate(-90)" text-anchor="middle" class="lab">сколько подмножеств нужно перебрать</text><line x1="388.0" y1="284.0" x2="732.0" y2="284.0" class="grid"/><text x="381.0" y="288.0" text-anchor="end" class="tick">10<tspan style="baseline-shift:0.4em;font-size:80%">0</tspan></text><line x1="388.0" y1="238.9" x2="732.0" y2="238.9" class="grid"/><text x="381.0" y="242.9" text-anchor="end" class="tick">10<tspan style="baseline-shift:0.4em;font-size:80%">3</tspan></text><line x1="388.0" y1="193.8" x2="732.0" y2="193.8" class="grid"/><text x="381.0" y="197.8" text-anchor="end" class="tick">10<tspan style="baseline-shift:0.4em;font-size:80%">6</tspan></text><line x1="388.0" y1="148.7" x2="732.0" y2="148.7" class="grid"/><text x="381.0" y="152.7" text-anchor="end" class="tick">10<tspan style="baseline-shift:0.4em;font-size:80%">9</tspan></text><line x1="388.0" y1="103.7" x2="732.0" y2="103.7" class="grid"/><text x="381.0" y="107.7" text-anchor="end" class="tick">10<tspan style="baseline-shift:0.4em;font-size:80%">12</tspan></text><line x1="388.0" y1="58.6" x2="732.0" y2="58.6" class="grid"/><text x="381.0" y="62.6" text-anchor="end" class="tick">10<tspan style="baseline-shift:0.4em;font-size:80%">15</tspan></text><polyline points="393.9,284.0 399.9,275.0 405.8,269.7 411.7,265.9 417.7,263.0 423.6,260.6 429.5,258.6 435.4,256.9 441.4,255.3 447.3,253.9 453.2,252.7 459.2,251.6 465.1,250.5 471.0,249.6 477.0,248.7 482.9,247.8 488.8,247.0 494.8,246.3 500.7,245.6 506.6,244.9 512.6,244.3 518.5,243.7 524.4,243.1 530.3,242.5 536.3,242.0 542.2,241.5 548.1,241.0 554.1,240.5 560.0,240.0 565.9,239.6 571.9,239.2 577.8,238.8 583.7,238.4 589.7,238.0 595.6,237.6 601.5,237.2 607.4,236.9 613.4,236.5 619.3,236.2 625.2,235.8 631.2,235.5 637.1,235.2 643.0,234.9 649.0,234.6 654.9,234.3 660.8,234.0 666.8,233.7 672.7,233.5 678.6,233.2 684.6,232.9" class="ln-ink dash"/><polyline points="393.9,279.5 399.9,275.0 405.8,270.4 411.7,265.9 417.7,261.4 423.6,256.9 429.5,252.3 435.4,247.8 441.4,243.3 447.3,238.8 453.2,234.2 459.2,229.7 465.1,225.2 471.0,220.7 477.0,216.1 482.9,211.6 488.8,207.1 494.8,202.6 500.7,198.0 506.6,193.5 512.6,189.0 518.5,184.5 524.4,180.0 530.3,175.4 536.3,170.9 542.2,166.4 548.1,161.9 554.1,157.3 560.0,152.8 565.9,148.3 571.9,143.8 577.8,139.2 583.7,134.7 589.7,130.2 595.6,125.7 601.5,121.1 607.4,116.6 613.4,112.1 619.3,107.6 625.2,103.0 631.2,98.5 637.1,94.0 643.0,89.5 649.0,84.9 654.9,80.4 660.8,75.9 666.8,71.4 672.7,66.9 678.6,62.3 684.6,57.8" class="ln-s1"/><circle cx="447.3" cy="238.8" r="4.5" class="f-s1 ring"/><text x="454.3" y="254.8" text-anchor="start" class="sm">p = 10</text><text x="454.3" y="269.8" text-anchor="start" class="sm">мгновенно</text><circle cx="506.6" cy="193.5" r="4.5" class="f-s1 ring"/><text x="513.6" y="209.5" text-anchor="start" class="sm">p = 20</text><text x="513.6" y="224.5" text-anchor="start" class="sm">секунда</text><circle cx="565.9" cy="148.3" r="4.5" class="f-s1 ring"/><text x="572.9" y="164.3" text-anchor="start" class="sm">p = 30</text><text x="572.9" y="179.3" text-anchor="start" class="sm">18 минут</text><circle cx="625.2" cy="103.0" r="4.5" class="f-s1 ring"/><text x="632.2" y="119.0" text-anchor="start" class="sm">p = 40</text><text x="632.2" y="134.0" text-anchor="start" class="sm">13 суток</text><circle cx="684.6" cy="57.8" r="4.5" class="f-s1 ring"/><text x="691.6" y="73.8" text-anchor="start" class="sm">p = 50</text><text x="691.6" y="88.8" text-anchor="start" class="sm">36 лет</text><text x="691.6" y="236.9" text-anchor="start" class="sm">p²</text><text x="388.0" y="354.0" text-anchor="start" class="sm">если на одно подмножество уходит 1 мкс</text></svg>
+</div>
+<script src="/xai-course-visual/assets/viz.js"></script>
+</body>
+</html>

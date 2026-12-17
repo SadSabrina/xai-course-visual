@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Термины дерева решений: корень, ребра, предикат, листья</title>
+  <link rel="stylesheet" href="/xai-course-visual/assets/viz.css">
+  <style>
+.viz-fig svg .ax{stroke:var(--ink-2);stroke-width:1}
+.viz-fig svg .grid{stroke:var(--line);stroke-width:1}
+.viz-fig svg .tick{fill:var(--ink-2);font-size:var(--fs-small)}
+.viz-fig svg .lab{fill:var(--ink-2);font-size:var(--fs-label)}
+.viz-fig svg .ttl{fill:var(--ink);font-size:var(--fs-label);font-weight:600}
+.viz-fig svg .txt{fill:var(--ink);font-size:var(--fs-label)}
+.viz-fig svg .sm{fill:var(--ink-2);font-size:var(--fs-small)}
+.viz-fig svg .ln-s1{stroke:var(--s1);fill:none;stroke-width:2}
+.viz-fig svg .ln-s2{stroke:var(--s2);fill:none;stroke-width:2}
+.viz-fig svg .ln-mod{stroke:var(--mod-deep);fill:none;stroke-width:2}
+.viz-fig svg .ln-muted{stroke:var(--dot);fill:none;stroke-width:1.5}
+.viz-fig svg .ln-ink{stroke:var(--s3);fill:none;stroke-width:1.5}
+.viz-fig svg .dash{stroke-dasharray:6 5}
+.viz-fig svg .f-s1{fill:var(--s1)} .viz-fig svg .f-s2{fill:var(--s2)} .viz-fig svg .f-mod{fill:var(--mod-deep)}
+.viz-fig svg .f-muted{fill:var(--dot)} .viz-fig svg .f-ink{fill:var(--s3)}
+.viz-fig svg .f-s1-soft{fill:var(--s1);fill-opacity:.14} .viz-fig svg .f-s2-soft{fill:var(--s2);fill-opacity:.16}
+.viz-fig svg .f-mod-soft{fill:var(--mod-soft)} .viz-fig svg .f-surface{fill:var(--surface)}
+.viz-fig svg .ring{stroke:var(--surface);stroke-width:1.5}
+.viz-fig svg .box{fill:var(--surface);stroke:var(--frame);stroke-width:1}
+.viz-fig svg .box-mod{fill:var(--mod-soft);stroke:var(--mod-line);stroke-width:1}
+:root[data-theme="dark"] .viz-fig svg .box-mod{stroke:var(--mod-deep)}  /* в темной теме --mod-line почти не видна на темной карточке */
+.viz-fig svg .box-s1{fill:var(--s1);fill-opacity:.12;stroke:var(--s1);stroke-width:1.2}
+.viz-fig svg .box-s2{fill:var(--s2);fill-opacity:.14;stroke:var(--s2);stroke-width:1.2}
+.viz-fig svg .arrow{stroke:var(--ink-2);stroke-width:1.4;fill:none}
+.viz-fig svg .arrow-mod{stroke:var(--mod-deep);stroke-width:1.6;fill:none}
+.viz-fig svg .arrow-s2{stroke:var(--s2);stroke-width:1.6;fill:none}
+.viz-fig .viz-legend{margin-top:.6em}
+.viz-fig .viz-legend .swatch.s1{background:var(--s1)} .viz-fig .viz-legend .swatch.s2{background:var(--s2)}
+.viz-fig .viz-legend .swatch.mod{background:var(--mod-deep)} .viz-fig .viz-legend .swatch.muted{background:var(--dot)}
+.viz-fig .viz-legend .swatch.ink{background:var(--s3)}
+
+.viz-fig svg text.mk{fill:var(--mod-ink)}
+.viz-fig svg text.bd{font-weight:600}
+.viz-fig svg text.fx{font-size:var(--fs-title);fill:var(--ink)}
+.viz-fig svg .it{font-style:italic}
+.viz-fig svg .sb{font-size:max(0.8em,var(--fs-small))}
+.viz-fig svg .fr{fill:none;stroke:var(--frame);stroke-width:1}
+.viz-fig svg .fr-mod{fill:none;stroke:var(--mod-deep);stroke-width:1.6}
+.viz-fig svg .box-hot{fill:var(--mod);stroke:var(--mod-deep);stroke-width:1.4}
+.viz-fig svg .box-line{fill:var(--surface);stroke:var(--mod-line);stroke-width:1}
+.viz-fig svg .band{fill:var(--dot);fill-opacity:.45}
+.viz-fig svg .ring-ink{fill:none;stroke:var(--ink);stroke-width:1.5}
+.viz-fig svg .f-ink0{fill:var(--ink)}
+.viz-fig svg .op{fill-opacity:.85}
+.viz-fig svg .op5{fill-opacity:.5}
+.viz-fig svg .ln-ink0{stroke:var(--ink);fill:none;stroke-width:2}
+.viz-fig svg .ln-modw{stroke:var(--mod-deep);fill:none}
+.viz-fig svg .ln-mutedw{stroke:var(--dot);fill:none;stroke-width:1.2}
+.cb{grid-template-columns:1fr 1fr}
+.cb p{margin:0;padding:0.714em 1em 0.429em}
+@media (max-width:35em){.cb{grid-template-columns:1fr}}
+</style>
+</head>
+<!-- Сгенерировано scripts/figures/viz_04_nonlinear.py платформы open-xai; правки — там. -->
+<body class="viz" data-palette="site">
+<div class="viz-fig">
+<svg viewBox="0 0 744 404" role="img" aria-label="Термины дерева решений: корень, ребра, предикат, листья"><defs>
+  <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--ink-2)"/></marker>
+  <marker id="ah-mod" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--mod-deep)"/></marker>
+  <marker id="ah-s2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--s2)"/></marker>
+</defs><defs><marker id="ahu" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--mod-deep)"/></marker><marker id="ahg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--ink-2)"/></marker></defs><line x1="372.0" y1="79.1" x2="210.8" y2="136.6" class="ln-modw" style="stroke-width:2.6" marker-end="url(#ahu)"/><text x="274.0" y="107.0" text-anchor="middle" class="sm mk bd">да</text><line x1="372.0" y1="79.1" x2="533.2" y2="136.6" class="ln-mutedw" style="stroke-width:1.3" marker-end="url(#ahg)"/><text x="470.0" y="107.0" text-anchor="middle" class="sm">нет</text><line x1="210.8" y1="180.6" x2="96.1" y2="238.1" class="ln-mutedw" style="stroke-width:1.3" marker-end="url(#ahg)"/><text x="136.1" y="208.5" text-anchor="middle" class="sm">да</text><line x1="210.8" y1="180.6" x2="294.5" y2="238.1" class="ln-mutedw" style="stroke-width:1.3" marker-end="url(#ahg)"/><text x="270.0" y="208.5" text-anchor="middle" class="sm">нет</text><line x1="533.2" y1="180.6" x2="458.8" y2="238.1" class="ln-mutedw" style="stroke-width:1.3" marker-end="url(#ahg)"/><text x="478.6" y="208.5" text-anchor="middle" class="sm">да</text><line x1="533.2" y1="180.6" x2="651.0" y2="238.1" class="ln-mutedw" style="stroke-width:1.3" marker-end="url(#ahg)"/><text x="609.5" y="208.5" text-anchor="middle" class="sm">нет</text><line x1="294.5" y1="282.1" x2="226.3" y2="348.1" class="ln-modw" style="stroke-width:2.6" marker-end="url(#ahu)"/><text x="243.0" y="314.3" text-anchor="middle" class="sm mk bd">да</text><line x1="294.5" y1="282.1" x2="344.1" y2="348.1" class="ln-mutedw" style="stroke-width:1.3" marker-end="url(#ahg)"/><text x="336.7" y="314.3" text-anchor="middle" class="sm">нет</text><line x1="458.8" y1="282.1" x2="458.8" y2="348.1" class="ln-mutedw" style="stroke-width:1.3" marker-end="url(#ahg)"/><text x="441.4" y="314.3" text-anchor="middle" class="sm">да</text><line x1="458.8" y1="282.1" x2="573.5" y2="348.1" class="ln-mutedw" style="stroke-width:1.3" marker-end="url(#ahg)"/><text x="533.5" y="314.3" text-anchor="middle" class="sm">нет</text><rect x="308.0" y="36.1" width="128.0" height="42.0" rx="10" class="box-hot"/><text x="372.0" y="62.0" text-anchor="middle" class="ttl">Цвет = красный</text><rect x="146.8" y="137.6" width="128.0" height="42.0" rx="10" class="box-mod"/><text x="210.8" y="163.5" text-anchor="middle" class="txt">Год &gt; 2010</text><rect x="469.2" y="137.6" width="128.0" height="42.0" rx="10" class="box-mod"/><text x="533.2" y="163.5" text-anchor="middle" class="txt">Цвет = желтый</text><rect x="214.5" y="239.1" width="160.0" height="42.0" rx="10" class="box-mod"/><text x="294.5" y="265.0" text-anchor="middle" class="txt">Пробег &lt; 50 000 км</text><rect x="394.8" y="239.1" width="128.0" height="42.0" rx="10" class="box-mod"/><text x="458.8" y="265.0" text-anchor="middle" class="txt">Марка = Ferrari</text><rect x="51.1" y="239.1" width="90.0" height="42.0" rx="10" class="box-s2"/><text x="96.1" y="265.0" text-anchor="middle" class="txt">Купить</text><rect x="181.3" y="349.1" width="90.0" height="42.0" rx="10" class="box-s2"/><text x="226.3" y="375.0" text-anchor="middle" class="txt">Купить</text><rect x="413.8" y="349.1" width="90.0" height="42.0" rx="10" class="box-s2"/><text x="458.8" y="375.0" text-anchor="middle" class="txt">Купить</text><rect x="606.0" y="239.1" width="90.0" height="42.0" rx="10" class="box-s1"/><text x="651.0" y="265.0" text-anchor="middle" class="txt">Не брать</text><rect x="299.1" y="349.1" width="90.0" height="42.0" rx="10" class="box-s1"/><text x="344.1" y="375.0" text-anchor="middle" class="txt">Не брать</text><rect x="528.5" y="349.1" width="90.0" height="42.0" rx="10" class="box-s1"/><text x="573.5" y="375.0" text-anchor="middle" class="txt">Не брать</text><ellipse cx="372.0" cy="57.1" rx="76" ry="29" class="fr-mod"/><ellipse cx="533.2" cy="158.6" rx="76" ry="29" class="fr-mod"/><ellipse cx="226.3" cy="370.1" rx="56" ry="27" class="fr-mod"/><text x="590.0" y="32.9" text-anchor="middle" class="ttl mk">Корень дерева</text><path d="M548,34 Q480,28 436,50" class="ln-modw"/><text x="116.0" y="84.9" text-anchor="middle" class="ttl mk">Ребра</text><path d="M140,92 Q200,118 282,108" class="ln-modw"/><text x="668.0" y="112.9" text-anchor="middle" class="ttl mk">Предикат</text><path d="M668,122 Q640,128 615,153" class="ln-modw"/><text x="96.0" y="322.9" text-anchor="middle" class="ttl mk">Листья</text><path d="M104,332 Q120,360 166,362" class="ln-modw"/></svg>
+</div>
+<script src="/xai-course-visual/assets/viz.js"></script>
+</body>
+</html>

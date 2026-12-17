@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Две таблицы сравнения Baseline, SmoothGrad, NoiseGrad и FusionGrad по метрикам качества атрибуции и по архитектурам</title>
+  <link rel="stylesheet" href="/xai-course-visual/assets/viz.css">
+  <style>
+.viz-fig svg .ax{stroke:var(--ink-2);stroke-width:1}
+.viz-fig svg .grid{stroke:var(--line);stroke-width:1}
+.viz-fig svg .tick{fill:var(--ink-2);font-size:var(--fs-small)}
+.viz-fig svg .lab{fill:var(--ink-2);font-size:var(--fs-label)}
+.viz-fig svg .ttl{fill:var(--ink);font-size:var(--fs-label);font-weight:600}
+.viz-fig svg .txt{fill:var(--ink);font-size:var(--fs-label)}
+.viz-fig svg .sm{fill:var(--ink-2);font-size:var(--fs-small)}
+.viz-fig svg .ln-s1{stroke:var(--s1);fill:none;stroke-width:2}
+.viz-fig svg .ln-s2{stroke:var(--s2);fill:none;stroke-width:2}
+.viz-fig svg .ln-mod{stroke:var(--mod-deep);fill:none;stroke-width:2}
+.viz-fig svg .ln-muted{stroke:var(--dot);fill:none;stroke-width:1.5}
+.viz-fig svg .ln-ink{stroke:var(--s3);fill:none;stroke-width:1.5}
+.viz-fig svg .dash{stroke-dasharray:6 5}
+.viz-fig svg .f-s1{fill:var(--s1)} .viz-fig svg .f-s2{fill:var(--s2)} .viz-fig svg .f-mod{fill:var(--mod-deep)}
+.viz-fig svg .f-muted{fill:var(--dot)} .viz-fig svg .f-ink{fill:var(--s3)}
+.viz-fig svg .f-s1-soft{fill:var(--s1);fill-opacity:.14} .viz-fig svg .f-s2-soft{fill:var(--s2);fill-opacity:.16}
+.viz-fig svg .f-mod-soft{fill:var(--mod-soft)} .viz-fig svg .f-surface{fill:var(--surface)}
+.viz-fig svg .ring{stroke:var(--surface);stroke-width:1.5}
+.viz-fig svg .box{fill:var(--surface);stroke:var(--frame);stroke-width:1}
+.viz-fig svg .box-mod{fill:var(--mod-soft);stroke:var(--mod-line);stroke-width:1}
+:root[data-theme="dark"] .viz-fig svg .box-mod{stroke:var(--mod-deep)}  /* в темной теме --mod-line почти не видна на темной карточке */
+.viz-fig svg .box-s1{fill:var(--s1);fill-opacity:.12;stroke:var(--s1);stroke-width:1.2}
+.viz-fig svg .box-s2{fill:var(--s2);fill-opacity:.14;stroke:var(--s2);stroke-width:1.2}
+.viz-fig svg .arrow{stroke:var(--ink-2);stroke-width:1.4;fill:none}
+.viz-fig svg .arrow-mod{stroke:var(--mod-deep);stroke-width:1.6;fill:none}
+.viz-fig svg .arrow-s2{stroke:var(--s2);stroke-width:1.6;fill:none}
+.viz-fig .viz-legend{margin-top:.6em}
+.viz-fig .viz-legend .swatch.s1{background:var(--s1)} .viz-fig .viz-legend .swatch.s2{background:var(--s2)}
+.viz-fig .viz-legend .swatch.mod{background:var(--mod-deep)} .viz-fig .viz-legend .swatch.muted{background:var(--dot)}
+.viz-fig .viz-legend .swatch.ink{background:var(--s3)}
+
+.viz-fig svg .tan{stroke:var(--ink-2);stroke-width:2;stroke-dasharray:2 4;fill:none}
+.viz-fig svg .lead{stroke:var(--ink-2);stroke-width:1}
+.viz-fig svg .cbar{stroke:var(--ink-2);stroke-width:.8;fill:none}
+.pv{display:grid;grid-template-columns:1fr auto 1fr;gap:1.2em;align-items:center}
+.pv h5{margin:0 0 0.6em;text-align:center;font-size:var(--fs-label);font-weight:600;color:var(--ink)}
+.pv-vs{font-size:var(--fs-title);font-weight:700;color:var(--ink)}
+.words{display:flex;flex-wrap:wrap;gap:0.15em;align-items:center}
+.words span{padding:0.15em 0.3em;color:var(--ink);font-size:var(--fs-body)}
+.st{display:grid;grid-template-columns:max-content 1fr;gap:0.9em 1em;align-items:center}
+.st .cls{color:var(--ink-2);font-size:var(--fs-label);white-space:nowrap}
+.ft-wrap{overflow-x:auto}
+.ft{width:100%;border-collapse:collapse;font-size:var(--fs-label);font-variant-numeric:tabular-nums;margin-bottom:1.4em}
+.ft th,.ft td{padding:0.45em 0.6em;text-align:center}
+.ft thead th{background:var(--mod-soft);color:var(--mod-ink);font-weight:600;border-top:0.143em solid var(--mod-deep);
+             border-bottom:0.071em solid var(--mod-line)}
+.ft tbody tr:last-child td,.ft tbody tr:last-child th{border-bottom:0.143em solid var(--mod-deep)}
+.ft tbody th{font-weight:400;text-align:left}
+.ft td.best{font-weight:700}
+@media (max-width:35em){.pv{grid-template-columns:1fr}.pv-vs{text-align:center}.st{grid-template-columns:1fr}
+  .ft{font-size:var(--fs-small)}}
+</style>
+</head>
+<!-- Сгенерировано scripts/figures/viz_10_gradients.py платформы open-xai; правки — там. -->
+<body class="viz" data-palette="site">
+<div class="viz-fig">
+<div class="ft-wrap"><table class="ft"><thead><tr><th>Метод</th><th>Локализация (↑)</th><th>Достоверность (↑)</th><th>Устойчивость (↓)</th><th>Разреженность (↑)</th></tr></thead><tbody><tr><th>Baseline</th><td>0.7315 ± 0.0505</td><td>0.3413 ± 0.1549</td><td>0.0763 ± 0.0265</td><td class=best>0.6272 ± 0.0475</td></tr><tr><th>SG</th><td>0.8263 ± 0.0483</td><td>0.3465 ± 0.1601</td><td>0.0590 ± 0.0235</td><td>0.5310 ± 0.0635</td></tr><tr><th>NG</th><td>0.8349 ± 0.0367</td><td class=best>0.3635 ± 0.1536</td><td>0.0224 ± 0.0080</td><td>0.5794 ± 0.0533</td></tr><tr><th>FG</th><td class=best>0.8435 ± 0.0358</td><td class=best>0.3697 ± 0.1465</td><td class=best>0.0153 ± 0.0058</td><td>0.5721 ± 0.0532</td></tr></tbody></table></div><div class="ft-wrap"><table class="ft"><thead><tr><th>Метод</th><th>LeNet</th><th>VGG11</th><th>VGG16</th><th>RN9</th><th>RN18</th><th>RN50</th></tr></thead><tbody><tr><th>Baseline</th><td>0.922 ± 0.033</td><td>0.961 ± 0.017</td><td>0.967 ± 0.015</td><td>0.926 ± 0.026</td><td>0.913 ± 0.04</td><td>0.912 ± 0.035</td></tr><tr><th>SG</th><td>0.940 ± 0.048</td><td>0.971 ± 0.025</td><td>0.963 ± 0.034</td><td>0.975 ± 0.015</td><td>0.962 ± 0.026</td><td>0.967 ± 0.022</td></tr><tr><th>NG</th><td>0.949 ± 0.029</td><td>0.982 ± 0.011</td><td class=best>0.985 ± 0.011</td><td>0.978 ± 0.012</td><td>0.963 ± 0.023</td><td class=best>0.973 ± 0.017</td></tr><tr><th>FG</th><td class=best>0.961 ± 0.025</td><td class=best>0.984 ± 0.011</td><td>0.982 ± 0.013</td><td class=best>0.982 ± 0.011</td><td class=best>0.975 ± 0.016</td><td>0.969 ± 0.019</td></tr></tbody></table></div>
+</div>
+<script src="/xai-course-visual/assets/viz.js"></script>
+</body>
+</html>

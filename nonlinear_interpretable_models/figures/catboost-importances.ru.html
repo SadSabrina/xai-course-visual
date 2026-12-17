@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Четыре способа посчитать важность признаков в CatBoost</title>
+  <link rel="stylesheet" href="/xai-course-visual/assets/viz.css">
+  <style>
+.viz-fig svg .ax{stroke:var(--ink-2);stroke-width:1}
+.viz-fig svg .grid{stroke:var(--line);stroke-width:1}
+.viz-fig svg .tick{fill:var(--ink-2);font-size:var(--fs-small)}
+.viz-fig svg .lab{fill:var(--ink-2);font-size:var(--fs-label)}
+.viz-fig svg .ttl{fill:var(--ink);font-size:var(--fs-label);font-weight:600}
+.viz-fig svg .txt{fill:var(--ink);font-size:var(--fs-label)}
+.viz-fig svg .sm{fill:var(--ink-2);font-size:var(--fs-small)}
+.viz-fig svg .ln-s1{stroke:var(--s1);fill:none;stroke-width:2}
+.viz-fig svg .ln-s2{stroke:var(--s2);fill:none;stroke-width:2}
+.viz-fig svg .ln-mod{stroke:var(--mod-deep);fill:none;stroke-width:2}
+.viz-fig svg .ln-muted{stroke:var(--dot);fill:none;stroke-width:1.5}
+.viz-fig svg .ln-ink{stroke:var(--s3);fill:none;stroke-width:1.5}
+.viz-fig svg .dash{stroke-dasharray:6 5}
+.viz-fig svg .f-s1{fill:var(--s1)} .viz-fig svg .f-s2{fill:var(--s2)} .viz-fig svg .f-mod{fill:var(--mod-deep)}
+.viz-fig svg .f-muted{fill:var(--dot)} .viz-fig svg .f-ink{fill:var(--s3)}
+.viz-fig svg .f-s1-soft{fill:var(--s1);fill-opacity:.14} .viz-fig svg .f-s2-soft{fill:var(--s2);fill-opacity:.16}
+.viz-fig svg .f-mod-soft{fill:var(--mod-soft)} .viz-fig svg .f-surface{fill:var(--surface)}
+.viz-fig svg .ring{stroke:var(--surface);stroke-width:1.5}
+.viz-fig svg .box{fill:var(--surface);stroke:var(--frame);stroke-width:1}
+.viz-fig svg .box-mod{fill:var(--mod-soft);stroke:var(--mod-line);stroke-width:1}
+:root[data-theme="dark"] .viz-fig svg .box-mod{stroke:var(--mod-deep)}  /* в темной теме --mod-line почти не видна на темной карточке */
+.viz-fig svg .box-s1{fill:var(--s1);fill-opacity:.12;stroke:var(--s1);stroke-width:1.2}
+.viz-fig svg .box-s2{fill:var(--s2);fill-opacity:.14;stroke:var(--s2);stroke-width:1.2}
+.viz-fig svg .arrow{stroke:var(--ink-2);stroke-width:1.4;fill:none}
+.viz-fig svg .arrow-mod{stroke:var(--mod-deep);stroke-width:1.6;fill:none}
+.viz-fig svg .arrow-s2{stroke:var(--s2);stroke-width:1.6;fill:none}
+.viz-fig .viz-legend{margin-top:.6em}
+.viz-fig .viz-legend .swatch.s1{background:var(--s1)} .viz-fig .viz-legend .swatch.s2{background:var(--s2)}
+.viz-fig .viz-legend .swatch.mod{background:var(--mod-deep)} .viz-fig .viz-legend .swatch.muted{background:var(--dot)}
+.viz-fig .viz-legend .swatch.ink{background:var(--s3)}
+
+.viz-fig svg text.mk{fill:var(--mod-ink)}
+.viz-fig svg text.bd{font-weight:600}
+.viz-fig svg text.fx{font-size:var(--fs-title);fill:var(--ink)}
+.viz-fig svg .it{font-style:italic}
+.viz-fig svg .sb{font-size:max(0.8em,var(--fs-small))}
+.viz-fig svg .fr{fill:none;stroke:var(--frame);stroke-width:1}
+.viz-fig svg .fr-mod{fill:none;stroke:var(--mod-deep);stroke-width:1.6}
+.viz-fig svg .box-hot{fill:var(--mod);stroke:var(--mod-deep);stroke-width:1.4}
+.viz-fig svg .box-line{fill:var(--surface);stroke:var(--mod-line);stroke-width:1}
+.viz-fig svg .band{fill:var(--dot);fill-opacity:.45}
+.viz-fig svg .ring-ink{fill:none;stroke:var(--ink);stroke-width:1.5}
+.viz-fig svg .f-ink0{fill:var(--ink)}
+.viz-fig svg .op{fill-opacity:.85}
+.viz-fig svg .op5{fill-opacity:.5}
+.viz-fig svg .ln-ink0{stroke:var(--ink);fill:none;stroke-width:2}
+.viz-fig svg .ln-modw{stroke:var(--mod-deep);fill:none}
+.viz-fig svg .ln-mutedw{stroke:var(--dot);fill:none;stroke-width:1.2}
+.cb{grid-template-columns:1fr 1fr}
+.cb p{margin:0;padding:0.714em 1em 0.429em}
+@media (max-width:35em){.cb{grid-template-columns:1fr}}
+</style>
+</head>
+<!-- Сгенерировано scripts/figures/viz_04_nonlinear.py платформы open-xai; правки — там. -->
+<body class="viz" data-palette="site">
+<div class="viz-fig">
+<div class="viz-cards cb" role="img" aria-label="Четыре способа посчитать важность признаков в CatBoost"><div class="viz-card"><h4>PredictionValuesChange</h4><p>Насколько меняется прогноз, когда признак меняет значение</p><p class="note">сумма по признакам — 100</p></div><div class="viz-card"><h4>InternalFeatureImportance</h4><p>Вклад разбиений и их комбинаций внутри симметричных деревьев</p><p class="note">смотрит на структуру модели</p></div><div class="viz-card"><h4>LossFunctionChange</h4><p>Насколько хуже станет метрика, если признак убрать</p><p class="note">может уйти ниже нуля</p></div><div class="viz-card"><h4>PredictionDifference</h4><p>Как меняется прогноз пары объектов при переборе значения по бинам</p><p class="note">локальная, на конкретной паре</p></div></div>
+</div>
+<script src="/xai-course-visual/assets/viz.js"></script>
+</body>
+</html>

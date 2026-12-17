@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Functional decomposition: on the left the joint effect of the pair is made up of a constant, two main effects and the interaction; on the right PDk and PDj are subtracted from PDkj, leaving fkj</title>
+  <link rel="stylesheet" href="/xai-course-visual/assets/viz.css">
+  <style>
+.viz-fig svg .ax{stroke:var(--ink-2);stroke-width:1}
+.viz-fig svg .grid{stroke:var(--line);stroke-width:1}
+.viz-fig svg .tick{fill:var(--ink-2);font-size:var(--fs-small)}
+.viz-fig svg .lab{fill:var(--ink-2);font-size:var(--fs-label)}
+.viz-fig svg .ttl{fill:var(--ink);font-size:var(--fs-label);font-weight:600}
+.viz-fig svg .txt{fill:var(--ink);font-size:var(--fs-label)}
+.viz-fig svg .sm{fill:var(--ink-2);font-size:var(--fs-small)}
+.viz-fig svg .ln-s1{stroke:var(--s1);fill:none;stroke-width:2}
+.viz-fig svg .ln-s2{stroke:var(--s2);fill:none;stroke-width:2}
+.viz-fig svg .ln-mod{stroke:var(--mod-deep);fill:none;stroke-width:2}
+.viz-fig svg .ln-muted{stroke:var(--dot);fill:none;stroke-width:1.5}
+.viz-fig svg .ln-ink{stroke:var(--s3);fill:none;stroke-width:1.5}
+.viz-fig svg .dash{stroke-dasharray:6 5}
+.viz-fig svg .f-s1{fill:var(--s1)} .viz-fig svg .f-s2{fill:var(--s2)} .viz-fig svg .f-mod{fill:var(--mod-deep)}
+.viz-fig svg .f-muted{fill:var(--dot)} .viz-fig svg .f-ink{fill:var(--s3)}
+.viz-fig svg .f-s1-soft{fill:var(--s1);fill-opacity:.14} .viz-fig svg .f-s2-soft{fill:var(--s2);fill-opacity:.16}
+.viz-fig svg .f-mod-soft{fill:var(--mod-soft)} .viz-fig svg .f-surface{fill:var(--surface)}
+.viz-fig svg .ring{stroke:var(--surface);stroke-width:1.5}
+.viz-fig svg .box{fill:var(--surface);stroke:var(--frame);stroke-width:1}
+.viz-fig svg .box-mod{fill:var(--mod-soft);stroke:var(--mod-line);stroke-width:1}
+:root[data-theme="dark"] .viz-fig svg .box-mod{stroke:var(--mod-deep)}  /* в темной теме --mod-line почти не видна на темной карточке */
+.viz-fig svg .box-s1{fill:var(--s1);fill-opacity:.12;stroke:var(--s1);stroke-width:1.2}
+.viz-fig svg .box-s2{fill:var(--s2);fill-opacity:.14;stroke:var(--s2);stroke-width:1.2}
+.viz-fig svg .arrow{stroke:var(--ink-2);stroke-width:1.4;fill:none}
+.viz-fig svg .arrow-mod{stroke:var(--mod-deep);stroke-width:1.6;fill:none}
+.viz-fig svg .arrow-s2{stroke:var(--s2);stroke-width:1.6;fill:none}
+.viz-fig .viz-legend{margin-top:.6em}
+.viz-fig .viz-legend .swatch.s1{background:var(--s1)} .viz-fig .viz-legend .swatch.s2{background:var(--s2)}
+.viz-fig .viz-legend .swatch.mod{background:var(--mod-deep)} .viz-fig .viz-legend .swatch.muted{background:var(--dot)}
+.viz-fig .viz-legend .swatch.ink{background:var(--s3)}
+
+.viz-fig svg .pt{stroke:var(--ink-2);stroke-width:.6}
+.viz-fig svg .cl{stroke:var(--surface);stroke-width:1.1;fill:none}
+.viz-fig svg .on-dark{fill:var(--surface)}
+.viz-fig svg .box-hi{fill:var(--mod-soft);stroke:var(--mod-deep);stroke-width:2}
+.viz-fig svg .cbar{stroke:var(--ink-2);stroke-width:.8;fill:none}
+</style>
+</head>
+<!-- Сгенерировано scripts/figures/viz_08_interactions.py платформы open-xai; правки — там. -->
+<body class="viz" data-palette="site">
+<div class="viz-fig">
+<svg viewBox="0 0 744 276" role="img" aria-label="Functional decomposition: on the left the joint effect of the pair is made up of a constant, two main effects and the interaction; on the right $PD_k$ and $PD_j$ are subtracted from $PD_{kj}$, leaving $f_{kj}$"><defs>
+  <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--ink-2)"/></marker>
+  <marker id="ah-mod" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--mod-deep)"/></marker>
+  <marker id="ah-s2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--s2)"/></marker>
+</defs><line x1="212.0" y1="96.0" x2="12.0" y2="96.0" class="arrow" marker-end="url(#ah)"/><line x1="212.0" y1="96.0" x2="412.0" y2="96.0" class="arrow" marker-end="url(#ah)"/><text x="212.0" y="80.0" text-anchor="middle" class="txt"><tspan style="font-style:italic">PD</tspan><tspan dy="4" style="font-size:var(--fs-small)"><tspan style="font-style:italic">kj</tspan></tspan><tspan dy="-4">​</tspan>(<tspan style="font-style:italic">x</tspan><tspan dy="4" style="font-size:var(--fs-small)"><tspan style="font-style:italic">k</tspan></tspan><tspan dy="-4">​</tspan>, <tspan style="font-style:italic">x</tspan><tspan dy="4" style="font-size:var(--fs-small)"><tspan style="font-style:italic">j</tspan></tspan><tspan dy="-4">​</tspan>) — the joint effect of the pair</text><rect x="12.0" y="128.0" width="125.0" height="128.0" rx="4" class="box"/><text x="74.5" y="168.0" text-anchor="middle" class="txt"><tspan style="font-style:italic">f</tspan><tspan dy="4" style="font-size:var(--fs-small)">0</tspan><tspan dy="-4">​</tspan></text><text x="74.5" y="212.0" text-anchor="middle" class="sm">constant</text><rect x="137.0" y="128.0" width="108.3" height="128.0" rx="4" class="box-mod"/><text x="191.2" y="168.0" text-anchor="middle" class="txt"><tspan style="font-style:italic">f</tspan><tspan dy="4" style="font-size:var(--fs-small)"><tspan style="font-style:italic">k</tspan></tspan><tspan dy="-4">​</tspan>(<tspan style="font-style:italic">x</tspan><tspan dy="4" style="font-size:var(--fs-small)"><tspan style="font-style:italic">k</tspan></tspan><tspan dy="-4">​</tspan>)</text><text x="191.2" y="204.0" text-anchor="middle" class="sm">main</text><text x="191.2" y="221.0" text-anchor="middle" class="sm">effect <tspan style="font-style:italic">k</tspan></text><rect x="245.3" y="128.0" width="91.7" height="128.0" rx="4" class="box-mod"/><text x="291.2" y="168.0" text-anchor="middle" class="txt"><tspan style="font-style:italic">f</tspan><tspan dy="4" style="font-size:var(--fs-small)"><tspan style="font-style:italic">j</tspan></tspan><tspan dy="-4">​</tspan>(<tspan style="font-style:italic">x</tspan><tspan dy="4" style="font-size:var(--fs-small)"><tspan style="font-style:italic">j</tspan></tspan><tspan dy="-4">​</tspan>)</text><text x="291.2" y="204.0" text-anchor="middle" class="sm">main</text><text x="291.2" y="221.0" text-anchor="middle" class="sm">effect <tspan style="font-style:italic">j</tspan></text><rect x="337.0" y="128.0" width="75.0" height="128.0" rx="4" class="box-hi"/><text x="374.5" y="168.0" text-anchor="middle" class="txt"><tspan style="font-style:italic">f</tspan><tspan dy="4" style="font-size:var(--fs-small)"><tspan style="font-style:italic">kj</tspan></tspan><tspan dy="-4">​</tspan></text><text x="374.5" y="204.0" text-anchor="middle" class="sm">inter-</text><text x="374.5" y="221.0" text-anchor="middle" class="sm">action</text><text x="630.0" y="40.0" text-anchor="middle" class="ttl"><tspan style="font-style:italic">PD</tspan><tspan dy="4" style="font-size:var(--fs-small)"><tspan style="font-style:italic">kj</tspan></tspan><tspan dy="-4">​</tspan> − <tspan style="font-style:italic">PD</tspan><tspan dy="4" style="font-size:var(--fs-small)"><tspan style="font-style:italic">k</tspan></tspan><tspan dy="-4">​</tspan> − <tspan style="font-style:italic">PD</tspan><tspan dy="4" style="font-size:var(--fs-small)"><tspan style="font-style:italic">j</tspan></tspan><tspan dy="-4">​</tspan> = <tspan style="font-style:italic">f</tspan><tspan dy="4" style="font-size:var(--fs-small)"><tspan style="font-style:italic">kj</tspan></tspan><tspan dy="-4">​</tspan></text><text x="508.0" y="89.0" text-anchor="end" class="lab">take</text><text x="508.0" y="165.0" text-anchor="end" class="lab">subtract</text><text x="508.0" y="241.0" text-anchor="end" class="lab">left over</text><rect x="520.0" y="66.0" width="216.0" height="36.0" rx="4" class="box"/><text x="628.0" y="89.0" text-anchor="middle" class="txt"><tspan style="font-style:italic">PD</tspan><tspan dy="4" style="font-size:var(--fs-small)"><tspan style="font-style:italic">kj</tspan></tspan><tspan dy="-4">​</tspan></text><rect x="520.0" y="142.0" width="102.6" height="36.0" rx="4" class="box-mod"/><text x="571.3" y="165.0" text-anchor="middle" class="txt"><tspan style="font-style:italic">PD</tspan><tspan dy="4" style="font-size:var(--fs-small)"><tspan style="font-style:italic">k</tspan></tspan><tspan dy="-4">​</tspan></text><rect x="622.6" y="142.0" width="86.4" height="36.0" rx="4" class="box-mod"/><text x="665.8" y="165.0" text-anchor="middle" class="txt"><tspan style="font-style:italic">PD</tspan><tspan dy="4" style="font-size:var(--fs-small)"><tspan style="font-style:italic">j</tspan></tspan><tspan dy="-4">​</tspan></text><rect x="709.0" y="218.0" width="27.0" height="36.0" rx="4" class="box-hi"/><text x="722.5" y="241.0" text-anchor="middle" class="txt"><tspan style="font-style:italic">f</tspan><tspan dy="4" style="font-size:var(--fs-small)"><tspan style="font-style:italic">kj</tspan></tspan><tspan dy="-4">​</tspan></text></svg>
+</div>
+<script src="/xai-course-visual/assets/viz.js"></script>
+</body>
+</html>

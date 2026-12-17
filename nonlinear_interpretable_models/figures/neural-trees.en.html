@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hard and soft routing in a neural tree</title>
+  <link rel="stylesheet" href="/xai-course-visual/assets/viz.css">
+  <style>
+.viz-fig svg .ax{stroke:var(--ink-2);stroke-width:1}
+.viz-fig svg .grid{stroke:var(--line);stroke-width:1}
+.viz-fig svg .tick{fill:var(--ink-2);font-size:var(--fs-small)}
+.viz-fig svg .lab{fill:var(--ink-2);font-size:var(--fs-label)}
+.viz-fig svg .ttl{fill:var(--ink);font-size:var(--fs-label);font-weight:600}
+.viz-fig svg .txt{fill:var(--ink);font-size:var(--fs-label)}
+.viz-fig svg .sm{fill:var(--ink-2);font-size:var(--fs-small)}
+.viz-fig svg .ln-s1{stroke:var(--s1);fill:none;stroke-width:2}
+.viz-fig svg .ln-s2{stroke:var(--s2);fill:none;stroke-width:2}
+.viz-fig svg .ln-mod{stroke:var(--mod-deep);fill:none;stroke-width:2}
+.viz-fig svg .ln-muted{stroke:var(--dot);fill:none;stroke-width:1.5}
+.viz-fig svg .ln-ink{stroke:var(--s3);fill:none;stroke-width:1.5}
+.viz-fig svg .dash{stroke-dasharray:6 5}
+.viz-fig svg .f-s1{fill:var(--s1)} .viz-fig svg .f-s2{fill:var(--s2)} .viz-fig svg .f-mod{fill:var(--mod-deep)}
+.viz-fig svg .f-muted{fill:var(--dot)} .viz-fig svg .f-ink{fill:var(--s3)}
+.viz-fig svg .f-s1-soft{fill:var(--s1);fill-opacity:.14} .viz-fig svg .f-s2-soft{fill:var(--s2);fill-opacity:.16}
+.viz-fig svg .f-mod-soft{fill:var(--mod-soft)} .viz-fig svg .f-surface{fill:var(--surface)}
+.viz-fig svg .ring{stroke:var(--surface);stroke-width:1.5}
+.viz-fig svg .box{fill:var(--surface);stroke:var(--frame);stroke-width:1}
+.viz-fig svg .box-mod{fill:var(--mod-soft);stroke:var(--mod-line);stroke-width:1}
+:root[data-theme="dark"] .viz-fig svg .box-mod{stroke:var(--mod-deep)}  /* в темной теме --mod-line почти не видна на темной карточке */
+.viz-fig svg .box-s1{fill:var(--s1);fill-opacity:.12;stroke:var(--s1);stroke-width:1.2}
+.viz-fig svg .box-s2{fill:var(--s2);fill-opacity:.14;stroke:var(--s2);stroke-width:1.2}
+.viz-fig svg .arrow{stroke:var(--ink-2);stroke-width:1.4;fill:none}
+.viz-fig svg .arrow-mod{stroke:var(--mod-deep);stroke-width:1.6;fill:none}
+.viz-fig svg .arrow-s2{stroke:var(--s2);stroke-width:1.6;fill:none}
+.viz-fig .viz-legend{margin-top:.6em}
+.viz-fig .viz-legend .swatch.s1{background:var(--s1)} .viz-fig .viz-legend .swatch.s2{background:var(--s2)}
+.viz-fig .viz-legend .swatch.mod{background:var(--mod-deep)} .viz-fig .viz-legend .swatch.muted{background:var(--dot)}
+.viz-fig .viz-legend .swatch.ink{background:var(--s3)}
+
+.viz-fig svg text.mk{fill:var(--mod-ink)}
+.viz-fig svg text.bd{font-weight:600}
+.viz-fig svg text.fx{font-size:var(--fs-title);fill:var(--ink)}
+.viz-fig svg .it{font-style:italic}
+.viz-fig svg .sb{font-size:max(0.8em,var(--fs-small))}
+.viz-fig svg .fr{fill:none;stroke:var(--frame);stroke-width:1}
+.viz-fig svg .fr-mod{fill:none;stroke:var(--mod-deep);stroke-width:1.6}
+.viz-fig svg .box-hot{fill:var(--mod);stroke:var(--mod-deep);stroke-width:1.4}
+.viz-fig svg .box-line{fill:var(--surface);stroke:var(--mod-line);stroke-width:1}
+.viz-fig svg .band{fill:var(--dot);fill-opacity:.45}
+.viz-fig svg .ring-ink{fill:none;stroke:var(--ink);stroke-width:1.5}
+.viz-fig svg .f-ink0{fill:var(--ink)}
+.viz-fig svg .op{fill-opacity:.85}
+.viz-fig svg .op5{fill-opacity:.5}
+.viz-fig svg .ln-ink0{stroke:var(--ink);fill:none;stroke-width:2}
+.viz-fig svg .ln-modw{stroke:var(--mod-deep);fill:none}
+.viz-fig svg .ln-mutedw{stroke:var(--dot);fill:none;stroke-width:1.2}
+.cb{grid-template-columns:1fr 1fr}
+.cb p{margin:0;padding:0.714em 1em 0.429em}
+@media (max-width:35em){.cb{grid-template-columns:1fr}}
+</style>
+</head>
+<!-- Сгенерировано scripts/figures/viz_04_nonlinear.py платформы open-xai; правки — там. -->
+<body class="viz" data-palette="site">
+<div class="viz-fig">
+<svg viewBox="0 0 744 268" role="img" aria-label="Hard and soft routing in a neural tree"><defs>
+  <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--ink-2)"/></marker>
+  <marker id="ah-mod" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--mod-deep)"/></marker>
+  <marker id="ah-s2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--s2)"/></marker>
+</defs><defs><marker id="ahu" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--mod-deep)"/></marker><marker id="ahg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--ink-2)"/></marker></defs><text x="6.0" y="14.9" text-anchor="start" class="ttl">Hard routing</text><line x1="171.3" y1="58.9" x2="109.1" y2="106.1" class="ln-mutedw" style="stroke-width:1.20" marker-end="url(#ahg)"/><line x1="196.7" y1="58.9" x2="258.9" y2="106.1" class="ln-modw" style="stroke-width:2.60" marker-end="url(#ahu)"/><line x1="86.7" y1="129.7" x2="58.2" y2="172.6" class="ln-mutedw" style="stroke-width:1.20" marker-end="url(#ahg)"/><line x1="104.5" y1="129.7" x2="133.0" y2="172.6" class="ln-mutedw" style="stroke-width:1.20" marker-end="url(#ahg)"/><line x1="263.5" y1="129.7" x2="235.0" y2="172.6" class="ln-mutedw" style="stroke-width:1.20" marker-end="url(#ahg)"/><line x1="281.3" y1="129.7" x2="309.8" y2="172.6" class="ln-modw" style="stroke-width:2.60" marker-end="url(#ahu)"/><rect x="148.0" y="34.2" width="72.0" height="30.0" rx="6" class="box-mod"/><text x="184.0" y="53.4" text-anchor="middle" class="sm" style="fill:var(--ink)">router</text><rect x="59.6" y="101.4" width="72.0" height="30.0" rx="6" class="box-mod"/><text x="95.6" y="120.6" text-anchor="middle" class="sm" style="fill:var(--ink)">router</text><rect x="236.4" y="101.4" width="72.0" height="30.0" rx="6" class="box-mod"/><text x="272.4" y="120.6" text-anchor="middle" class="sm" style="fill:var(--ink)">router</text><rect x="10.8" y="171.8" width="76.0" height="30.0" rx="6" class="box"/><text x="48.8" y="191.0" text-anchor="middle" class="sm" style="fill:var(--ink)">solver</text><rect x="104.4" y="171.8" width="76.0" height="30.0" rx="6" class="box"/><text x="142.4" y="191.0" text-anchor="middle" class="sm" style="fill:var(--ink)">solver</text><rect x="187.6" y="171.8" width="76.0" height="30.0" rx="6" class="box"/><text x="225.6" y="191.0" text-anchor="middle" class="sm" style="fill:var(--ink)">solver</text><rect x="281.2" y="171.8" width="76.0" height="30.0" rx="6" class="box-hot"/><text x="319.2" y="191.0" text-anchor="middle" class="sm" style="fill:var(--ink)">solver</text><text x="184.0" y="242.3" text-anchor="middle" class="sm">the object follows one branch;</text><text x="184.0" y="257.3" text-anchor="middle" class="sm">one leaf answers</text><text x="382.0" y="14.9" text-anchor="start" class="ttl">Soft routing</text><line x1="547.3" y1="58.9" x2="485.1" y2="106.1" class="ln-modw" style="stroke-width:1.82" marker-end="url(#ahu)"/><text x="503.8" y="83.0" text-anchor="end" class="sm">0.35</text><line x1="572.7" y1="58.9" x2="634.9" y2="106.1" class="ln-modw" style="stroke-width:2.78" marker-end="url(#ahu)"/><text x="616.2" y="83.0" text-anchor="start" class="sm">0.65</text><line x1="462.7" y1="129.7" x2="434.2" y2="172.6" class="ln-modw" style="stroke-width:2.94" marker-end="url(#ahu)"/><text x="436.2" y="151.8" text-anchor="end" class="sm">0.7</text><line x1="480.5" y1="129.7" x2="509.0" y2="172.6" class="ln-modw" style="stroke-width:1.66" marker-end="url(#ahu)"/><text x="507.0" y="151.8" text-anchor="start" class="sm">0.3</text><line x1="639.5" y1="129.7" x2="611.0" y2="172.6" class="ln-modw" style="stroke-width:1.50" marker-end="url(#ahu)"/><text x="613.0" y="151.8" text-anchor="end" class="sm">0.25</text><line x1="657.3" y1="129.7" x2="685.8" y2="172.6" class="ln-modw" style="stroke-width:3.10" marker-end="url(#ahu)"/><text x="683.8" y="151.8" text-anchor="start" class="sm">0.75</text><rect x="524.0" y="34.2" width="72.0" height="30.0" rx="6" class="box-mod"/><text x="560.0" y="53.4" text-anchor="middle" class="sm" style="fill:var(--ink)">router</text><rect x="435.6" y="101.4" width="72.0" height="30.0" rx="6" class="box-mod"/><text x="471.6" y="120.6" text-anchor="middle" class="sm" style="fill:var(--ink)">router</text><rect x="612.4" y="101.4" width="72.0" height="30.0" rx="6" class="box-mod"/><text x="648.4" y="120.6" text-anchor="middle" class="sm" style="fill:var(--ink)">router</text><rect x="386.8" y="171.8" width="76.0" height="30.0" rx="6" class="box-hot"/><text x="424.8" y="191.0" text-anchor="middle" class="sm" style="fill:var(--ink)">solver</text><text x="424.8" y="219.7" text-anchor="middle" class="txt bd">24%</text><rect x="480.4" y="171.8" width="76.0" height="30.0" rx="6" class="box-hot"/><text x="518.4" y="191.0" text-anchor="middle" class="sm" style="fill:var(--ink)">solver</text><text x="518.4" y="219.7" text-anchor="middle" class="txt bd">10%</text><rect x="563.6" y="171.8" width="76.0" height="30.0" rx="6" class="box-hot"/><text x="601.6" y="191.0" text-anchor="middle" class="sm" style="fill:var(--ink)">solver</text><text x="601.6" y="219.7" text-anchor="middle" class="txt bd">16%</text><rect x="657.2" y="171.8" width="76.0" height="30.0" rx="6" class="box-hot"/><text x="695.2" y="191.0" text-anchor="middle" class="sm" style="fill:var(--ink)">solver</text><text x="695.2" y="219.7" text-anchor="middle" class="txt bd">49%</text><text x="560.0" y="242.3" text-anchor="middle" class="sm">the object spreads over all branches;</text><text x="560.0" y="257.3" text-anchor="middle" class="sm">the answer is a weighted sum of leaves</text></svg>
+</div>
+<script src="/xai-course-visual/assets/viz.js"></script>
+</body>
+</html>

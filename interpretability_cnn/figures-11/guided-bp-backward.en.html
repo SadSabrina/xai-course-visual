@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>A backward pass of ordinary backpropagation: the 3x3 gradient matrix of the upper layer and the same matrix with the positions of negative activations zeroed out</title>
+  <link rel="stylesheet" href="/xai-course-visual/assets/viz.css">
+  <style>
+.viz-fig svg .ax{stroke:var(--ink-2);stroke-width:1}
+.viz-fig svg .grid{stroke:var(--line);stroke-width:1}
+.viz-fig svg .tick{fill:var(--ink-2);font-size:var(--fs-small)}
+.viz-fig svg .lab{fill:var(--ink-2);font-size:var(--fs-label)}
+.viz-fig svg .ttl{fill:var(--ink);font-size:var(--fs-label);font-weight:600}
+.viz-fig svg .txt{fill:var(--ink);font-size:var(--fs-label)}
+.viz-fig svg .sm{fill:var(--ink-2);font-size:var(--fs-small)}
+.viz-fig svg .ln-s1{stroke:var(--s1);fill:none;stroke-width:2}
+.viz-fig svg .ln-s2{stroke:var(--s2);fill:none;stroke-width:2}
+.viz-fig svg .ln-mod{stroke:var(--mod-deep);fill:none;stroke-width:2}
+.viz-fig svg .ln-muted{stroke:var(--dot);fill:none;stroke-width:1.5}
+.viz-fig svg .ln-ink{stroke:var(--s3);fill:none;stroke-width:1.5}
+.viz-fig svg .dash{stroke-dasharray:6 5}
+.viz-fig svg .f-s1{fill:var(--s1)} .viz-fig svg .f-s2{fill:var(--s2)} .viz-fig svg .f-mod{fill:var(--mod-deep)}
+.viz-fig svg .f-muted{fill:var(--dot)} .viz-fig svg .f-ink{fill:var(--s3)}
+.viz-fig svg .f-s1-soft{fill:var(--s1);fill-opacity:.14} .viz-fig svg .f-s2-soft{fill:var(--s2);fill-opacity:.16}
+.viz-fig svg .f-mod-soft{fill:var(--mod-soft)} .viz-fig svg .f-surface{fill:var(--surface)}
+.viz-fig svg .ring{stroke:var(--surface);stroke-width:1.5}
+.viz-fig svg .box{fill:var(--surface);stroke:var(--frame);stroke-width:1}
+.viz-fig svg .box-mod{fill:var(--mod-soft);stroke:var(--mod-line);stroke-width:1}
+:root[data-theme="dark"] .viz-fig svg .box-mod{stroke:var(--mod-deep)}  /* в темной теме --mod-line почти не видна на темной карточке */
+.viz-fig svg .box-s1{fill:var(--s1);fill-opacity:.12;stroke:var(--s1);stroke-width:1.2}
+.viz-fig svg .box-s2{fill:var(--s2);fill-opacity:.14;stroke:var(--s2);stroke-width:1.2}
+.viz-fig svg .arrow{stroke:var(--ink-2);stroke-width:1.4;fill:none}
+.viz-fig svg .arrow-mod{stroke:var(--mod-deep);stroke-width:1.6;fill:none}
+.viz-fig svg .arrow-s2{stroke:var(--s2);stroke-width:1.6;fill:none}
+.viz-fig .viz-legend{margin-top:.6em}
+.viz-fig .viz-legend .swatch.s1{background:var(--s1)} .viz-fig .viz-legend .swatch.s2{background:var(--s2)}
+.viz-fig .viz-legend .swatch.mod{background:var(--mod-deep)} .viz-fig .viz-legend .swatch.muted{background:var(--dot)}
+.viz-fig .viz-legend .swatch.ink{background:var(--s3)}
+
+.viz-fig svg .cell{stroke:var(--frame);stroke-width:1.2;fill:var(--surface)}
+.viz-fig svg .m-act{fill:var(--s1);fill-opacity:.28}
+.viz-fig svg .m-grad{fill:var(--s2);fill-opacity:.38}
+.viz-fig svg .obj{fill:color-mix(in srgb,var(--ink-2) 45%,var(--surface))}
+.viz-fig svg .gridc{stroke:var(--ink-2);stroke-opacity:.45;stroke-width:.6;fill:none}
+.viz-fig svg .ring-s1{fill:var(--surface);stroke:var(--s1);stroke-width:2}
+.viz-fig svg .ring-s2{fill:var(--surface);stroke:var(--s2);stroke-width:2}
+.viz-fig svg .ring-ink{fill:var(--surface);stroke:var(--ink-2);stroke-width:2;stroke-dasharray:4 3}
+.viz-fig svg .ring-muted{fill:var(--surface);stroke:var(--dot);stroke-width:1.5}
+.viz-fig svg .fr-s1{fill:none;stroke:var(--s1);stroke-width:2}
+.viz-fig svg .fr-s2{fill:none;stroke:var(--s2);stroke-width:2}
+.viz-fig svg .fr-ink{fill:none;stroke:var(--ink-2);stroke-width:2;stroke-dasharray:5 4}
+.viz-fig svg .fr-muted{fill:none;stroke:var(--ink-2);stroke-width:1.2}
+.viz-fig svg .dots{stroke:var(--dot);stroke-width:1;stroke-dasharray:2 3}
+.viz-fig svg .big{font-size:var(--fs-body)}
+</style>
+</head>
+<!-- Сгенерировано scripts/figures/viz_11_cam.py платформы open-xai; правки — там. -->
+<body class="viz" data-palette="site">
+<div class="viz-fig">
+<svg viewBox="0 0 744 200" aria-hidden="true"><defs>
+  <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--ink-2)"/></marker>
+  <marker id="ah-mod" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--mod-deep)"/></marker>
+  <marker id="ah-s2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--s2)"/></marker>
+</defs><text x="8.0" y="98.0" text-anchor="start" class="txt big">Backward pass:</text><text x="8.0" y="124.0" text-anchor="start" class="txt big">backpropagation</text><rect x="300.0" y="50.0" width="44.0" height="44.0" rx="0" class="cell"/><text x="322.0" y="78.0" text-anchor="middle" class="txt big">−2</text><rect x="344.0" y="50.0" width="44.0" height="44.0" rx="0" class="cell"/><rect x="344.0" y="50.0" width="44.0" height="44.0" rx="0" class="m-act"/><text x="366.0" y="78.0" text-anchor="middle" class="txt big">0</text><rect x="388.0" y="50.0" width="44.0" height="44.0" rx="0" class="cell"/><text x="410.0" y="78.0" text-anchor="middle" class="txt big">−1</text><rect x="300.0" y="94.0" width="44.0" height="44.0" rx="0" class="cell"/><text x="322.0" y="122.0" text-anchor="middle" class="txt big">6</text><rect x="344.0" y="94.0" width="44.0" height="44.0" rx="0" class="cell"/><rect x="344.0" y="94.0" width="44.0" height="44.0" rx="0" class="m-act"/><text x="366.0" y="122.0" text-anchor="middle" class="txt big">0</text><rect x="388.0" y="94.0" width="44.0" height="44.0" rx="0" class="cell"/><rect x="388.0" y="94.0" width="44.0" height="44.0" rx="0" class="m-act"/><text x="410.0" y="122.0" text-anchor="middle" class="txt big">0</text><rect x="300.0" y="138.0" width="44.0" height="44.0" rx="0" class="cell"/><rect x="300.0" y="138.0" width="44.0" height="44.0" rx="0" class="m-act"/><text x="322.0" y="166.0" text-anchor="middle" class="txt big">0</text><rect x="344.0" y="138.0" width="44.0" height="44.0" rx="0" class="cell"/><text x="366.0" y="166.0" text-anchor="middle" class="txt big">−1</text><rect x="388.0" y="138.0" width="44.0" height="44.0" rx="0" class="cell"/><text x="410.0" y="166.0" text-anchor="middle" class="txt big">3</text><rect x="556.0" y="50.0" width="44.0" height="44.0" rx="0" class="cell"/><rect x="556.0" y="50.0" width="44.0" height="44.0" rx="0" class="m-grad"/><text x="578.0" y="78.0" text-anchor="middle" class="txt big">−2</text><rect x="600.0" y="50.0" width="44.0" height="44.0" rx="0" class="cell"/><text x="622.0" y="78.0" text-anchor="middle" class="txt big">3</text><rect x="644.0" y="50.0" width="44.0" height="44.0" rx="0" class="cell"/><rect x="644.0" y="50.0" width="44.0" height="44.0" rx="0" class="m-grad"/><text x="666.0" y="78.0" text-anchor="middle" class="txt big">−1</text><rect x="556.0" y="94.0" width="44.0" height="44.0" rx="0" class="cell"/><text x="578.0" y="122.0" text-anchor="middle" class="txt big">6</text><rect x="600.0" y="94.0" width="44.0" height="44.0" rx="0" class="cell"/><rect x="600.0" y="94.0" width="44.0" height="44.0" rx="0" class="m-grad"/><text x="622.0" y="122.0" text-anchor="middle" class="txt big">−3</text><rect x="644.0" y="94.0" width="44.0" height="44.0" rx="0" class="cell"/><text x="666.0" y="122.0" text-anchor="middle" class="txt big">1</text><rect x="556.0" y="138.0" width="44.0" height="44.0" rx="0" class="cell"/><text x="578.0" y="166.0" text-anchor="middle" class="txt big">2</text><rect x="600.0" y="138.0" width="44.0" height="44.0" rx="0" class="cell"/><rect x="600.0" y="138.0" width="44.0" height="44.0" rx="0" class="m-grad"/><text x="622.0" y="166.0" text-anchor="middle" class="txt big">−1</text><rect x="644.0" y="138.0" width="44.0" height="44.0" rx="0" class="cell"/><text x="666.0" y="166.0" text-anchor="middle" class="txt big">3</text><text x="366.0" y="34.0" text-anchor="middle" class="txt">gradients for layer f<tspan dy="-0.45em" style="font-size:.86em">l</tspan><tspan dy="0.45em"></tspan></text><text x="622.0" y="34.0" text-anchor="middle" class="txt">gradients for layer f<tspan dy="-0.45em" style="font-size:.86em">l+1</tspan><tspan dy="0.45em"></tspan></text><line x1="540.0" y1="116.0" x2="444.0" y2="116.0" class="arrow-mod" marker-end="url(#ah-mod)"/></svg>
+</div>
+<script src="/xai-course-visual/assets/viz.js"></script>
+</body>
+</html>

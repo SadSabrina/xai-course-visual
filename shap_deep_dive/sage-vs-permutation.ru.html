@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Горизонтальные столбики для 10 признаков набора diabetes, случайный лес: зеленые — SAGE, серые — перестановочная важность, ось — снижение MSE на тесте. У bmi и s5 SAGE 649 и 640, перестановочная важность 744 и 734; у bp 249 и 223; у s4 и s3 SAGE положительный, 97 и 75, а перестановочная важность отрицательная, −28 и −43; у s1 и age обе важности отрицательные</title>
+  <link rel="stylesheet" href="/xai-course-visual/assets/viz.css">
+  <style>
+.viz-fig svg .ax{stroke:var(--ink-2);stroke-width:1}
+.viz-fig svg .grid{stroke:var(--line);stroke-width:1}
+.viz-fig svg .tick{fill:var(--ink-2);font-size:var(--fs-small)}
+.viz-fig svg .lab{fill:var(--ink-2);font-size:var(--fs-label)}
+.viz-fig svg .ttl{fill:var(--ink);font-size:var(--fs-label);font-weight:600}
+.viz-fig svg .txt{fill:var(--ink);font-size:var(--fs-label)}
+.viz-fig svg .sm{fill:var(--ink-2);font-size:var(--fs-small)}
+.viz-fig svg .ln-s1{stroke:var(--s1);fill:none;stroke-width:2}
+.viz-fig svg .ln-s2{stroke:var(--s2);fill:none;stroke-width:2}
+.viz-fig svg .ln-mod{stroke:var(--mod-deep);fill:none;stroke-width:2}
+.viz-fig svg .ln-muted{stroke:var(--dot);fill:none;stroke-width:1.5}
+.viz-fig svg .ln-ink{stroke:var(--s3);fill:none;stroke-width:1.5}
+.viz-fig svg .dash{stroke-dasharray:6 5}
+.viz-fig svg .f-s1{fill:var(--s1)} .viz-fig svg .f-s2{fill:var(--s2)} .viz-fig svg .f-mod{fill:var(--mod-deep)}
+.viz-fig svg .f-muted{fill:var(--dot)} .viz-fig svg .f-ink{fill:var(--s3)}
+.viz-fig svg .f-s1-soft{fill:var(--s1);fill-opacity:.14} .viz-fig svg .f-s2-soft{fill:var(--s2);fill-opacity:.16}
+.viz-fig svg .f-mod-soft{fill:var(--mod-soft)} .viz-fig svg .f-surface{fill:var(--surface)}
+.viz-fig svg .ring{stroke:var(--surface);stroke-width:1.5}
+.viz-fig svg .box{fill:var(--surface);stroke:var(--frame);stroke-width:1}
+.viz-fig svg .box-mod{fill:var(--mod-soft);stroke:var(--mod-line);stroke-width:1}
+:root[data-theme="dark"] .viz-fig svg .box-mod{stroke:var(--mod-deep)}  /* в темной теме --mod-line почти не видна на темной карточке */
+.viz-fig svg .box-s1{fill:var(--s1);fill-opacity:.12;stroke:var(--s1);stroke-width:1.2}
+.viz-fig svg .box-s2{fill:var(--s2);fill-opacity:.14;stroke:var(--s2);stroke-width:1.2}
+.viz-fig svg .arrow{stroke:var(--ink-2);stroke-width:1.4;fill:none}
+.viz-fig svg .arrow-mod{stroke:var(--mod-deep);stroke-width:1.6;fill:none}
+.viz-fig svg .arrow-s2{stroke:var(--s2);stroke-width:1.6;fill:none}
+.viz-fig .viz-legend{margin-top:.6em}
+.viz-fig .viz-legend .swatch.s1{background:var(--s1)} .viz-fig .viz-legend .swatch.s2{background:var(--s2)}
+.viz-fig .viz-legend .swatch.mod{background:var(--mod-deep)} .viz-fig .viz-legend .swatch.muted{background:var(--dot)}
+.viz-fig .viz-legend .swatch.ink{background:var(--s3)}
+.viz-fig .viz-legend .swatch.ink{background:var(--ink-2)}</style>
+</head>
+<!-- Сгенерировано scripts/figures/viz_23_shap.py платформы open-xai; правки — там. -->
+<body class="viz" data-palette="site">
+<div class="viz-fig">
+<svg viewBox="0 0 744 398" role="img" aria-label="SAGE и перестановочная важность, случайный лес на diabetes"><defs>
+  <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--ink-2)"/></marker>
+  <marker id="ah-mod" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--mod-deep)"/></marker>
+  <marker id="ah-s2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--s2)"/></marker>
+</defs><line x1="105.8" y1="6.0" x2="105.8" y2="346.0" class="grid"/><text x="105.8" y="363.0" text-anchor="middle" class="tick">0</text><line x1="189.4" y1="6.0" x2="189.4" y2="346.0" class="grid"/><text x="189.4" y="363.0" text-anchor="middle" class="tick">100</text><line x1="273.1" y1="6.0" x2="273.1" y2="346.0" class="grid"/><text x="273.1" y="363.0" text-anchor="middle" class="tick">200</text><line x1="356.7" y1="6.0" x2="356.7" y2="346.0" class="grid"/><text x="356.7" y="363.0" text-anchor="middle" class="tick">300</text><line x1="440.4" y1="6.0" x2="440.4" y2="346.0" class="grid"/><text x="440.4" y="363.0" text-anchor="middle" class="tick">400</text><line x1="524.0" y1="6.0" x2="524.0" y2="346.0" class="grid"/><text x="524.0" y="363.0" text-anchor="middle" class="tick">500</text><line x1="607.6" y1="6.0" x2="607.6" y2="346.0" class="grid"/><text x="607.6" y="363.0" text-anchor="middle" class="tick">600</text><line x1="691.3" y1="6.0" x2="691.3" y2="346.0" class="grid"/><text x="691.3" y="363.0" text-anchor="middle" class="tick">700</text><text x="62.0" y="27.0" text-anchor="end" class="txt">bmi</text><rect x="105.8" y="10.0" width="542.6" height="13.0" rx="2" class="f-s1"/><rect x="105.8" y="23.0" width="622.2" height="13.0" rx="2" class="f-s2"/><text x="62.0" y="61.0" text-anchor="end" class="txt">s5</text><rect x="105.8" y="44.0" width="535.1" height="13.0" rx="2" class="f-s1"/><rect x="105.8" y="57.0" width="614.0" height="13.0" rx="2" class="f-s2"/><text x="62.0" y="95.0" text-anchor="end" class="txt">bp</text><rect x="105.8" y="78.0" width="207.9" height="13.0" rx="2" class="f-s1"/><rect x="105.8" y="91.0" width="186.5" height="13.0" rx="2" class="f-s2"/><text x="62.0" y="129.0" text-anchor="end" class="txt">s4</text><rect x="105.8" y="112.0" width="81.5" height="13.0" rx="2" class="f-s1"/><rect x="82.5" y="125.0" width="23.3" height="13.0" rx="2" class="f-s2"/><text x="62.0" y="163.0" text-anchor="end" class="txt">s6</text><rect x="105.8" y="146.0" width="66.4" height="13.0" rx="2" class="f-s1"/><rect x="105.8" y="159.0" width="22.5" height="13.0" rx="2" class="f-s2"/><text x="62.0" y="197.0" text-anchor="end" class="txt">s3</text><rect x="105.8" y="180.0" width="62.4" height="13.0" rx="2" class="f-s1"/><rect x="70.0" y="193.0" width="35.8" height="13.0" rx="2" class="f-s2"/><text x="62.0" y="231.0" text-anchor="end" class="txt">sex</text><rect x="105.8" y="214.0" width="16.2" height="13.0" rx="2" class="f-s1"/><rect x="105.8" y="227.0" width="36.3" height="13.0" rx="2" class="f-s2"/><text x="62.0" y="265.0" text-anchor="end" class="txt">s2</text><rect x="105.8" y="248.0" width="3.3" height="13.0" rx="2" class="f-s1"/><rect x="105.8" y="261.0" width="15.8" height="13.0" rx="2" class="f-s2"/><text x="62.0" y="299.0" text-anchor="end" class="txt">s1</text><rect x="97.6" y="282.0" width="8.2" height="13.0" rx="2" class="f-s1"/><rect x="75.5" y="295.0" width="30.3" height="13.0" rx="2" class="f-s2"/><text x="62.0" y="333.0" text-anchor="end" class="txt">age</text><rect x="96.3" y="316.0" width="9.5" height="13.0" rx="2" class="f-s1"/><rect x="89.0" y="329.0" width="16.8" height="13.0" rx="2" class="f-s2"/><line x1="105.8" y1="6.0" x2="105.8" y2="346.0" class="ax"/><text x="399.0" y="386.0" text-anchor="middle" class="lab">снижение MSE на тесте</text></svg><div class="viz-legend"><span class="item"><span class="swatch s1"></span>SAGE</span><span class="item"><span class="swatch s2"></span>перестановочная важность</span></div>
+</div>
+<script src="/xai-course-visual/assets/viz.js"></script>
+</body>
+</html>

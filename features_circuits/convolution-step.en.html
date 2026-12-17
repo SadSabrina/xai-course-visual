@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>One step of a 3×3 convolution over a 5×5 input with stride 1 and no padding: the input window is multiplied elementwise by the kernel, and the sum gives one cell of the 3×3 output</title>
+  <link rel="stylesheet" href="/xai-course-visual/assets/viz.css">
+  <style>
+.viz-fig svg .ax{stroke:var(--ink-2);stroke-width:1}
+.viz-fig svg .grid{stroke:var(--line);stroke-width:1}
+.viz-fig svg .tick{fill:var(--ink-2);font-size:var(--fs-small)}
+.viz-fig svg .lab{fill:var(--ink-2);font-size:var(--fs-label)}
+.viz-fig svg .ttl{fill:var(--ink);font-size:var(--fs-label);font-weight:600}
+.viz-fig svg .txt{fill:var(--ink);font-size:var(--fs-label)}
+.viz-fig svg .sm{fill:var(--ink-2);font-size:var(--fs-small)}
+.viz-fig svg .ln-s1{stroke:var(--s1);fill:none;stroke-width:2}
+.viz-fig svg .ln-s2{stroke:var(--s2);fill:none;stroke-width:2}
+.viz-fig svg .ln-mod{stroke:var(--mod-deep);fill:none;stroke-width:2}
+.viz-fig svg .ln-muted{stroke:var(--dot);fill:none;stroke-width:1.5}
+.viz-fig svg .ln-ink{stroke:var(--s3);fill:none;stroke-width:1.5}
+.viz-fig svg .dash{stroke-dasharray:6 5}
+.viz-fig svg .f-s1{fill:var(--s1)} .viz-fig svg .f-s2{fill:var(--s2)} .viz-fig svg .f-mod{fill:var(--mod-deep)}
+.viz-fig svg .f-muted{fill:var(--dot)} .viz-fig svg .f-ink{fill:var(--s3)}
+.viz-fig svg .f-s1-soft{fill:var(--s1);fill-opacity:.14} .viz-fig svg .f-s2-soft{fill:var(--s2);fill-opacity:.16}
+.viz-fig svg .f-mod-soft{fill:var(--mod-soft)} .viz-fig svg .f-surface{fill:var(--surface)}
+.viz-fig svg .ring{stroke:var(--surface);stroke-width:1.5}
+.viz-fig svg .box{fill:var(--surface);stroke:var(--frame);stroke-width:1}
+.viz-fig svg .box-mod{fill:var(--mod-soft);stroke:var(--mod-line);stroke-width:1}
+:root[data-theme="dark"] .viz-fig svg .box-mod{stroke:var(--mod-deep)}  /* в темной теме --mod-line почти не видна на темной карточке */
+.viz-fig svg .box-s1{fill:var(--s1);fill-opacity:.12;stroke:var(--s1);stroke-width:1.2}
+.viz-fig svg .box-s2{fill:var(--s2);fill-opacity:.14;stroke:var(--s2);stroke-width:1.2}
+.viz-fig svg .arrow{stroke:var(--ink-2);stroke-width:1.4;fill:none}
+.viz-fig svg .arrow-mod{stroke:var(--mod-deep);stroke-width:1.6;fill:none}
+.viz-fig svg .arrow-s2{stroke:var(--s2);stroke-width:1.6;fill:none}
+.viz-fig .viz-legend{margin-top:.6em}
+.viz-fig .viz-legend .swatch.s1{background:var(--s1)} .viz-fig .viz-legend .swatch.s2{background:var(--s2)}
+.viz-fig .viz-legend .swatch.mod{background:var(--mod-deep)} .viz-fig .viz-legend .swatch.muted{background:var(--dot)}
+.viz-fig .viz-legend .swatch.ink{background:var(--s3)}
+
+.viz-fig svg .bt{fill:var(--ink);font-size:var(--fs-small)}
+.viz-fig svg .lay{fill:var(--mod-soft);stroke:var(--mod-deep);stroke-width:1}
+.viz-fig svg .lay-in{fill:var(--surface);stroke:var(--ink-2);stroke-width:1}
+.viz-fig svg .node{fill:var(--mod-soft);stroke:var(--mod-deep);stroke-width:1.3}
+.viz-fig svg .node-strong{fill:var(--mod-soft);stroke:var(--mod-deep);stroke-width:2.4}
+.viz-fig svg .frame-mod{fill:none;stroke:var(--mod-deep);stroke-width:2}
+.viz-fig svg .edge{stroke:var(--ink-2);stroke-width:1;opacity:.7}
+.viz-fig svg .thick{stroke-width:3}
+.viz-fig svg .cell{fill:var(--surface);stroke:var(--frame);stroke-width:1}
+.viz-fig svg .cell-on{fill:var(--mod-soft);stroke:var(--mod-deep);stroke-width:1.2}
+.viz-fig svg .cell-hi{fill:none;stroke:var(--mod-deep);stroke-width:2.6}
+.viz-fig svg .stone-b{fill:var(--ink);stroke:var(--ink);stroke-width:1}
+.viz-fig svg .stone-w{fill:var(--surface);stroke:var(--ink);stroke-width:1}
+.viz-fig svg .big{font-size:var(--fs-title);font-weight:600;fill:var(--ink)}
+.viz-fig svg .mi{font-size:calc(var(--fs-title) * 2.6);font-weight:700;fill:var(--ink)}
+.viz-fig svg .halo{paint-order:stroke;stroke:var(--surface);stroke-width:3;stroke-linejoin:round}
+.viz-fig svg .hm{stroke:var(--surface);stroke-width:1}
+</style>
+</head>
+<!-- Сгенерировано scripts/figures/viz_29_features_circuits.py платформы open-xai; правки — там. -->
+<body class="viz" data-palette="site">
+<div class="viz-fig">
+<svg viewBox="0 0 744 275" role="img" aria-label="One step of a 3×3 convolution over a 5×5 input with stride 1 and no padding: the input window is multiplied elementwise by the kernel, and the sum gives one cell of the 3×3 output"><defs>
+  <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--ink-2)"/></marker>
+  <marker id="ah-mod" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--mod-deep)"/></marker>
+  <marker id="ah-s2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--s2)"/></marker>
+</defs><rect x="18.8" y="62.4" width="37.2" height="37.2" rx="0" class="cell"/><text x="37.4" y="86.0" text-anchor="middle" class="txt">3</text><rect x="56.0" y="62.4" width="37.2" height="37.2" rx="0" class="cell"/><text x="74.6" y="86.0" text-anchor="middle" class="txt">0</text><rect x="93.2" y="62.4" width="37.2" height="37.2" rx="0" class="cell"/><text x="111.8" y="86.0" text-anchor="middle" class="txt">0</text><rect x="130.4" y="62.4" width="37.2" height="37.2" rx="0" class="cell"/><text x="149.0" y="86.0" text-anchor="middle" class="txt">0</text><rect x="167.6" y="62.4" width="37.2" height="37.2" rx="0" class="cell"/><text x="186.2" y="86.0" text-anchor="middle" class="txt">0</text><rect x="18.8" y="99.6" width="37.2" height="37.2" rx="0" class="cell"/><text x="37.4" y="123.2" text-anchor="middle" class="txt">3</text><rect x="56.0" y="99.6" width="37.2" height="37.2" rx="0" class="cell"/><text x="74.6" y="123.2" text-anchor="middle" class="txt">3</text><rect x="93.2" y="99.6" width="37.2" height="37.2" rx="0" class="cell-on"/><text x="111.8" y="123.2" text-anchor="middle" class="txt">2</text><rect x="130.4" y="99.6" width="37.2" height="37.2" rx="0" class="cell-on"/><text x="149.0" y="123.2" text-anchor="middle" class="txt">0</text><rect x="167.6" y="99.6" width="37.2" height="37.2" rx="0" class="cell-on"/><text x="186.2" y="123.2" text-anchor="middle" class="txt">0</text><rect x="18.8" y="136.8" width="37.2" height="37.2" rx="0" class="cell"/><text x="37.4" y="160.4" text-anchor="middle" class="txt">1</text><rect x="56.0" y="136.8" width="37.2" height="37.2" rx="0" class="cell"/><text x="74.6" y="160.4" text-anchor="middle" class="txt">1</text><rect x="93.2" y="136.8" width="37.2" height="37.2" rx="0" class="cell-on"/><text x="111.8" y="160.4" text-anchor="middle" class="txt">2</text><rect x="130.4" y="136.8" width="37.2" height="37.2" rx="0" class="cell-on"/><text x="149.0" y="160.4" text-anchor="middle" class="txt">1</text><rect x="167.6" y="136.8" width="37.2" height="37.2" rx="0" class="cell-on"/><text x="186.2" y="160.4" text-anchor="middle" class="txt">1</text><rect x="18.8" y="174.0" width="37.2" height="37.2" rx="0" class="cell"/><text x="37.4" y="197.6" text-anchor="middle" class="txt">0</text><rect x="56.0" y="174.0" width="37.2" height="37.2" rx="0" class="cell"/><text x="74.6" y="197.6" text-anchor="middle" class="txt">2</text><rect x="93.2" y="174.0" width="37.2" height="37.2" rx="0" class="cell-on"/><text x="111.8" y="197.6" text-anchor="middle" class="txt">2</text><rect x="130.4" y="174.0" width="37.2" height="37.2" rx="0" class="cell-on"/><text x="149.0" y="197.6" text-anchor="middle" class="txt">0</text><rect x="167.6" y="174.0" width="37.2" height="37.2" rx="0" class="cell-on"/><text x="186.2" y="197.6" text-anchor="middle" class="txt">0</text><rect x="18.8" y="211.2" width="37.2" height="37.2" rx="0" class="cell"/><text x="37.4" y="234.8" text-anchor="middle" class="txt">1</text><rect x="56.0" y="211.2" width="37.2" height="37.2" rx="0" class="cell"/><text x="74.6" y="234.8" text-anchor="middle" class="txt">1</text><rect x="93.2" y="211.2" width="37.2" height="37.2" rx="0" class="cell"/><text x="111.8" y="234.8" text-anchor="middle" class="txt">3</text><rect x="130.4" y="211.2" width="37.2" height="37.2" rx="0" class="cell"/><text x="149.0" y="234.8" text-anchor="middle" class="txt">2</text><rect x="167.6" y="211.2" width="37.2" height="37.2" rx="0" class="cell"/><text x="186.2" y="234.8" text-anchor="middle" class="txt">1</text><text x="111.8" y="51.9" text-anchor="middle" class="lab">input (5×5)</text><text x="226.5" y="160.4" text-anchor="middle" class="big">∗</text><rect x="266.8" y="99.6" width="37.2" height="37.2" rx="0" class="cell"/><text x="285.4" y="123.2" text-anchor="middle" class="txt">1</text><rect x="304.0" y="99.6" width="37.2" height="37.2" rx="0" class="cell"/><text x="322.6" y="123.2" text-anchor="middle" class="txt">0</text><rect x="341.2" y="99.6" width="37.2" height="37.2" rx="0" class="cell"/><text x="359.8" y="123.2" text-anchor="middle" class="txt">−1</text><rect x="266.8" y="136.8" width="37.2" height="37.2" rx="0" class="cell"/><text x="285.4" y="160.4" text-anchor="middle" class="txt">1</text><rect x="304.0" y="136.8" width="37.2" height="37.2" rx="0" class="cell"/><text x="322.6" y="160.4" text-anchor="middle" class="txt">0</text><rect x="341.2" y="136.8" width="37.2" height="37.2" rx="0" class="cell"/><text x="359.8" y="160.4" text-anchor="middle" class="txt">−1</text><rect x="266.8" y="174.0" width="37.2" height="37.2" rx="0" class="cell"/><text x="285.4" y="197.6" text-anchor="middle" class="txt">1</text><rect x="304.0" y="174.0" width="37.2" height="37.2" rx="0" class="cell"/><text x="322.6" y="197.6" text-anchor="middle" class="txt">0</text><rect x="341.2" y="174.0" width="37.2" height="37.2" rx="0" class="cell"/><text x="359.8" y="197.6" text-anchor="middle" class="txt">−1</text><text x="322.6" y="89.1" text-anchor="middle" class="lab">kernel (3×3)</text><text x="424.9" y="160.4" text-anchor="middle" class="big">=</text><rect x="465.2" y="99.6" width="37.2" height="37.2" rx="0" class="cell"/><text x="483.8" y="123.2" text-anchor="middle" class="txt">3</text><rect x="502.4" y="99.6" width="37.2" height="37.2" rx="0" class="cell"/><text x="521.0" y="123.2" text-anchor="middle" class="txt">3</text><rect x="539.6" y="99.6" width="37.2" height="37.2" rx="0" class="cell"/><text x="558.2" y="123.2" text-anchor="middle" class="txt">3</text><rect x="465.2" y="136.8" width="37.2" height="37.2" rx="0" class="cell"/><text x="483.8" y="160.4" text-anchor="middle" class="txt">−2</text><rect x="502.4" y="136.8" width="37.2" height="37.2" rx="0" class="cell"/><text x="521.0" y="160.4" text-anchor="middle" class="txt">5</text><rect x="539.6" y="136.8" width="37.2" height="37.2" rx="0" class="cell"/><text x="558.2" y="160.4" text-anchor="middle" class="txt">5</text><rect x="465.2" y="174.0" width="37.2" height="37.2" rx="0" class="cell"/><text x="483.8" y="197.6" text-anchor="middle" class="txt">−5</text><rect x="502.4" y="174.0" width="37.2" height="37.2" rx="0" class="cell"/><text x="521.0" y="197.6" text-anchor="middle" class="txt">1</text><rect x="539.6" y="174.0" width="37.2" height="37.2" rx="0" class="cell"/><text x="558.2" y="197.6" text-anchor="middle" class="txt">5</text><text x="521.0" y="89.1" text-anchor="middle" class="lab">output (3×3)</text><rect x="539.6" y="136.8" width="37.2" height="37.2" rx="0" class="cell-hi"/><text x="366.0" y="275.1" text-anchor="middle" class="txt">highlighted output cell = sum of input window × kernel = 5</text></svg>
+</div>
+<script src="/xai-course-visual/assets/viz.js"></script>
+</body>
+</html>

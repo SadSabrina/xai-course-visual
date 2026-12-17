@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Probing: a frozen model, the activations of layer l, a classifier g, and a label y</title>
+  <link rel="stylesheet" href="/xai-course-visual/assets/viz.css">
+  <style>
+.viz-fig svg .ax{stroke:var(--ink-2);stroke-width:1}
+.viz-fig svg .grid{stroke:var(--line);stroke-width:1}
+.viz-fig svg .tick{fill:var(--ink-2);font-size:var(--fs-small)}
+.viz-fig svg .lab{fill:var(--ink-2);font-size:var(--fs-label)}
+.viz-fig svg .ttl{fill:var(--ink);font-size:var(--fs-label);font-weight:600}
+.viz-fig svg .txt{fill:var(--ink);font-size:var(--fs-label)}
+.viz-fig svg .sm{fill:var(--ink-2);font-size:var(--fs-small)}
+.viz-fig svg .ln-s1{stroke:var(--s1);fill:none;stroke-width:2}
+.viz-fig svg .ln-s2{stroke:var(--s2);fill:none;stroke-width:2}
+.viz-fig svg .ln-mod{stroke:var(--mod-deep);fill:none;stroke-width:2}
+.viz-fig svg .ln-muted{stroke:var(--dot);fill:none;stroke-width:1.5}
+.viz-fig svg .ln-ink{stroke:var(--s3);fill:none;stroke-width:1.5}
+.viz-fig svg .dash{stroke-dasharray:6 5}
+.viz-fig svg .f-s1{fill:var(--s1)} .viz-fig svg .f-s2{fill:var(--s2)} .viz-fig svg .f-mod{fill:var(--mod-deep)}
+.viz-fig svg .f-muted{fill:var(--dot)} .viz-fig svg .f-ink{fill:var(--s3)}
+.viz-fig svg .f-s1-soft{fill:var(--s1);fill-opacity:.14} .viz-fig svg .f-s2-soft{fill:var(--s2);fill-opacity:.16}
+.viz-fig svg .f-mod-soft{fill:var(--mod-soft)} .viz-fig svg .f-surface{fill:var(--surface)}
+.viz-fig svg .ring{stroke:var(--surface);stroke-width:1.5}
+.viz-fig svg .box{fill:var(--surface);stroke:var(--frame);stroke-width:1}
+.viz-fig svg .box-mod{fill:var(--mod-soft);stroke:var(--mod-line);stroke-width:1}
+:root[data-theme="dark"] .viz-fig svg .box-mod{stroke:var(--mod-deep)}  /* в темной теме --mod-line почти не видна на темной карточке */
+.viz-fig svg .box-s1{fill:var(--s1);fill-opacity:.12;stroke:var(--s1);stroke-width:1.2}
+.viz-fig svg .box-s2{fill:var(--s2);fill-opacity:.14;stroke:var(--s2);stroke-width:1.2}
+.viz-fig svg .arrow{stroke:var(--ink-2);stroke-width:1.4;fill:none}
+.viz-fig svg .arrow-mod{stroke:var(--mod-deep);stroke-width:1.6;fill:none}
+.viz-fig svg .arrow-s2{stroke:var(--s2);stroke-width:1.6;fill:none}
+.viz-fig .viz-legend{margin-top:.6em}
+.viz-fig .viz-legend .swatch.s1{background:var(--s1)} .viz-fig .viz-legend .swatch.s2{background:var(--s2)}
+.viz-fig .viz-legend .swatch.mod{background:var(--mod-deep)} .viz-fig .viz-legend .swatch.muted{background:var(--dot)}
+.viz-fig .viz-legend .swatch.ink{background:var(--s3)}
+
+.viz-fig svg text{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+.viz-fig svg .stream{stroke:var(--mod-deep);stroke-width:3.5;fill:none}
+.viz-fig svg .blk{fill:none;stroke:var(--frame);stroke-width:1.2;stroke-dasharray:6 5}
+.viz-fig svg .frame-mod{fill:none;stroke:var(--mod-deep);stroke-width:2}
+.viz-fig svg .cellb{stroke:var(--surface);stroke-width:1.5}
+.viz-fig svg .celli{stroke:var(--ink-2);stroke-width:1}
+.viz-fig svg .ln-s1o{stroke:var(--s1);fill:none;stroke-width:2}
+.viz-fig svg .ln-s2o{stroke:var(--s2);fill:none;stroke-width:2.2}
+.viz-fig svg .ln-inko{stroke:var(--ink-2);fill:none;stroke-width:2}
+.viz-fig svg .clu-ink{fill:var(--ink-2);fill-opacity:.07;stroke:var(--ink-2);stroke-width:1.2;stroke-dasharray:6 5}
+.viz-fig svg .dash-mod{stroke-dasharray:6 5}
+.viz-fig svg .cmb{font-family:"Times New Roman",Times,serif}
+
+.viz-fig svg .node-mod{fill:var(--mod-soft);stroke:var(--mod-deep);stroke-width:1.6}
+.viz-fig svg .on-dark{fill:var(--surface)}
+</style>
+</head>
+<!-- Сгенерировано scripts/figures/viz_36_lenses.py платформы open-xai; правки — там. -->
+<body class="viz" data-palette="site">
+<div class="viz-fig">
+<svg viewBox="0 0 744 300" role="img" aria-label="Probing: a frozen model, the activations of layer l, a classifier g, and a label y"><defs>
+  <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--ink-2)"/></marker>
+  <marker id="ah-mod" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--mod-deep)"/></marker>
+  <marker id="ah-s2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--s2)"/></marker>
+</defs><rect x="10.0" y="10.0" width="210.0" height="256.0" rx="4" class="box"/><text x="115.0" y="32.0" text-anchor="middle" class="sm">frozen model</text><rect x="30.0" y="226.0" width="170.0" height="28.0" rx="6" class="box"/><text x="115.0" y="245.0" text-anchor="middle" class="sm">layer 0</text><rect x="30.0" y="190.0" width="170.0" height="28.0" rx="6" class="box"/><text x="115.0" y="209.0" text-anchor="middle" class="sm">layer 1</text><rect x="30.0" y="154.0" width="170.0" height="28.0" rx="6" class="box"/><text x="115.0" y="173.0" text-anchor="middle" class="sm">…</text><rect x="30.0" y="118.0" width="170.0" height="28.0" rx="6" class="box-mod"/><text x="115.0" y="137.0" text-anchor="middle" class="sm">layer l</text><rect x="30.0" y="82.0" width="170.0" height="28.0" rx="6" class="box"/><text x="115.0" y="101.0" text-anchor="middle" class="sm">…</text><rect x="30.0" y="46.0" width="170.0" height="28.0" rx="6" class="box"/><text x="115.0" y="65.0" text-anchor="middle" class="sm">layer L</text><text x="115.0" y="290.0" text-anchor="middle" class="txt">input text  x</text><line x1="202.0" y1="132.0" x2="268.0" y2="132.0" class="arrow-mod" marker-end="url(#ah-mod)"/><text x="235.0" y="122.0" text-anchor="middle" class="txt">h<tspan baseline-shift="0.5em" style="font-size:var(--fs-small)">(l)</tspan>(x)</text><rect x="270.0" y="98.0" width="200.0" height="68.0" rx="8" class="box-mod"/><text x="370.0" y="129.0" text-anchor="middle" class="sm">probe g</text><text x="370.0" y="145.0" text-anchor="middle" class="sm">(e.g. logistic regression)</text><line x1="472.0" y1="132.0" x2="500.0" y2="132.0" class="arrow" marker-end="url(#ah)"/><rect x="502.0" y="102.0" width="130.0" height="60.0" rx="8" class="box"/><text x="567.0" y="129.0" text-anchor="middle" class="sm">predicted</text><text x="567.0" y="145.0" text-anchor="middle" class="sm">label  ŷ</text><rect x="502.0" y="14.0" width="130.0" height="50.0" rx="8" class="box"/><text x="567.0" y="36.0" text-anchor="middle" class="sm">true label y</text><text x="567.0" y="52.0" text-anchor="middle" class="sm">(the property)</text><line x1="567.0" y1="66.0" x2="567.0" y2="100.0" class="arrow" marker-end="url(#ah)"/><text x="270.0" y="192.0" text-anchor="start" class="sm">train g on (h, y);</text><text x="270.0" y="208.0" text-anchor="start" class="sm">high accuracy ⇒ the property</text><text x="270.0" y="224.0" text-anchor="start" class="sm">is linearly decodable</text><text x="270.0" y="240.0" text-anchor="start" class="sm">from layer l</text></svg>
+</div>
+<script src="/xai-course-visual/assets/viz.js"></script>
+</body>
+</html>

@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Diagram of permutation: on the left a batch of four objects as a table, on the right the same batch with the values of one column permuted between rows; the other features of each object are its own</title>
+  <link rel="stylesheet" href="/xai-course-visual/assets/viz.css">
+  <style>
+.viz-fig svg .ax{stroke:var(--ink-2);stroke-width:1}
+.viz-fig svg .grid{stroke:var(--line);stroke-width:1}
+.viz-fig svg .tick{fill:var(--ink-2);font-size:var(--fs-small)}
+.viz-fig svg .lab{fill:var(--ink-2);font-size:var(--fs-label)}
+.viz-fig svg .ttl{fill:var(--ink);font-size:var(--fs-label);font-weight:600}
+.viz-fig svg .txt{fill:var(--ink);font-size:var(--fs-label)}
+.viz-fig svg .sm{fill:var(--ink-2);font-size:var(--fs-small)}
+.viz-fig svg .ln-s1{stroke:var(--s1);fill:none;stroke-width:2}
+.viz-fig svg .ln-s2{stroke:var(--s2);fill:none;stroke-width:2}
+.viz-fig svg .ln-mod{stroke:var(--mod-deep);fill:none;stroke-width:2}
+.viz-fig svg .ln-muted{stroke:var(--dot);fill:none;stroke-width:1.5}
+.viz-fig svg .ln-ink{stroke:var(--s3);fill:none;stroke-width:1.5}
+.viz-fig svg .dash{stroke-dasharray:6 5}
+.viz-fig svg .f-s1{fill:var(--s1)} .viz-fig svg .f-s2{fill:var(--s2)} .viz-fig svg .f-mod{fill:var(--mod-deep)}
+.viz-fig svg .f-muted{fill:var(--dot)} .viz-fig svg .f-ink{fill:var(--s3)}
+.viz-fig svg .f-s1-soft{fill:var(--s1);fill-opacity:.14} .viz-fig svg .f-s2-soft{fill:var(--s2);fill-opacity:.16}
+.viz-fig svg .f-mod-soft{fill:var(--mod-soft)} .viz-fig svg .f-surface{fill:var(--surface)}
+.viz-fig svg .ring{stroke:var(--surface);stroke-width:1.5}
+.viz-fig svg .box{fill:var(--surface);stroke:var(--frame);stroke-width:1}
+.viz-fig svg .box-mod{fill:var(--mod-soft);stroke:var(--mod-line);stroke-width:1}
+:root[data-theme="dark"] .viz-fig svg .box-mod{stroke:var(--mod-deep)}  /* в темной теме --mod-line почти не видна на темной карточке */
+.viz-fig svg .box-s1{fill:var(--s1);fill-opacity:.12;stroke:var(--s1);stroke-width:1.2}
+.viz-fig svg .box-s2{fill:var(--s2);fill-opacity:.14;stroke:var(--s2);stroke-width:1.2}
+.viz-fig svg .arrow{stroke:var(--ink-2);stroke-width:1.4;fill:none}
+.viz-fig svg .arrow-mod{stroke:var(--mod-deep);stroke-width:1.6;fill:none}
+.viz-fig svg .arrow-s2{stroke:var(--s2);stroke-width:1.6;fill:none}
+.viz-fig .viz-legend{margin-top:.6em}
+.viz-fig .viz-legend .swatch.s1{background:var(--s1)} .viz-fig .viz-legend .swatch.s2{background:var(--s2)}
+.viz-fig .viz-legend .swatch.mod{background:var(--mod-deep)} .viz-fig .viz-legend .swatch.muted{background:var(--dot)}
+.viz-fig .viz-legend .swatch.ink{background:var(--s3)}
+
+.viz-fig svg .mth{fill:var(--ink);font-size:var(--fs-body)}
+.viz-fig svg .fr{fill:none;stroke:var(--ink-2);stroke-width:1}
+.viz-fig svg .fr-bold{fill:none;stroke:var(--ink);stroke-width:2.4}
+.viz-fig svg .cellg{fill:none;stroke:var(--line);stroke-width:1}
+</style>
+</head>
+<!-- Сгенерировано scripts/figures/viz_21_perturbation.py платформы open-xai; правки — там. -->
+<body class="viz" data-palette="site">
+<div class="viz-fig">
+<svg viewBox="0 0 744 384" role="img" aria-label="Feature permutation: the value comes from another object in the batch"><defs>
+  <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--ink-2)"/></marker>
+  <marker id="ah-mod" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--mod-deep)"/></marker>
+  <marker id="ah-s2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--s2)"/></marker>
+</defs><text x="142.6" y="27.7" text-anchor="middle" class="mth">batch X</text><text x="136.4" y="52.5" text-anchor="middle" class="mth">i</text><text x="27.9" y="96.8" text-anchor="end" class="sm">object 1</text><rect x="37.2" y="62.0" width="55.8" height="55.8" rx="2" class="box"/><text x="65.1" y="95.9" text-anchor="middle" class="mth">·</text><rect x="108.5" y="62.0" width="55.8" height="55.8" rx="2" class="box-s1"/><text x="136.4" y="95.9" text-anchor="middle" class="mth">4</text><rect x="179.8" y="62.0" width="55.8" height="55.8" rx="2" class="box"/><text x="207.7" y="95.9" text-anchor="middle" class="mth">·</text><text x="27.9" y="155.7" text-anchor="end" class="sm">object 2</text><rect x="37.2" y="120.9" width="55.8" height="55.8" rx="2" class="box"/><text x="65.1" y="154.8" text-anchor="middle" class="mth">·</text><rect x="108.5" y="120.9" width="55.8" height="55.8" rx="2" class="box-s1"/><text x="136.4" y="154.8" text-anchor="middle" class="mth">0.4</text><rect x="179.8" y="120.9" width="55.8" height="55.8" rx="2" class="box"/><text x="207.7" y="154.8" text-anchor="middle" class="mth">·</text><text x="27.9" y="214.6" text-anchor="end" class="sm">object 3</text><rect x="37.2" y="179.8" width="55.8" height="55.8" rx="2" class="box"/><text x="65.1" y="213.7" text-anchor="middle" class="mth">·</text><rect x="108.5" y="179.8" width="55.8" height="55.8" rx="2" class="box-s1"/><text x="136.4" y="213.7" text-anchor="middle" class="mth">1</text><rect x="179.8" y="179.8" width="55.8" height="55.8" rx="2" class="box"/><text x="207.7" y="213.7" text-anchor="middle" class="mth">·</text><text x="27.9" y="273.5" text-anchor="end" class="sm">object 4</text><rect x="37.2" y="238.7" width="55.8" height="55.8" rx="2" class="box"/><text x="65.1" y="272.6" text-anchor="middle" class="mth">·</text><rect x="108.5" y="238.7" width="55.8" height="55.8" rx="2" class="box-s1"/><text x="136.4" y="272.6" text-anchor="middle" class="mth">5</text><rect x="179.8" y="238.7" width="55.8" height="55.8" rx="2" class="box"/><text x="207.7" y="272.6" text-anchor="middle" class="mth">·</text><text x="576.6" y="27.7" text-anchor="middle" class="mth">batch X<tspan dy="-0.45em" style="font-size:var(--fs-small)">π<tspan dy="0.3em">i</tspan><tspan dy="-0.3em">​</tspan></tspan><tspan dy="0.45em">​</tspan></text><text x="570.4" y="52.5" text-anchor="middle" class="mth">i</text><rect x="471.2" y="62.0" width="55.8" height="55.8" rx="2" class="box"/><text x="499.1" y="95.9" text-anchor="middle" class="mth">·</text><rect x="542.5" y="62.0" width="55.8" height="55.8" rx="2" class="box-s2"/><text x="570.4" y="95.9" text-anchor="middle" class="mth">1</text><rect x="613.8" y="62.0" width="55.8" height="55.8" rx="2" class="box"/><text x="641.7" y="95.9" text-anchor="middle" class="mth">·</text><rect x="471.2" y="120.9" width="55.8" height="55.8" rx="2" class="box"/><text x="499.1" y="154.8" text-anchor="middle" class="mth">·</text><rect x="542.5" y="120.9" width="55.8" height="55.8" rx="2" class="box-s2"/><text x="570.4" y="154.8" text-anchor="middle" class="mth">0.4</text><rect x="613.8" y="120.9" width="55.8" height="55.8" rx="2" class="box"/><text x="641.7" y="154.8" text-anchor="middle" class="mth">·</text><rect x="471.2" y="179.8" width="55.8" height="55.8" rx="2" class="box"/><text x="499.1" y="213.7" text-anchor="middle" class="mth">·</text><rect x="542.5" y="179.8" width="55.8" height="55.8" rx="2" class="box-s2"/><text x="570.4" y="213.7" text-anchor="middle" class="mth">4</text><rect x="613.8" y="179.8" width="55.8" height="55.8" rx="2" class="box"/><text x="641.7" y="213.7" text-anchor="middle" class="mth">·</text><rect x="471.2" y="238.7" width="55.8" height="55.8" rx="2" class="box"/><text x="499.1" y="272.6" text-anchor="middle" class="mth">·</text><rect x="542.5" y="238.7" width="55.8" height="55.8" rx="2" class="box-s2"/><text x="570.4" y="272.6" text-anchor="middle" class="mth">5</text><rect x="613.8" y="238.7" width="55.8" height="55.8" rx="2" class="box"/><text x="641.7" y="272.6" text-anchor="middle" class="mth">·</text><line x1="272.8" y1="207.7" x2="446.4" y2="207.7" class="arrow" marker-end="url(#ah)"/><text x="359.6" y="188.9" text-anchor="middle" class="mth">π</text><text x="384.4" y="359.4" text-anchor="middle" class="mth">Perm<tspan dy="0.3em" style="font-size:var(--fs-small)">i</tspan><tspan dy="-0.3em">​</tspan>(X) = 𝔼<tspan dy="0.3em" style="font-size:var(--fs-small)">π</tspan><tspan dy="-0.3em">​</tspan>[ℒ(f(X<tspan dy="-0.45em" style="font-size:var(--fs-small)">π<tspan dy="0.3em">i</tspan><tspan dy="-0.3em">​</tspan></tspan><tspan dy="0.45em">​</tspan>)) − ℒ(f(X))]</text></svg>
+</div>
+<script src="/xai-course-visual/assets/viz.js"></script>
+</body>
+</html>

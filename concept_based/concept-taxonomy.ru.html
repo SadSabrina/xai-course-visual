@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Дерево видов концептных объяснений: от корня «могу ли я изменить модель» к post-hoc объяснениям и моделям, интерпретируемым по построению, с листьями по типу нужного объяснения</title>
+  <link rel="stylesheet" href="/xai-course-visual/assets/viz.css">
+  <style>
+.viz-fig svg .ax{stroke:var(--ink-2);stroke-width:1}
+.viz-fig svg .grid{stroke:var(--line);stroke-width:1}
+.viz-fig svg .tick{fill:var(--ink-2);font-size:var(--fs-small)}
+.viz-fig svg .lab{fill:var(--ink-2);font-size:var(--fs-label)}
+.viz-fig svg .ttl{fill:var(--ink);font-size:var(--fs-label);font-weight:600}
+.viz-fig svg .txt{fill:var(--ink);font-size:var(--fs-label)}
+.viz-fig svg .sm{fill:var(--ink-2);font-size:var(--fs-small)}
+.viz-fig svg .ln-s1{stroke:var(--s1);fill:none;stroke-width:2}
+.viz-fig svg .ln-s2{stroke:var(--s2);fill:none;stroke-width:2}
+.viz-fig svg .ln-mod{stroke:var(--mod-deep);fill:none;stroke-width:2}
+.viz-fig svg .ln-muted{stroke:var(--dot);fill:none;stroke-width:1.5}
+.viz-fig svg .ln-ink{stroke:var(--s3);fill:none;stroke-width:1.5}
+.viz-fig svg .dash{stroke-dasharray:6 5}
+.viz-fig svg .f-s1{fill:var(--s1)} .viz-fig svg .f-s2{fill:var(--s2)} .viz-fig svg .f-mod{fill:var(--mod-deep)}
+.viz-fig svg .f-muted{fill:var(--dot)} .viz-fig svg .f-ink{fill:var(--s3)}
+.viz-fig svg .f-s1-soft{fill:var(--s1);fill-opacity:.14} .viz-fig svg .f-s2-soft{fill:var(--s2);fill-opacity:.16}
+.viz-fig svg .f-mod-soft{fill:var(--mod-soft)} .viz-fig svg .f-surface{fill:var(--surface)}
+.viz-fig svg .ring{stroke:var(--surface);stroke-width:1.5}
+.viz-fig svg .box{fill:var(--surface);stroke:var(--frame);stroke-width:1}
+.viz-fig svg .box-mod{fill:var(--mod-soft);stroke:var(--mod-line);stroke-width:1}
+:root[data-theme="dark"] .viz-fig svg .box-mod{stroke:var(--mod-deep)}  /* в темной теме --mod-line почти не видна на темной карточке */
+.viz-fig svg .box-s1{fill:var(--s1);fill-opacity:.12;stroke:var(--s1);stroke-width:1.2}
+.viz-fig svg .box-s2{fill:var(--s2);fill-opacity:.14;stroke:var(--s2);stroke-width:1.2}
+.viz-fig svg .arrow{stroke:var(--ink-2);stroke-width:1.4;fill:none}
+.viz-fig svg .arrow-mod{stroke:var(--mod-deep);stroke-width:1.6;fill:none}
+.viz-fig svg .arrow-s2{stroke:var(--s2);stroke-width:1.6;fill:none}
+.viz-fig .viz-legend{margin-top:.6em}
+.viz-fig .viz-legend .swatch.s1{background:var(--s1)} .viz-fig .viz-legend .swatch.s2{background:var(--s2)}
+.viz-fig .viz-legend .swatch.mod{background:var(--mod-deep)} .viz-fig .viz-legend .swatch.muted{background:var(--dot)}
+.viz-fig .viz-legend .swatch.ink{background:var(--s3)}
+
+.viz-fig svg .big{font-size:var(--fs-body)}
+.viz-fig svg .val{font-size:var(--fs-value)}
+.viz-fig svg .huge{font-size:var(--fs-title)}
+.viz-fig svg .brace{stroke:var(--ink);stroke-width:1.4;fill:none}
+.viz-fig svg .brace-m{stroke:var(--ink-2);stroke-width:1.4;fill:none}
+.viz-fig svg .dashl{stroke:var(--ink-2);stroke-width:1.3;stroke-dasharray:7 5;fill:none}
+.viz-fig svg .cav{stroke:var(--s2);stroke-width:3.2;fill:none}
+.viz-fig svg .cav-thin{stroke:var(--s2);stroke-width:1.8;fill:none}
+.viz-fig svg .bar{fill:var(--dot)}
+.viz-fig svg .n-s1{fill:var(--surface);stroke:var(--s1);stroke-width:1.6}
+.viz-fig svg .n-s2{fill:var(--surface);stroke:var(--s2);stroke-width:1.6}
+.viz-fig svg .n-ink{fill:var(--surface);stroke:var(--ink-2);stroke-width:1.6;stroke-dasharray:3 2}
+.viz-fig svg .n-mod{fill:var(--surface);stroke:var(--mod-deep);stroke-width:1.6}
+.viz-fig svg .frame{fill:none;stroke:var(--ink-2);stroke-width:1.1}
+.viz-fig svg .frame-dot{fill:none;stroke:var(--ink-2);stroke-width:1.1;stroke-dasharray:2 3}
+.viz-fig svg .box-mod-dash{fill:none;stroke:var(--mod-deep);stroke-width:1.3;stroke-dasharray:6 4}
+.viz-fig svg .box-s1d{fill:none;stroke:var(--s1);stroke-width:1.1;stroke-dasharray:4 3}
+.viz-fig svg .box-s2d{fill:none;stroke:var(--s2);stroke-width:1.1;stroke-dasharray:4 3}
+.viz-fig svg .lnk{stroke:var(--ink);stroke-width:1.2;fill:none}
+.viz-fig svg .ln-s1d{stroke:var(--s1);stroke-width:1.5;fill:none}
+.viz-fig svg .ln-s2d{stroke:var(--s2);stroke-width:1.5;fill:none}
+.viz-fig svg .gridl{stroke:var(--line);stroke-width:1}
+.viz-fig svg .axk{stroke:var(--ink);stroke-width:1.4}
+.viz-fig svg .ln-s1w{stroke:var(--s1);stroke-width:3.4;fill:none}
+.viz-fig svg .ring-mod{fill:var(--surface);stroke:var(--mod-deep);stroke-width:1.6}
+.viz-fig svg .cell{fill:var(--surface);stroke:var(--mod-deep);stroke-width:1.2}
+</style>
+</head>
+<!-- Сгенерировано scripts/figures/viz_13_concepts.py платформы open-xai; правки — там. -->
+<body class="viz" data-palette="site">
+<div class="viz-fig">
+<svg viewBox="0 0 744 470" aria-hidden="true"><defs>
+  <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--ink-2)"/></marker>
+  <marker id="ah-mod" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--mod-deep)"/></marker>
+  <marker id="ah-s2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--s2)"/></marker>
+</defs><defs>
+  <marker id="ahk" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--ink)"/></marker>
+  <marker id="ah-s1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--s1)"/></marker>
+  <marker id="ah-s2b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--s2)"/></marker>
+</defs><rect x="262.0" y="3.0" width="220.0" height="54.0" rx="8" class="box"/><text x="372.0" y="26.5" text-anchor="middle" class="ttl">Объяснения, основанные</text><text x="372.0" y="43.5" text-anchor="middle" class="ttl">на концептах</text><text x="372.0" y="76.0" text-anchor="middle" class="sm">Могу ли я изменить модель?</text><rect x="30.4" y="108.0" width="200.0" height="36.0" rx="8" class="box-mod"/><text x="130.4" y="131.0" text-anchor="middle" class="ttl">Post-hoc объяснения</text><rect x="382.8" y="99.0" width="220.0" height="54.0" rx="8" class="box-mod"/><text x="492.8" y="122.5" text-anchor="middle" class="ttl">Модели, интерпретируемые</text><text x="492.8" y="139.5" text-anchor="middle" class="ttl">по построению</text><line x1="342.0" y1="86.0" x2="160.4" y2="106.0" class="arrow" marker-end="url(#ah)"/><line x1="402.0" y1="86.0" x2="452.8" y2="104.0" class="arrow" marker-end="url(#ah)"/><text x="130.4" y="172.0" text-anchor="middle" class="sm">Есть ли аннотированные</text><text x="130.4" y="187.0" text-anchor="middle" class="sm">концепты?</text><text x="492.8" y="172.0" text-anchor="middle" class="sm">Есть ли аннотированные</text><text x="492.8" y="187.0" text-anchor="middle" class="sm">концепты?</text><rect x="15.0" y="230.0" width="110.0" height="36.0" rx="8" class="box-mod"/><text x="70.0" y="253.0" text-anchor="middle" class="ttl">С учителем</text><line x1="121.3" y1="196.0" x2="70.0" y2="230.0" class="arrow" marker-end="url(#ah)"/><text x="87.7" y="213.0" text-anchor="end" class="sm">Да</text><rect x="135.8" y="230.0" width="110.0" height="36.0" rx="8" class="box-mod"/><text x="190.8" y="253.0" text-anchor="middle" class="ttl">Без учителя</text><line x1="139.5" y1="196.0" x2="190.8" y2="230.0" class="arrow" marker-end="url(#ah)"/><text x="173.1" y="213.0" text-anchor="start" class="sm">Нет</text><rect x="256.6" y="230.0" width="110.0" height="36.0" rx="8" class="box-mod"/><text x="311.6" y="253.0" text-anchor="middle" class="ttl">С учителем</text><line x1="465.6" y1="196.0" x2="311.6" y2="230.0" class="arrow" marker-end="url(#ah)"/><text x="380.6" y="213.0" text-anchor="end" class="sm">Да</text><rect x="377.4" y="230.0" width="110.0" height="36.0" rx="8" class="box-mod"/><text x="432.4" y="253.0" text-anchor="middle" class="ttl">Без учителя</text><line x1="483.7" y1="196.0" x2="432.4" y2="230.0" class="arrow" marker-end="url(#ah)"/><text x="450.1" y="213.0" text-anchor="end" class="sm">Нет</text><rect x="498.2" y="230.0" width="110.0" height="36.0" rx="8" class="box-mod"/><text x="553.2" y="253.0" text-anchor="middle" class="ttl">Смешанные</text><line x1="501.9" y1="196.0" x2="553.2" y2="230.0" class="arrow" marker-end="url(#ah)"/><text x="535.5" y="213.0" text-anchor="start" class="sm">Немного</text><rect x="619.0" y="230.0" width="110.0" height="36.0" rx="8" class="box-mod"/><text x="674.0" y="253.0" text-anchor="middle" class="ttl">Генеративные</text><line x1="520.0" y1="196.0" x2="674.0" y2="230.0" class="arrow" marker-end="url(#ah)"/><text x="605.0" y="213.0" text-anchor="start" class="sm">Создадим их</text><text x="80.0" y="294.0" text-anchor="middle" class="sm">Какой тип объяснения</text><text x="80.0" y="309.0" text-anchor="middle" class="sm">нужен?</text><rect x="11.0" y="375.0" width="118.0" height="70.0" rx="8" class="box"/><text x="70.0" y="398.0" text-anchor="middle" class="txt">Отношение</text><text x="70.0" y="415.0" text-anchor="middle" class="txt">концепта</text><text x="70.0" y="432.0" text-anchor="middle" class="txt">к классу</text><line x1="62.0" y1="318.0" x2="70.0" y2="373.0" class="arrow" marker-end="url(#ah)"/><rect x="131.8" y="375.0" width="118.0" height="70.0" rx="8" class="box"/><text x="190.8" y="406.5" text-anchor="middle" class="txt">Связь концепта</text><text x="190.8" y="423.5" text-anchor="middle" class="txt">с частью сети</text><line x1="78.0" y1="318.0" x2="190.8" y2="373.0" class="arrow" marker-end="url(#ah)"/><text x="311.6" y="294.0" text-anchor="middle" class="sm">На том же наборе</text><text x="311.6" y="309.0" text-anchor="middle" class="sm">данных?</text><rect x="252.6" y="375.0" width="118.0" height="70.0" rx="8" class="box"/><text x="311.6" y="406.5" text-anchor="middle" class="txt">Изучение</text><text x="311.6" y="423.5" text-anchor="middle" class="txt">при обучении</text><line x1="303.6" y1="318.0" x2="311.6" y2="373.0" class="arrow" marker-end="url(#ah)"/><rect x="373.4" y="375.0" width="118.0" height="70.0" rx="8" class="box"/><text x="432.4" y="406.5" text-anchor="middle" class="txt">Внедрение</text><text x="432.4" y="423.5" text-anchor="middle" class="txt">концептов</text><line x1="319.6" y1="318.0" x2="432.4" y2="373.0" class="arrow" marker-end="url(#ah)"/><text x="432.4" y="294.0" text-anchor="middle" class="sm">Какой тип объяснения</text><text x="432.4" y="309.0" text-anchor="middle" class="sm">нужен?</text><rect x="494.2" y="375.0" width="118.0" height="70.0" rx="8" class="box"/><text x="553.2" y="406.5" text-anchor="middle" class="txt">Основанные</text><text x="553.2" y="423.5" text-anchor="middle" class="txt">на прототипах</text><line x1="424.4" y1="318.0" x2="553.2" y2="373.0" class="arrow" marker-end="url(#ah)"/><rect x="615.0" y="375.0" width="118.0" height="70.0" rx="8" class="box"/><text x="674.0" y="406.5" text-anchor="middle" class="txt">Базис</text><text x="674.0" y="423.5" text-anchor="middle" class="txt">концептов</text><line x1="440.4" y1="318.0" x2="674.0" y2="373.0" class="arrow" marker-end="url(#ah)"/></svg>
+</div>
+<script src="/xai-course-visual/assets/viz.js"></script>
+</body>
+</html>
