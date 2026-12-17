@@ -144,9 +144,16 @@ window.VIZ = (function(){
     theme(q.get('theme'));
     // сайт присылает новую тему при переключении и получает высоту рисунка, чтобы iframe был без прокрутки
     window.addEventListener('message', e => { if(e.data && e.data.type === 'xai-viz-theme') theme(e.data.theme); });
-    // высота body, а не scrollHeight корня: тот не бывает меньше окна, и iframe не сжался бы под рисунок
-    const tell = () => parent.postMessage({ type:'xai-viz-height', height: Math.ceil(document.body.getBoundingClientRect().height) }, '*');
-    new ResizeObserver(tell).observe(document.body);
+    // Статичный рисунок (.viz-fig) — высота body: scrollHeight корня не бывает меньше окна, и iframe не сжался бы под
+    // рисунок. Холстовый визуал растянут на всю высоту iframe (body height:100%), его body всегда равен окну — у него
+    // высота по scrollHeight корня, иначе содержимое выше стартового height iframe уходит под край (находка
+    // manual_tester 17.12.2026, interpretability_cnn/receptive-field/receptive-growth: iframe 460 при содержимом 522).
+    const fig = document.querySelector('.viz-fig');
+    const tell = () => parent.postMessage({ type:'xai-viz-height', height: Math.ceil(fig
+      ? document.body.getBoundingClientRect().height : document.documentElement.scrollHeight) }, '*');
+    const ro = new ResizeObserver(tell);
+    ro.observe(document.body);
+    for (const el of document.body.children) ro.observe(el);
     tell();
   }
   site();
