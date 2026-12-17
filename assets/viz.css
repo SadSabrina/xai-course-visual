@@ -119,3 +119,81 @@ body.viz{
             font-size:var(--fs-label); color:var(--ink-2)}
 .viz-legend .item{display:inline-flex; align-items:center; gap:7px}
 .viz-legend .swatch{width:10px; height:10px; border-radius:50%; flex:0 0 auto}
+
+/* ============================================================
+   Встраивание на сайт курса (ai-interpretability.school).
+   Включается параметрами адреса, их читает viz.js:
+       ?embed=site&mod=<index модуля>&theme=light|dark
+   embed=site  → токены сайта по гайдлайну Леры: цвета, шрифтовая шкала 12/14/16/19/22,
+                 карточка рисунка — белая, скругление 8, без обводки и тени.
+   mod=<index> → цвет модуля: viz.js ставит --mod, --mod-soft, --mod-line, --mod-deep, --mod-ink
+                 по той же формуле, что web/src/lib/moduleColor.ts сайта (круг из 8 цветов по index % 8).
+   theme       → тема сайта, а не системы; сайт меняет ее на лету через postMessage.
+   Без параметров визуал выглядит как раньше (Степик, прямые ссылки).
+   ============================================================ */
+
+/* явная темная тема (theme=dark) при светлой системе — те же значения, что в @media выше */
+:root[data-theme="dark"]{
+  color-scheme: dark;
+  --plane:#0e0f12; --surface:#16181d; --ink:#f2f3f5; --ink-2:#b9bcc4; --muted:#7c828c;
+  --line:#24272e; --accent:#9a8ff0; --dot:#495264;
+  --shadow:0 6px 22px rgba(0,0,0,.35), 0 1px 3px rgba(0,0,0,.4);
+}
+:root[data-theme="dark"] .viz, :root[data-theme="dark"] .viz[data-palette="density"]{ --s1:#3987e5; --s2:#d95926; }
+
+/* сайт: палитра гайдлайна Леры («Цвета и шрифты сайта», брендбук, вариант B) */
+:root[data-embed="site"]{
+  color-scheme: light;
+  --plane: transparent;              /* фон страницы урока виден сквозь iframe */
+  --surface: #ffffff;                /* карточка рисунка — белая */
+  --ink: #151918;                    /* основной текст */
+  --ink-2: #4b555d;                  /* вторичный текст, подписи */
+  --muted: #4b555d;
+  --line: rgba(21,25,24,.10);        /* разделители */
+  --frame: rgba(51,91,128,.25);      /* рамки блоков */
+  --accent: #335b80;
+  --dot: #cdd9e2;
+  --shadow: none;
+  --radius: 8px;
+  --font: "Manrope", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --fs-title: 22px; --fs-body: 16px; --fs-label: 14px; --fs-value: 19px; --fs-small: 12px;
+  --mod: #c5def0; --mod-soft: #e7f1f9; --mod-line: rgba(51,91,128,.28);
+  --mod-deep: #335b80; --mod-ink: #2a4b6a;
+}
+:root[data-embed="site"][data-theme="dark"]{
+  color-scheme: dark;
+  --surface: #16283d;
+  --ink: #f5f7fa; --ink-2: #cdd9e2; --muted: #cdd9e2;
+  --line: rgba(205,217,226,.25); --frame: rgba(205,217,226,.25);
+  --accent: #9fc3e3; --dot: #4b5d70;
+}
+/* данные на сайте: синий «минус» и оранжевый «плюс», как в формулах и графиках курса ([КА-6]).
+   Валидатор (STYLE.md §7), 17.12.2026: различимость пары в норме — CVD ΔE 25.6, обычное зрение 33.6 (light),
+   14.8 / 16.6 (dark). Не проходят: насыщенность синего #335b80 (0.076, ниже порога), контраст оранжевого
+   #e58f55 к белому 2.5:1 (WARN) и полоса светлоты темных #9fc3e3 / #e8a273. Цвета решены гайдлайном Леры и
+   не меняются; поэтому серия на сайте всегда подписана текстом (легенда или подпись у метки), цвет не один. */
+:root[data-embed="site"] .viz[data-palette="site"]{ --s1:#335b80; --s2:#e58f55; }
+:root[data-embed="site"][data-theme="dark"] .viz[data-palette="site"]{ --s1:#9fc3e3; --s2:#e8a273; }
+:root[data-embed="site"] body.viz{ background: transparent; padding: 0; gap: 0; }
+:root[data-embed="site"] .viz-stage{ border: 0; }
+/* статичный рисунок на сайте — высотой по содержимому: viz.js сообщает ее сайту, и iframe не больше рисунка.
+   Холстовые визуалы (viz-stage) по-прежнему растянуты на высоту iframe. */
+:root[data-embed="site"]:has(.viz-fig), :root[data-embed="site"]:has(.viz-fig) body.viz{ height:auto }
+
+/* статичная фигура: HTML и SVG вместо картинки, без холста */
+.viz-fig{ background:var(--surface); border-radius:var(--radius); padding:24px; color:var(--ink);
+          font: 400 var(--fs-label)/1.45 var(--font); }
+.viz-fig svg{ display:block; width:100%; height:auto; overflow:visible }
+.viz-fig svg text{ font-family:var(--font); fill:var(--ink) }
+.viz-fig .t-2{ fill:var(--ink-2) } .viz-fig .t-mod{ fill:var(--mod-ink) } .viz-fig .t-s1{ fill:var(--s1) } .viz-fig .t-s2{ fill:var(--s2) }
+.viz-fig .b{ font-weight:600 }
+/* карточки: шапка в цвете модуля, тело белое */
+.viz-cards{ display:grid; gap:16px; grid-template-columns:repeat(auto-fit, minmax(190px, 1fr)) }
+.viz-card{ border:1px solid var(--mod-line); border-radius:var(--radius); overflow:hidden; background:var(--surface) }
+.viz-card > h4{ margin:0; padding:10px 14px; font-size:var(--fs-body); font-weight:600; color:var(--mod-ink);
+                background:linear-gradient(110deg, var(--mod-soft) 0%, transparent 78%) }
+.viz-card ul{ margin:0; padding:10px 14px 14px 30px }
+.viz-card li{ margin:6px 0; color:var(--ink) }
+.viz-card li::marker{ color:var(--mod-deep) }
+.viz-card .note{ padding:0 14px 12px; color:var(--ink-2); font-size:var(--fs-small) }
+.viz-chip{ border-radius:6px; padding:6px 10px; background:var(--mod-soft); color:var(--ink) }
