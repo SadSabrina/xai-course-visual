@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>S-, T- и X-learner: какие данные идут в какую модель</title>
+  <link rel="stylesheet" href="/xai-course-visual/assets/viz.css">
+  <style>
+.viz-fig svg .ax{stroke:var(--ink-2);stroke-width:1}
+.viz-fig svg .grid{stroke:var(--line);stroke-width:1}
+.viz-fig svg .tick{fill:var(--ink-2);font-size:var(--fs-small)}
+.viz-fig svg .lab{fill:var(--ink-2);font-size:var(--fs-label)}
+.viz-fig svg .ttl{fill:var(--ink);font-size:var(--fs-label);font-weight:600}
+.viz-fig svg .txt{fill:var(--ink);font-size:var(--fs-label)}
+.viz-fig svg .sm{fill:var(--ink-2);font-size:var(--fs-small)}
+.viz-fig svg .ln-s1{stroke:var(--s1);fill:none;stroke-width:2}
+.viz-fig svg .ln-s2{stroke:var(--s2);fill:none;stroke-width:2}
+.viz-fig svg .ln-mod{stroke:var(--mod-deep);fill:none;stroke-width:2}
+.viz-fig svg .ln-muted{stroke:var(--dot);fill:none;stroke-width:1.5}
+.viz-fig svg .ln-ink{stroke:var(--s3);fill:none;stroke-width:1.5}
+.viz-fig svg .dash{stroke-dasharray:6 5}
+.viz-fig svg .f-s1{fill:var(--s1)} .viz-fig svg .f-s2{fill:var(--s2)} .viz-fig svg .f-mod{fill:var(--mod-deep)}
+.viz-fig svg .f-muted{fill:var(--dot)} .viz-fig svg .f-ink{fill:var(--s3)}
+.viz-fig svg .f-s1-soft{fill:var(--s1);fill-opacity:.14} .viz-fig svg .f-s2-soft{fill:var(--s2);fill-opacity:.16}
+.viz-fig svg .f-mod-soft{fill:var(--mod-soft)} .viz-fig svg .f-surface{fill:var(--surface)}
+.viz-fig svg .ring{stroke:var(--surface);stroke-width:1.5}
+.viz-fig svg .box{fill:var(--surface);stroke:var(--frame);stroke-width:1}
+.viz-fig svg .box-mod{fill:var(--mod-soft);stroke:var(--mod-line);stroke-width:1}
+:root[data-theme="dark"] .viz-fig svg .box-mod{stroke:var(--mod-deep)}  /* в темной теме --mod-line почти не видна на темной карточке */
+.viz-fig svg .box-s1{fill:var(--s1);fill-opacity:.12;stroke:var(--s1);stroke-width:1.2}
+.viz-fig svg .box-s2{fill:var(--s2);fill-opacity:.14;stroke:var(--s2);stroke-width:1.2}
+.viz-fig svg .arrow{stroke:var(--ink-2);stroke-width:1.4;fill:none}
+.viz-fig svg .arrow-mod{stroke:var(--mod-deep);stroke-width:1.6;fill:none}
+.viz-fig svg .arrow-s2{stroke:var(--s2);stroke-width:1.6;fill:none}
+.viz-fig .viz-legend{margin-top:.6em}
+.viz-fig .viz-legend .swatch.s1{background:var(--s1)} .viz-fig .viz-legend .swatch.s2{background:var(--s2)}
+.viz-fig .viz-legend .swatch.mod{background:var(--mod-deep)} .viz-fig .viz-legend .swatch.muted{background:var(--dot)}
+.viz-fig .viz-legend .swatch.ink{background:var(--s3)}
+
+.viz-fig .panels{display:grid;gap:1.6em;grid-template-columns:repeat(auto-fit,minmax(min(100%,var(--col,19em)),1fr))}
+.viz-fig .panel{min-width:0}
+.viz-fig .panel h4{margin:0 0 .5em;font-size:var(--fs-body);font-weight:600;color:var(--ink)}
+.viz-fig .panel svg{margin:0 auto}
+.viz-fig .panel p,.viz-fig .foot{margin:.6em 0 0;color:var(--ink);line-height:1.45}
+.viz-fig .foot{color:var(--ink-2)}
+.viz-fig sub{font-size:.75em;line-height:0}
+.viz-fig svg .e{fill:none;stroke-width:1.6;stroke:var(--ink-2)}
+.viz-fig svg .e-s1{stroke:var(--s1);stroke-width:2.4} .viz-fig svg .e-s2{stroke:var(--s2);stroke-width:2.4}
+.viz-fig svg .e-off{stroke:var(--ink-2);stroke-opacity:.5;stroke-dasharray:4 4}
+.viz-fig svg .node{fill:var(--mod-soft);stroke:var(--mod-deep);stroke-width:1.2}
+.viz-fig svg .node-hid{fill:var(--surface);stroke:var(--ink-2);stroke-width:1.2;stroke-dasharray:4 3}
+.viz-fig svg .node-ctl{fill:var(--mod-soft);stroke:var(--mod-deep);stroke-width:2.6}
+.viz-fig svg .cross{stroke:var(--ink);stroke-width:2.4;stroke-linecap:round}
+.viz-fig svg .halo{paint-order:stroke;stroke:var(--surface);stroke-width:4;stroke-linejoin:round}
+.viz-fig .viz-legend .line{width:1.6em;height:0;border-top:2.4px solid var(--ink-2)}
+.viz-fig .viz-legend .line.s1{border-color:var(--s1)} .viz-fig .viz-legend .line.s2{border-color:var(--s2)}
+.viz-fig .viz-legend .line.off{border-top-style:dashed;border-top-width:1.6px;opacity:.6}
+.viz-fig .viz-legend .line.dash{border-top-style:dashed}
+.viz-fig .viz-legend .line.ink{border-top-style:dashed;border-color:var(--s3)}
+.viz-fig .viz-legend .mark{width:.95em;height:.95em;border-radius:50%;border:1.2px dashed var(--ink-2)}
+.viz-fig .viz-legend .mark.ctl{border:2.6px solid var(--mod-deep);background:var(--mod-soft);border-radius:.2em}
+@media (max-width:30em){  /* телефон: поля уже, мелкий текст холста крупнее, чтобы после сжатия он остался около 12 px */
+  .viz-fig{padding:1em}
+  .viz-fig svg .sm,.viz-fig svg .tick{font-size:var(--fs-label)}
+}
+
+.viz-fig svg .pt1{fill:var(--s1);fill-opacity:.6} .viz-fig svg .pt2{fill:var(--s2);fill-opacity:.75}
+.viz-fig svg .cut{stroke:var(--ink);stroke-width:2.4}
+.viz-fig svg .err{stroke:var(--s1);stroke-width:2.4;stroke-linecap:round} .viz-fig svg .err2{stroke:var(--s2);stroke-width:2.4;stroke-linecap:round}
+.viz-fig svg .shot{stroke:var(--line);stroke-width:.8}
+</style>
+</head>
+<!-- Сгенерировано scripts/figures/viz_05_heterogeneous.py платформы open-xai; правки — там. -->
+<body class="viz" data-palette="site">
+<div class="viz-fig">
+<div class="panels" style="--col:15em"><section class="panel"><h4>S-learner</h4><svg style="max-width:22.0em" viewBox="0 0 280 330" role="img" aria-label="S-learner: одна модель на всех данных"><defs>
+  <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--ink-2)"/></marker>
+  <marker id="ah-mod" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--mod-deep)"/></marker>
+  <marker id="ah-s2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--s2)"/></marker>
+</defs><line x1="140.0" y1="59.0" x2="140.0" y2="95.0" class="arrow" marker-end="url(#ah)"/><line x1="140.0" y1="131.0" x2="140.0" y2="277.0" class="arrow" marker-end="url(#ah)"/><rect x="50.0" y="4.0" width="180.0" height="54.0" rx="8" class="box"/><text x="140.0" y="25.0" text-anchor="middle" class="txt">все данные,</text><text x="140.0" y="47.0" text-anchor="middle" class="txt">T — один из признаков</text><rect x="75.0" y="98.0" width="130.0" height="32.0" rx="8" class="box"/><text x="140.0" y="119.0" text-anchor="middle" class="txt">модель μ<tspan dx="-0.53em" dy="-0.16em">ˆ</tspan><tspan dx="0.06em" dy="0.16em">&#8203;</tspan>(x, t)</text><rect x="40.0" y="280.0" width="200.0" height="32.0" rx="8" class="box-mod"/><text x="140.0" y="301.0" text-anchor="middle" class="txt">μ<tspan dx="-0.53em" dy="-0.16em">ˆ</tspan><tspan dx="0.06em" dy="0.16em">&#8203;</tspan>(x, 1) − μ<tspan dx="-0.53em" dy="-0.16em">ˆ</tspan><tspan dx="0.06em" dy="0.16em">&#8203;</tspan>(x, 0)</text></svg><p>Одна модель, эффект — разность двух ее прогнозов.</p></section><section class="panel"><h4>T-learner</h4><svg style="max-width:22.0em" viewBox="0 0 280 330" role="img" aria-label="T-learner: по модели на группу"><defs>
+  <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--ink-2)"/></marker>
+  <marker id="ah-mod" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--mod-deep)"/></marker>
+  <marker id="ah-s2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--s2)"/></marker>
+</defs><line x1="70.0" y1="59.0" x2="70.0" y2="95.0" class="arrow" marker-end="url(#ah)"/><line x1="210.0" y1="59.0" x2="210.0" y2="95.0" class="arrow" marker-end="url(#ah)"/><line x1="70.0" y1="131.0" x2="140.0" y2="277.0" class="arrow" marker-end="url(#ah)"/><line x1="210.0" y1="131.0" x2="140.0" y2="277.0" class="arrow" marker-end="url(#ah)"/><rect x="7.0" y="4.0" width="126.0" height="54.0" rx="8" class="box-s1"/><text x="70.0" y="25.0" text-anchor="middle" class="txt">данные</text><text x="70.0" y="47.0" text-anchor="middle" class="txt">с T = 1</text><rect x="147.0" y="4.0" width="126.0" height="54.0" rx="8" class="box-s2"/><text x="210.0" y="25.0" text-anchor="middle" class="txt">данные</text><text x="210.0" y="47.0" text-anchor="middle" class="txt">с T = 0</text><rect x="7.0" y="98.0" width="126.0" height="32.0" rx="8" class="box-s1"/><text x="70.0" y="119.0" text-anchor="middle" class="txt">модель μ<tspan dx="-0.53em" dy="-0.16em">ˆ</tspan><tspan dx="0.06em" dy="0.16em">&#8203;</tspan><tspan dy="0.28em" style="font-size:78%">1</tspan><tspan dy="-0.22em">&#8203;</tspan>(x)</text><rect x="147.0" y="98.0" width="126.0" height="32.0" rx="8" class="box-s2"/><text x="210.0" y="119.0" text-anchor="middle" class="txt">модель μ<tspan dx="-0.53em" dy="-0.16em">ˆ</tspan><tspan dx="0.06em" dy="0.16em">&#8203;</tspan><tspan dy="0.28em" style="font-size:78%">0</tspan><tspan dy="-0.22em">&#8203;</tspan>(x)</text><rect x="40.0" y="280.0" width="200.0" height="32.0" rx="8" class="box-mod"/><text x="140.0" y="301.0" text-anchor="middle" class="txt">μ<tspan dx="-0.53em" dy="-0.16em">ˆ</tspan><tspan dx="0.06em" dy="0.16em">&#8203;</tspan><tspan dy="0.28em" style="font-size:78%">1</tspan><tspan dy="-0.22em">&#8203;</tspan>(x) − μ<tspan dx="-0.53em" dy="-0.16em">ˆ</tspan><tspan dx="0.06em" dy="0.16em">&#8203;</tspan><tspan dy="0.28em" style="font-size:78%">0</tspan><tspan dy="-0.22em">&#8203;</tspan>(x)</text></svg><p>Две модели, по одной на группу.</p></section><section class="panel"><h4>X-learner</h4><svg style="max-width:22.0em" viewBox="0 0 280 330" role="img" aria-label="X-learner: эффекты объектов каждой группы достраивают моделью другой группы"><defs>
+  <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--ink-2)"/></marker>
+  <marker id="ah-mod" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--mod-deep)"/></marker>
+  <marker id="ah-s2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--s2)"/></marker>
+</defs><line x1="70.0" y1="59.0" x2="70.0" y2="95.0" class="arrow" marker-end="url(#ah)"/><line x1="210.0" y1="59.0" x2="210.0" y2="95.0" class="arrow" marker-end="url(#ah)"/><line x1="70.0" y1="131.0" x2="70.0" y2="171.0" class="arrow" marker-end="url(#ah)"/><line x1="210.0" y1="131.0" x2="210.0" y2="171.0" class="arrow" marker-end="url(#ah)"/><line x1="70.0" y1="207.0" x2="140.0" y2="259.0" class="arrow" marker-end="url(#ah)"/><line x1="210.0" y1="207.0" x2="140.0" y2="259.0" class="arrow" marker-end="url(#ah)"/><rect x="7.0" y="4.0" width="126.0" height="54.0" rx="8" class="box-s1"/><text x="70.0" y="25.0" text-anchor="middle" class="txt">данные</text><text x="70.0" y="47.0" text-anchor="middle" class="txt">с T = 1</text><rect x="147.0" y="4.0" width="126.0" height="54.0" rx="8" class="box-s2"/><text x="210.0" y="25.0" text-anchor="middle" class="txt">данные</text><text x="210.0" y="47.0" text-anchor="middle" class="txt">с T = 0</text><rect x="7.0" y="98.0" width="126.0" height="32.0" rx="8" class="box-s1"/><text x="70.0" y="119.0" text-anchor="middle" class="txt">Y − μ<tspan dx="-0.53em" dy="-0.16em">ˆ</tspan><tspan dx="0.06em" dy="0.16em">&#8203;</tspan><tspan dy="0.28em" style="font-size:78%">0</tspan><tspan dy="-0.22em">&#8203;</tspan>(x)</text><rect x="147.0" y="98.0" width="126.0" height="32.0" rx="8" class="box-s2"/><text x="210.0" y="119.0" text-anchor="middle" class="txt">μ<tspan dx="-0.53em" dy="-0.16em">ˆ</tspan><tspan dx="0.06em" dy="0.16em">&#8203;</tspan><tspan dy="0.28em" style="font-size:78%">1</tspan><tspan dy="-0.22em">&#8203;</tspan>(x) − Y</text><rect x="7.0" y="174.0" width="126.0" height="32.0" rx="8" class="box-s1"/><text x="70.0" y="195.0" text-anchor="middle" class="txt">модель τ<tspan dx="-0.53em" dy="-0.16em">ˆ</tspan><tspan dx="0.06em" dy="0.16em">&#8203;</tspan><tspan dy="0.28em" style="font-size:78%">1</tspan><tspan dy="-0.22em">&#8203;</tspan>(x)</text><rect x="147.0" y="174.0" width="126.0" height="32.0" rx="8" class="box-s2"/><text x="210.0" y="195.0" text-anchor="middle" class="txt">модель τ<tspan dx="-0.53em" dy="-0.16em">ˆ</tspan><tspan dx="0.06em" dy="0.16em">&#8203;</tspan><tspan dy="0.28em" style="font-size:78%">0</tspan><tspan dy="-0.22em">&#8203;</tspan>(x)</text><rect x="14.0" y="262.0" width="252.0" height="54.0" rx="8" class="box-mod"/><text x="140.0" y="283.0" text-anchor="middle" class="txt">g(x) τ<tspan dx="-0.53em" dy="-0.16em">ˆ</tspan><tspan dx="0.06em" dy="0.16em">&#8203;</tspan><tspan dy="0.28em" style="font-size:78%">0</tspan><tspan dy="-0.22em">&#8203;</tspan>(x) +</text><text x="140.0" y="305.0" text-anchor="middle" class="txt">(1 − g(x)) τ<tspan dx="-0.53em" dy="-0.16em">ˆ</tspan><tspan dx="0.06em" dy="0.16em">&#8203;</tspan><tspan dy="0.28em" style="font-size:78%">1</tspan><tspan dy="-0.22em">&#8203;</tspan>(x)</text></svg><p>Модели T-learner достраивают недостающий исход, и эффект учат на разностях. g(x) — вес, обычно склонность.</p></section></div><div class="viz-legend"><span class="item"><span class="swatch s1"></span>группа воздействия</span><span class="item"><span class="swatch s2"></span>контрольная группа</span><span class="item"><span class="swatch mod"></span>оценка эффекта</span></div>
+</div>
+<script src="/xai-course-visual/assets/viz.js"></script>
+</body>
+</html>
