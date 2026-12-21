@@ -101,6 +101,14 @@
 .viz-fig svg .cell{stroke:var(--surface);stroke-width:2}
 .viz-fig svg .thick{stroke-width:3.4}
 .viz-fig .viz-tab.wide{margin-bottom:.6em}
+/* подпись в панели из трех колонок: на ширине 744 холст сжат до 0.85, на экране остается не меньше 12 px */
+.viz-fig svg .cap{fill:var(--ink-2);font-size:calc(var(--fs-label)*1.1)}
+.viz-fig svg .sm,.viz-fig svg .tick{font-size:var(--fs-label)}  /* на ширине 744 холсты этих страниц сжаты до 0.83–0.96: 12 px холста были бы 10–11.5 на экране */
+.viz-fig .panels:is([style*="14em"],[style*="15em"]) svg .ttl{font-size:calc(var(--fs-label)*1.1)}  /* буквы вершин в трех колонках */
+.viz-fig [data-g] svg .sm,.viz-fig [data-g] svg .tick{font-size:calc(var(--fs-label)*1.06)}
+.viz-fig svg .under{stroke:var(--surface);stroke-width:7}
+.viz-fig svg .med{stroke:var(--s3);stroke-width:3}
+.viz-fig .viz-legend .line.solid{border-color:var(--s3);border-top-width:3px}
 .viz-fig svg .cellt{fill:var(--ink);font-size:var(--fs-small)}
 .viz-fig .viz-legend .line.muted{border-color:var(--dot)}
 .viz-fig .viz-legend .mark.plain{border:1.2px solid var(--ink-2)}

@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Интерактив: доля охвата и кривая TOC</title>
+  <link rel="stylesheet" href="/xai-course-visual/assets/viz.css">
+  <style>
+.viz-fig svg .ax{stroke:var(--ink-2);stroke-width:1}
+.viz-fig svg .grid{stroke:var(--line);stroke-width:1}
+.viz-fig svg .tick{fill:var(--ink-2);font-size:var(--fs-small)}
+.viz-fig svg .lab{fill:var(--ink-2);font-size:var(--fs-label)}
+.viz-fig svg .ttl{fill:var(--ink);font-size:var(--fs-label);font-weight:600}
+.viz-fig svg .txt{fill:var(--ink);font-size:var(--fs-label)}
+.viz-fig svg .sm{fill:var(--ink-2);font-size:var(--fs-small)}
+.viz-fig svg .ln-s1{stroke:var(--s1);fill:none;stroke-width:2}
+.viz-fig svg .ln-s2{stroke:var(--s2);fill:none;stroke-width:2}
+.viz-fig svg .ln-mod{stroke:var(--mod-deep);fill:none;stroke-width:2}
+.viz-fig svg .ln-muted{stroke:var(--dot);fill:none;stroke-width:1.5}
+.viz-fig svg .ln-ink{stroke:var(--s3);fill:none;stroke-width:1.5}
+.viz-fig svg .dash{stroke-dasharray:6 5}
+.viz-fig svg .f-s1{fill:var(--s1)} .viz-fig svg .f-s2{fill:var(--s2)} .viz-fig svg .f-mod{fill:var(--mod-deep)}
+.viz-fig svg .f-muted{fill:var(--dot)} .viz-fig svg .f-ink{fill:var(--s3)}
+.viz-fig svg .f-s1-soft{fill:var(--s1);fill-opacity:.14} .viz-fig svg .f-s2-soft{fill:var(--s2);fill-opacity:.16}
+.viz-fig svg .f-mod-soft{fill:var(--mod-soft)} .viz-fig svg .f-surface{fill:var(--surface)}
+.viz-fig svg .ring{stroke:var(--surface);stroke-width:1.5}
+.viz-fig svg .box{fill:var(--surface);stroke:var(--frame);stroke-width:1}
+.viz-fig svg .box-mod{fill:var(--mod-soft);stroke:var(--mod-line);stroke-width:1}
+:root[data-theme="dark"] .viz-fig svg .box-mod{stroke:var(--mod-deep)}  /* в темной теме --mod-line почти не видна на темной карточке */
+.viz-fig svg .box-s1{fill:var(--s1);fill-opacity:.12;stroke:var(--s1);stroke-width:1.2}
+.viz-fig svg .box-s2{fill:var(--s2);fill-opacity:.14;stroke:var(--s2);stroke-width:1.2}
+.viz-fig svg .arrow{stroke:var(--ink-2);stroke-width:1.4;fill:none}
+.viz-fig svg .arrow-mod{stroke:var(--mod-deep);stroke-width:1.6;fill:none}
+.viz-fig svg .arrow-s2{stroke:var(--s2);stroke-width:1.6;fill:none}
+.viz-fig .viz-legend{margin-top:.6em}
+.viz-fig .viz-legend .swatch.s1{background:var(--s1)} .viz-fig .viz-legend .swatch.s2{background:var(--s2)}
+.viz-fig .viz-legend .swatch.mod{background:var(--mod-deep)} .viz-fig .viz-legend .swatch.muted{background:var(--dot)}
+.viz-fig .viz-legend .swatch.ink{background:var(--s3)}
+
+.viz-fig .panels{display:grid;gap:1.6em;grid-template-columns:repeat(auto-fit,minmax(min(100%,var(--col,19em)),1fr))}
+.viz-fig .panel{min-width:0}
+.viz-fig .panel h4{margin:0 0 .5em;font-size:var(--fs-body);font-weight:600;color:var(--ink)}
+.viz-fig .panel svg{margin:0 auto}
+.viz-fig .panel p,.viz-fig .foot{margin:.6em 0 0;color:var(--ink);line-height:1.45}
+.viz-fig .foot{color:var(--ink-2)}
+.viz-fig sub{font-size:.75em;line-height:0}
+.viz-fig svg .e{fill:none;stroke-width:1.6;stroke:var(--ink-2)}
+.viz-fig svg .e-s1{stroke:var(--s1);stroke-width:2.4} .viz-fig svg .e-s2{stroke:var(--s2);stroke-width:2.4}
+.viz-fig svg .e-off{stroke:var(--ink-2);stroke-opacity:.5;stroke-dasharray:4 4}
+.viz-fig svg .node{fill:var(--mod-soft);stroke:var(--mod-deep);stroke-width:1.2}
+.viz-fig svg .node-hid{fill:var(--surface);stroke:var(--ink-2);stroke-width:1.2;stroke-dasharray:4 3}
+.viz-fig svg .node-ctl{fill:var(--mod-soft);stroke:var(--mod-deep);stroke-width:2.6}
+.viz-fig svg .cross{stroke:var(--ink);stroke-width:2.4;stroke-linecap:round}
+.viz-fig svg .halo{paint-order:stroke;stroke:var(--surface);stroke-width:4;stroke-linejoin:round}
+.viz-fig .viz-legend .line{width:1.6em;height:0;border-top:2.4px solid var(--ink-2)}
+.viz-fig .viz-legend .line.s1{border-color:var(--s1)} .viz-fig .viz-legend .line.s2{border-color:var(--s2)}
+.viz-fig .viz-legend .line.off{border-top-style:dashed;border-top-width:1.6px;opacity:.6}
+.viz-fig .viz-legend .line.dash{border-top-style:dashed}
+.viz-fig .viz-legend .line.ink{border-top-style:dashed;border-color:var(--s3)}
+.viz-fig .viz-legend .mark{width:.95em;height:.95em;border-radius:50%;border:1.2px dashed var(--ink-2)}
+.viz-fig .viz-legend .mark.ctl{border:2.6px solid var(--mod-deep);background:var(--mod-soft);border-radius:.2em}
+@media (max-width:30em){  /* телефон: поля уже, мелкий текст холста крупнее, чтобы после сжатия он остался около 12 px */
+  .viz-fig{padding:1em}
+  .viz-fig svg .sm,.viz-fig svg .tick{font-size:var(--fs-label)}
+}
+
+.viz-fig svg .pt1{fill:var(--s1);fill-opacity:.6} .viz-fig svg .pt2{fill:var(--s2);fill-opacity:.75}
+.viz-fig svg .cut{stroke:var(--ink);stroke-width:2.4}
+.viz-fig svg .err{stroke:var(--s1);stroke-width:2.4;stroke-linecap:round} .viz-fig svg .err2{stroke:var(--s2);stroke-width:2.4;stroke-linecap:round}
+.viz-fig svg .shot{stroke:var(--line);stroke-width:.8}
+
+.viz-fig .viz-row{flex-wrap:wrap;gap:.3em .8em;margin:0 0 .6em;color:var(--ink);font-size:var(--fs-body)}
+.viz-fig .viz-row input[type=range]{accent-color:var(--mod-ink);flex:1 1 7em;min-width:7em;max-width:24em}
+.viz-fig .viz-row output{font-weight:600;min-width:2.5em;font-variant-numeric:tabular-nums}
+.viz-fig .verdict{margin:.8em 0 0;padding:.6em .8em;border-radius:6px;background:var(--mod-soft);color:var(--ink);line-height:1.45}
+.viz-fig svg .out{opacity:.28}
+.viz-fig .duo .viz-row span{flex:0 1 19em}
+.viz-fig .viz-legend .line.muted{border-color:var(--dot)}
+
+.viz-fig svg .ite{fill:var(--surface);stroke:var(--ink-2);stroke-width:1.4;stroke-dasharray:3 2.4}
+.viz-fig svg .gap1{stroke:var(--s1);stroke-width:1.4;stroke-opacity:.7} .viz-fig svg .gap2{stroke:var(--s2);stroke-width:1.2;stroke-opacity:.6}
+.viz-fig svg .thick-s1{stroke:var(--s1);stroke-width:3.4;stroke-linecap:round} .viz-fig svg .thick-s2{stroke:var(--s2);stroke-width:2.6}
+.viz-fig svg .o1{fill:var(--s1);fill-opacity:.35;stroke:var(--s1);stroke-width:1.4} .viz-fig svg .o2{fill:var(--s2);fill-opacity:.4;stroke:var(--s2);stroke-width:1.4}
+.viz-fig svg .twig{stroke:var(--ink-2);stroke-width:1.2;fill:none}
+.viz-fig .hat{position:relative} .viz-fig .hat::before{content:"ˆ";position:absolute;left:0;right:0;top:-.08em;text-align:center;line-height:1.45} .viz-fig .hat.til::before{content:"˜"}
+.viz-fig .viz-legend .line.ink.solid{border-top-style:solid}
+.viz-fig svg .cut{fill:none} .viz-fig svg .note{font-size:12.5px}
+.viz-fig svg .under{fill:var(--surface)}
+.viz-fig .map{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr) minmax(0,1.2fr);gap:.5em .9em;line-height:1.4;color:var(--ink)}
+.viz-fig .map>*{margin:0} .viz-fig .map .head{color:var(--ink-2);font-size:var(--fs-label)}
+.viz-fig .map .sit{background:var(--mod-soft);border-radius:.4em;padding:.55em .8em}
+.viz-fig .map .met{padding:.55em 0;font-weight:600} .viz-fig .map .met::before{content:"→";font-weight:400;color:var(--ink-2);margin-right:.5em}
+.viz-fig .map .bad{padding:.55em 0;color:var(--ink-2);font-size:var(--fs-label)}
+@media (max-width:40em){.viz-fig .map{display:block} .viz-fig .map .head{display:none} .viz-fig .map .met{padding:.5em .8em 0} .viz-fig .map .bad{padding:.15em .8em 1em}}
+</style>
+</head>
+<!-- Сгенерировано scripts/figures/viz_05_heterogeneous.py платформы open-xai; правки — там. -->
+<body class="viz" data-palette="site">
+<div class="viz-fig">
+<label class="viz-row"><span>Доля охвата u</span><input type="range" min="1" max="50" step="1" value="10" data-r="u" aria-label="Доля охвата u"><output data-o="u"></output></label><div class="panels" style="--col:19em"><section class="panel"><h4>Очередь</h4><svg style="max-width:29.5em" viewBox="0 0 330 310" role="img" aria-label="Пятьдесят оценок эффекта в порядке убывания прогноза, среднее первых и среднее всех"><defs>
+  <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--ink-2)"/></marker>
+  <marker id="ah-mod" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--mod-deep)"/></marker>
+  <marker id="ah-s2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--s2)"/></marker>
+</defs><line x1="58.0" y1="235.6" x2="318.0" y2="235.6" class="grid"/><line x1="58.0" y1="178.7" x2="318.0" y2="178.7" class="grid"/><line x1="58.0" y1="121.8" x2="318.0" y2="121.8" class="grid"/><line x1="58.0" y1="64.9" x2="318.0" y2="64.9" class="grid"/><line x1="58.0" y1="8.0" x2="318.0" y2="8.0" class="grid"/><line x1="58.0" y1="264.0" x2="318.0" y2="264.0" class="ax"/><line x1="58.0" y1="8.0" x2="58.0" y2="264.0" class="ax"/><text x="51.0" y="239.6" text-anchor="end" class="tick">−2</text><text x="51.0" y="182.7" text-anchor="end" class="tick">0</text><text x="51.0" y="125.8" text-anchor="end" class="tick">2</text><text x="51.0" y="68.9" text-anchor="end" class="tick">4</text><text x="51.0" y="12.0" text-anchor="end" class="tick">6</text><text x="188.0" y="302.0" text-anchor="middle" class="lab"> </text><text transform="translate(14.0,136.0) rotate(-90)" text-anchor="middle" class="lab">Оценка эффекта</text><text x="188.0" y="284.0" text-anchor="middle" class="lab">Объекты по убыванию прогноза</text><rect data-i="0" x="58.7" y="85.9" width="3.8" height="92.7" rx="1" class="f-s1"/><rect data-i="1" x="63.9" y="24.5" width="3.8" height="154.2" rx="1" class="f-s1"/><rect data-i="2" x="69.1" y="63.8" width="3.8" height="114.9" rx="1" class="f-s1"/><rect data-i="3" x="74.3" y="77.1" width="3.8" height="101.5" rx="1" class="f-s1"/><rect data-i="4" x="79.5" y="124.1" width="3.8" height="54.6" rx="1" class="f-s1"/><rect data-i="5" x="84.7" y="133.4" width="3.8" height="45.2" rx="1" class="f-s1"/><rect data-i="6" x="89.9" y="30.5" width="3.8" height="148.2" rx="1" class="f-s1"/><rect data-i="7" x="95.1" y="91.1" width="3.8" height="87.6" rx="1" class="f-s1"/><rect data-i="8" x="100.3" y="50.7" width="3.8" height="128.0" rx="1" class="f-s1"/><rect data-i="9" x="105.5" y="125.5" width="3.8" height="53.2" rx="1" class="f-s1"/><rect data-i="10" x="110.7" y="116.7" width="3.8" height="62.0" rx="1" class="f-s1"/><rect data-i="11" x="115.9" y="132.9" width="3.8" height="45.8" rx="1" class="f-s1"/><rect data-i="12" x="121.1" y="128.3" width="3.8" height="50.3" rx="1" class="f-s1"/><rect data-i="13" x="126.3" y="124.3" width="3.8" height="54.3" rx="1" class="f-s1"/><rect data-i="14" x="131.5" y="157.0" width="3.8" height="21.6" rx="1" class="f-s1"/><rect data-i="15" x="136.7" y="128.3" width="3.8" height="50.3" rx="1" class="f-s1"/><rect data-i="16" x="141.9" y="124.3" width="3.8" height="54.3" rx="1" class="f-s1"/><rect data-i="17" x="147.1" y="98.2" width="3.8" height="80.5" rx="1" class="f-s1"/><rect data-i="18" x="152.3" y="100.4" width="3.8" height="78.2" rx="1" class="f-s1"/><rect data-i="19" x="157.5" y="143.1" width="3.8" height="35.6" rx="1" class="f-s1"/><rect data-i="20" x="162.7" y="104.7" width="3.8" height="74.0" rx="1" class="f-s1"/><rect data-i="21" x="167.9" y="154.5" width="3.8" height="24.2" rx="1" class="f-s1"/><rect data-i="22" x="173.1" y="79.1" width="3.8" height="99.6" rx="1" class="f-s1"/><rect data-i="23" x="178.3" y="176.4" width="3.8" height="2.3" rx="1" class="f-s1"/><rect data-i="24" x="183.5" y="176.1" width="3.8" height="2.6" rx="1" class="f-s1"/><rect data-i="25" x="188.7" y="70.6" width="3.8" height="108.1" rx="1" class="f-s1"/><rect data-i="26" x="193.9" y="128.3" width="3.8" height="50.3" rx="1" class="f-s1"/><rect data-i="27" x="199.1" y="121.8" width="3.8" height="56.9" rx="1" class="f-s1"/><rect data-i="28" x="204.3" y="165.6" width="3.8" height="13.1" rx="1" class="f-s1"/><rect data-i="29" x="209.5" y="149.1" width="3.8" height="29.6" rx="1" class="f-s1"/><rect data-i="30" x="214.7" y="128.6" width="3.8" height="50.1" rx="1" class="f-s1"/><rect data-i="31" x="219.9" y="147.1" width="3.8" height="31.6" rx="1" class="f-s1"/><rect data-i="32" x="225.1" y="175.5" width="3.8" height="3.1" rx="1" class="f-s1"/><rect data-i="33" x="230.3" y="146.5" width="3.8" height="32.1" rx="1" class="f-s1"/><rect data-i="34" x="235.5" y="172.7" width="3.8" height="6.0" rx="1" class="f-s1"/><rect data-i="35" x="240.7" y="178.7" width="3.8" height="18.2" rx="1" class="f-s1"/><rect data-i="36" x="245.9" y="154.8" width="3.8" height="23.9" rx="1" class="f-s1"/><rect data-i="37" x="251.1" y="152.2" width="3.8" height="26.5" rx="1" class="f-s1"/><rect data-i="38" x="256.3" y="170.1" width="3.8" height="8.5" rx="1" class="f-s1"/><rect data-i="39" x="261.5" y="178.7" width="3.8" height="72.5" rx="1" class="f-s1"/><rect data-i="40" x="266.7" y="178.7" width="3.8" height="35.8" rx="1" class="f-s1"/><rect data-i="41" x="271.9" y="118.4" width="3.8" height="60.3" rx="1" class="f-s1"/><rect data-i="42" x="277.1" y="178.7" width="3.8" height="4.6" rx="1" class="f-s1"/><rect data-i="43" x="282.3" y="178.7" width="3.8" height="31.9" rx="1" class="f-s1"/><rect data-i="44" x="287.5" y="178.7" width="3.8" height="21.9" rx="1" class="f-s1"/><rect data-i="45" x="292.7" y="178.7" width="3.8" height="44.7" rx="1" class="f-s1"/><rect data-i="46" x="297.9" y="178.7" width="3.8" height="4.3" rx="1" class="f-s1"/><rect data-i="47" x="303.1" y="178.7" width="3.8" height="66.0" rx="1" class="f-s1"/><rect data-i="48" x="308.3" y="178.7" width="3.8" height="39.3" rx="1" class="f-s1"/><rect data-i="49" x="313.5" y="178.7" width="3.8" height="53.5" rx="1" class="f-s1"/><line x1="58.0" y1="142.2" x2="318.0" y2="142.2" class="ln-ink dash"/><line data-k="mean" x1="58.0" class="cut"/><text x="318.0" y="112.2" text-anchor="end" class="sm halo">среднее всех</text></svg><p>Сплошная черта — средняя оценка у первых по прогнозу, пунктир — у всех.</p></section><section class="panel"><h4>Кривая TOC</h4><svg style="max-width:29.5em" viewBox="0 0 330 310" role="img" aria-label="Кривая TOC: начинается высоко и опускается до нуля; площадь под ней — AUTOC"><defs>
+  <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--ink-2)"/></marker>
+  <marker id="ah-mod" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--mod-deep)"/></marker>
+  <marker id="ah-s2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--s2)"/></marker>
+</defs><line x1="58.0" y1="264.0" x2="318.0" y2="264.0" class="grid"/><line x1="58.0" y1="190.9" x2="318.0" y2="190.9" class="grid"/><line x1="58.0" y1="117.7" x2="318.0" y2="117.7" class="grid"/><line x1="58.0" y1="44.6" x2="318.0" y2="44.6" class="grid"/><line x1="58.0" y1="264.0" x2="318.0" y2="264.0" class="ax"/><line x1="58.0" y1="8.0" x2="58.0" y2="264.0" class="ax"/><text x="58.0" y="281.0" text-anchor="middle" class="tick">0</text><text x="110.0" y="281.0" text-anchor="middle" class="tick">0.2</text><text x="162.0" y="281.0" text-anchor="middle" class="tick">0.4</text><text x="214.0" y="281.0" text-anchor="middle" class="tick">0.6</text><text x="266.0" y="281.0" text-anchor="middle" class="tick">0.8</text><text x="318.0" y="281.0" text-anchor="middle" class="tick">1</text><text x="51.0" y="268.0" text-anchor="end" class="tick">0</text><text x="51.0" y="194.9" text-anchor="end" class="tick">1</text><text x="51.0" y="121.7" text-anchor="end" class="tick">2</text><text x="51.0" y="48.6" text-anchor="end" class="tick">3</text><text x="188.0" y="302.0" text-anchor="middle" class="lab">Доля охвата u</text><text transform="translate(14.0,136.0) rotate(-90)" text-anchor="middle" class="lab">TOC(u)</text><polygon points="63.2,264.0 63.2,119.3 68.4,40.3 73.6,47.6 78.8,59.9 84.0,91.4 89.2,116.4 94.4,96.4 99.6,100.9 104.8,92.9 110.0,105.7 115.2,114.1 120.4,124.6 125.6,132.6 130.8,138.7 136.0,149.6 141.2,154.5 146.4,158.3 151.6,157.8 156.8,157.8 162.0,163.2 167.2,163.4 172.4,169.4 177.6,166.5 182.8,174.2 188.0,181.3 193.2,177.4 198.4,179.3 203.6,180.4 208.8,185.4 214.0,188.6 219.2,189.9 224.4,192.6 229.6,197.4 234.8,199.7 240.0,203.7 245.2,209.3 250.4,211.7 255.6,213.7 260.8,216.8 266.0,225.0 271.2,230.5 276.4,229.9 281.6,233.1 286.8,237.8 292.0,241.7 297.2,246.7 302.4,249.3 307.6,255.1 312.8,259.3 318.0,264.0 318.0,264.0" class="f-s1-soft"/><polyline points="63.2,119.3 68.4,40.3 73.6,47.6 78.8,59.9 84.0,91.4 89.2,116.4 94.4,96.4 99.6,100.9 104.8,92.9 110.0,105.7 115.2,114.1 120.4,124.6 125.6,132.6 130.8,138.7 136.0,149.6 141.2,154.5 146.4,158.3 151.6,157.8 156.8,157.8 162.0,163.2 167.2,163.4 172.4,169.4 177.6,166.5 182.8,174.2 188.0,181.3 193.2,177.4 198.4,179.3 203.6,180.4 208.8,185.4 214.0,188.6 219.2,189.9 224.4,192.6 229.6,197.4 234.8,199.7 240.0,203.7 245.2,209.3 250.4,211.7 255.6,213.7 260.8,216.8 266.0,225.0 271.2,230.5 276.4,229.9 281.6,233.1 286.8,237.8 292.0,241.7 297.2,246.7 302.4,249.3 307.6,255.1 312.8,259.3 318.0,264.0" class="ln-s1"/><text x="136.0" y="211.8" text-anchor="start" class="ttl halo">AUTOC = 1.26</text><line data-k="stick" y1="264.0" class="cut"/><circle data-k="pt" r="6" class="f-s2 ring"/></svg><p>Высота точки — расстояние между чертой и пунктиром в очереди. Закрашенная площадь — AUTOC.</p></section></div><p class="verdict" aria-live="polite"></p><div class="viz-legend"><span class="item"><span class="swatch s2"></span><span>охвачены при этой доле u</span></span><span class="item"><span class="swatch s1"></span><span>остальные; также кривая TOC</span></span></div><p class="foot">Симуляция: 50 объектов отложенной выборки, прогноз угадывает порядок эффектов с ошибками. AUTOC посчитан как среднее TOC(j/n) по всем j.</p>
+<script>
+const D = {"g": [3.26, 5.42, 4.04, 3.57, 1.92, 1.59, 5.21, 3.08, 4.5, 1.87, 2.18, 1.61, 1.77, 1.91, 0.76, 1.77, 1.91, 2.83, 2.75, 1.25, 2.6, 0.85, 3.5, 0.08, 0.09, 3.8, 1.77, 2.0, 0.46, 1.04, 1.76, 1.11, 0.11, 1.13, 0.21, -0.64, 0.84, 0.93, 0.3, -2.55, -1.26, 2.12, -0.16, -1.12, -0.77, -1.57, -0.15, -2.32, -1.38, -1.88], "x0": 58.0, "kx": 5.2, "y0": 178.67, "ky": 28.444, "qx": 58.0, "qw": 260, "qy": 264.0, "qh": 73.143}, TXT = {"pct": " %", "top": "Средний эффект у первых", "all": "У всех", "end": "Охвачены все, и выигрыша от очереди нет."}, root = document.querySelector('.viz-fig'), inp = root.querySelector('[data-r=u]'), n = D.g.length;
+const num = v => v.toFixed(2).replace('-', '−'),  mean = D.g.reduce((a, g) => [...a, a.at(-1) + g], [0]).map((s, k) => k ? s / k : 0), all = mean[n];
+const num2 = v => +v.toFixed(2);  // разность берется от напечатанных чисел, чтобы сходилась на глаз
+const set = (k, o) => { const e = root.querySelector('[data-k=' + k + ']'); for (const a in o) e.setAttribute(a, o[a]); };
+function draw(){
+  const k = +inp.value, share = 100 * k / n + TXT.pct, y = D.y0 - mean[k] * D.ky, x = D.qx + k / n * D.qw;
+  root.querySelectorAll('rect[data-i]').forEach(r => r.setAttribute('class', +r.dataset.i < k ? 'f-s2' : 'f-s1'));
+  set('mean', {x2: D.x0 + k * D.kx, y1: y, y2: y});
+  set('pt', {cx: x, cy: D.qy - (mean[k] - all) * D.qh});
+  set('stick', {x1: x, x2: x, y2: D.qy - (mean[k] - all) * D.qh});
+  root.querySelector('[data-o=u]').textContent = share; inp.setAttribute('aria-valuetext', share + ', TOC ' + num(num2(mean[k]) - num2(all)));
+  root.querySelector('.verdict').innerHTML = TXT.top + ' ' + share + ': <b>' + num(mean[k]) + '</b>. ' + TXT.all + ' ' + num(all) + '. TOC(' + (k / n).toFixed(2) + ') = ' + num(mean[k]) + ' − ' + num(all) + ' = <b>' + num(num2(mean[k]) - num2(all)) + '</b>. ' + (k === n ? TXT.end : '');
+}
+inp.addEventListener('input', draw); draw();
+</script>
+</div>
+<script src="/xai-course-visual/assets/viz.js"></script>
+</body>
+</html>
