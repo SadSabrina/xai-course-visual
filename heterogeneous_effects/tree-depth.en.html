@@ -82,7 +82,7 @@
 .viz-fig svg .thick-s1{stroke:var(--s1);stroke-width:3.4;stroke-linecap:round} .viz-fig svg .thick-s2{stroke:var(--s2);stroke-width:2.6}
 .viz-fig svg .o1{fill:var(--s1);fill-opacity:.35;stroke:var(--s1);stroke-width:1.4} .viz-fig svg .o2{fill:var(--s2);fill-opacity:.4;stroke:var(--s2);stroke-width:1.4}
 .viz-fig svg .twig{stroke:var(--ink-2);stroke-width:1.2;fill:none}
-.viz-fig .hat{position:relative} .viz-fig .hat::before{content:"ˆ";position:absolute;left:0;right:0;top:-.2em;text-align:center;line-height:1.45} .viz-fig .hat.til::before{content:"˜"}
+.viz-fig .hat{position:relative} .viz-fig .hat::before{content:"ˆ";position:absolute;left:0;right:0;top:-.08em;text-align:center;line-height:1.45} .viz-fig .hat.til::before{content:"˜"}
 .viz-fig .viz-legend .line.ink.solid{border-top-style:solid}
 .viz-fig svg .cut{fill:none} .viz-fig svg .note{font-size:12.5px}
 .viz-fig svg .under{fill:var(--surface)}
@@ -92,6 +92,7 @@
 .viz-fig .map .met{padding:.55em 0;font-weight:600} .viz-fig .map .met::before{content:"→";font-weight:400;color:var(--ink-2);margin-right:.5em}
 .viz-fig .map .bad{padding:.55em 0;color:var(--ink-2);font-size:var(--fs-label)}
 @media (max-width:40em){.viz-fig .map{display:block} .viz-fig .map .head{display:none} .viz-fig .map .met{padding:.5em .8em 0} .viz-fig .map .bad{padding:.15em .8em 1em}}
+@media (max-width:30em){.viz-fig .viz-row{gap:.3em .6em} .viz-fig .viz-row input[type=range]{min-width:4em;flex-basis:4em}}
 </style>
 </head>
 <!-- Сгенерировано scripts/figures/viz_05_heterogeneous.py платформы open-xai; правки — там. -->
