@@ -58,13 +58,17 @@
 .ot thead th{background:var(--mod-soft);color:var(--mod-ink);font-weight:600}
 .ot tbody th{font-weight:600;white-space:nowrap}
 .ot small{display:block;font-weight:400;color:var(--ink-2);font-size:var(--fs-small)}
-@media (max-width:35em){.tx-cols,.tx-sub{grid-template-columns:1fr}.ax{grid-template-columns:1fr}.ot tbody th{white-space:normal}}
+@media (max-width:35em){.tx-cols,.tx-sub{grid-template-columns:1fr}.ax{grid-template-columns:1fr}.ot tbody th{white-space:normal}
+/* ИЗМЕНЕНО 21.12.2026 (helper): на телефоне три столбца не помещались — строка таблицы становится блоком, а
+   «Локально» и «Глобально» стоят над своей ячейкой */
+.ot thead{display:none}.ot tr,.ot tbody th,.ot td{display:block}.ot tbody th{background:var(--mod-soft);color:var(--mod-ink)}
+.ot td::before{content:attr(data-col);display:block;color:var(--ink-2);font-size:var(--fs-small)}}
 </style>
 </head>
 <!-- Сгенерировано scripts/figures/viz_01_schemes.py платформы open-xai; правки — там. -->
 <body class="viz" data-palette="site">
 <div class="viz-fig">
-<table class="ot"><thead><tr><th>Выход метода</th><th>Локально<small>про один объект</small></th><th>Глобально<small>про модель целиком</small></th></tr></thead><tbody><tr><th>Число<small>суммарная статистика признака</small></th><td>значения SHAP для одного объекта; веса LIME</td><td>Permutation Importance; H-статистика Фридмана</td></tr><tr><th>Визуализация<small>график отклика на изменение признака</small></th><td>ICE-кривая; saliency map; Grad-CAM</td><td>PDP; ALE</td></tr><tr><th>Суррогатная модель<small>простая модель поверх черного ящика</small></th><td>локальный суррогат LIME в окрестности объекта</td><td>дерево, обученное на прогнозах модели</td></tr><tr><th>Точка данных<small>пример, а не число</small></th><td>контрфактический пример: что изменить, чтобы отказ стал одобрением</td><td>прототипы и критики набора; ProtoPNet</td></tr></tbody></table>
+<table class="ot"><thead><tr><th>Выход метода</th><th>Локально<small>про один объект</small></th><th>Глобально<small>про модель целиком</small></th></tr></thead><tbody><tr><th>Число<small>суммарная статистика признака</small></th><td data-col="Локально">значения SHAP для одного объекта; веса LIME</td><td data-col="Глобально">Permutation Importance; H-статистика Фридмана</td></tr><tr><th>Визуализация<small>график отклика на изменение признака</small></th><td data-col="Локально">ICE-кривая; saliency map; Grad-CAM</td><td data-col="Глобально">PDP; ALE</td></tr><tr><th>Суррогатная модель<small>простая модель поверх черного ящика</small></th><td data-col="Локально">локальный суррогат LIME в окрестности объекта</td><td data-col="Глобально">дерево, обученное на прогнозах модели</td></tr><tr><th>Точка данных<small>пример, а не число</small></th><td data-col="Локально">контрфактический пример: что изменить, чтобы отказ стал одобрением</td><td data-col="Глобально">прототипы и критики набора; ProtoPNet</td></tr></tbody></table>
 </div>
 <script src="/xai-course-visual/assets/viz.js"></script>
 </body>
