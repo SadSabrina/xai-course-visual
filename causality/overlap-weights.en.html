@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Group overlap and the growth of the weight 1/(1 − e) near one</title>
+  <link rel="stylesheet" href="/xai-course-visual/assets/viz.css">
+  <style>
+.viz-fig svg .ax{stroke:var(--ink-2);stroke-width:1}
+.viz-fig svg .grid{stroke:var(--line);stroke-width:1}
+.viz-fig svg .tick{fill:var(--ink-2);font-size:var(--fs-small)}
+.viz-fig svg .lab{fill:var(--ink-2);font-size:var(--fs-label)}
+.viz-fig svg .ttl{fill:var(--ink);font-size:var(--fs-label);font-weight:600}
+.viz-fig svg .txt{fill:var(--ink);font-size:var(--fs-label)}
+.viz-fig svg .sm{fill:var(--ink-2);font-size:var(--fs-small)}
+.viz-fig svg .ln-s1{stroke:var(--s1);fill:none;stroke-width:2}
+.viz-fig svg .ln-s2{stroke:var(--s2);fill:none;stroke-width:2}
+.viz-fig svg .ln-mod{stroke:var(--mod-deep);fill:none;stroke-width:2}
+.viz-fig svg .ln-muted{stroke:var(--dot);fill:none;stroke-width:1.5}
+.viz-fig svg .ln-ink{stroke:var(--s3);fill:none;stroke-width:1.5}
+.viz-fig svg .dash{stroke-dasharray:6 5}
+.viz-fig svg .f-s1{fill:var(--s1)} .viz-fig svg .f-s2{fill:var(--s2)} .viz-fig svg .f-mod{fill:var(--mod-deep)}
+.viz-fig svg .f-muted{fill:var(--dot)} .viz-fig svg .f-ink{fill:var(--s3)}
+.viz-fig svg .f-s1-soft{fill:var(--s1);fill-opacity:.14} .viz-fig svg .f-s2-soft{fill:var(--s2);fill-opacity:.16}
+.viz-fig svg .f-mod-soft{fill:var(--mod-soft)} .viz-fig svg .f-surface{fill:var(--surface)}
+.viz-fig svg .ring{stroke:var(--surface);stroke-width:1.5}
+.viz-fig svg .box{fill:var(--surface);stroke:var(--frame);stroke-width:1}
+.viz-fig svg .box-mod{fill:var(--mod-soft);stroke:var(--mod-line);stroke-width:1}
+:root[data-theme="dark"] .viz-fig svg .box-mod{stroke:var(--mod-deep)}  /* в темной теме --mod-line почти не видна на темной карточке */
+.viz-fig svg .box-s1{fill:var(--s1);fill-opacity:.12;stroke:var(--s1);stroke-width:1.2}
+.viz-fig svg .box-s2{fill:var(--s2);fill-opacity:.14;stroke:var(--s2);stroke-width:1.2}
+.viz-fig svg .arrow{stroke:var(--ink-2);stroke-width:1.4;fill:none}
+.viz-fig svg .arrow-mod{stroke:var(--mod-deep);stroke-width:1.6;fill:none}
+.viz-fig svg .arrow-s2{stroke:var(--s2);stroke-width:1.6;fill:none}
+.viz-fig .viz-legend{margin-top:.6em}
+.viz-fig .viz-legend .swatch.s1{background:var(--s1)} .viz-fig .viz-legend .swatch.s2{background:var(--s2)}
+.viz-fig .viz-legend .swatch.mod{background:var(--mod-deep)} .viz-fig .viz-legend .swatch.muted{background:var(--dot)}
+.viz-fig .viz-legend .swatch.ink{background:var(--s3)}
+
+.viz-fig .panels{display:grid;gap:1.6em;grid-template-columns:repeat(auto-fit,minmax(min(100%,var(--col,19em)),1fr))}
+.viz-fig .panel{min-width:0}
+.viz-fig .panel h4{margin:0 0 .5em;font-size:var(--fs-body);font-weight:600;color:var(--ink)}
+.viz-fig .panel svg{margin:0 auto}
+.viz-fig .panel p,.viz-fig .foot{margin:.6em 0 0;color:var(--ink);line-height:1.45}
+.viz-fig .foot{color:var(--ink-2)}
+.viz-fig sub{font-size:.75em;line-height:0}
+.viz-fig svg .e{fill:none;stroke-width:1.6;stroke:var(--ink-2)}
+.viz-fig svg .e-s1{stroke:var(--s1);stroke-width:2.4} .viz-fig svg .e-s2{stroke:var(--s2);stroke-width:2.4}
+.viz-fig svg .e-off{stroke:var(--ink-2);stroke-opacity:.5;stroke-dasharray:4 4}
+.viz-fig svg .node{fill:var(--mod-soft);stroke:var(--mod-deep);stroke-width:1.2}
+.viz-fig svg .node-hid{fill:var(--surface);stroke:var(--ink-2);stroke-width:1.2;stroke-dasharray:4 3}
+.viz-fig svg .node-ctl{fill:var(--mod-soft);stroke:var(--mod-deep);stroke-width:2.6}
+.viz-fig svg .cross{stroke:var(--ink);stroke-width:2.4;stroke-linecap:round}
+.viz-fig svg .halo{paint-order:stroke;stroke:var(--surface);stroke-width:4;stroke-linejoin:round}
+.viz-fig .viz-legend .line{width:1.6em;height:0;border-top:2.4px solid var(--ink-2)}
+.viz-fig .viz-legend .line.s1{border-color:var(--s1)} .viz-fig .viz-legend .line.s2{border-color:var(--s2)}
+.viz-fig .viz-legend .line.off{border-top-style:dashed;border-top-width:1.6px;opacity:.6}
+.viz-fig .viz-legend .line.dash{border-top-style:dashed}
+.viz-fig .viz-legend .line.ink{border-top-style:dashed;border-color:var(--s3)}
+.viz-fig .viz-legend .mark{width:.95em;height:.95em;border-radius:50%;border:1.2px dashed var(--ink-2)}
+.viz-fig .viz-legend .mark.ctl{border:2.6px solid var(--mod-deep);background:var(--mod-soft);border-radius:.2em}
+@media (max-width:30em){  /* телефон: поля уже, мелкий текст холста крупнее, чтобы после сжатия он остался около 12 px */
+  .viz-fig{padding:1em}
+  .viz-fig svg .sm,.viz-fig svg .tick{font-size:var(--fs-label)}
+}
+
+.viz-fig svg .pt1{fill:var(--s1);fill-opacity:.55} .viz-fig svg .pt2{fill:var(--s2);fill-opacity:.7}
+.viz-fig svg .pt0{fill:var(--dot);fill-opacity:.9}
+.viz-fig svg .win{fill:var(--mod-soft)}
+.viz-fig svg .q{fill:none;stroke:var(--s1);stroke-width:1.4;stroke-dasharray:5 4}
+.viz-fig svg .fade{fill-opacity:.45}
+.viz-fig .rung{display:grid;grid-template-columns:2.2em 1fr;gap:.2em .8em;border:1px solid var(--mod-line);border-radius:var(--radius);
+  background:var(--mod-soft);padding:.9em 1em}
+.viz-fig .rung + .rung{margin-top:.5em}
+.viz-fig .rung .n{font-size:var(--fs-title);font-weight:600;color:var(--mod-ink);line-height:1.2}
+.viz-fig .rung b{font-weight:600;font-size:var(--fs-body)} .viz-fig .rung .f{color:var(--ink-2);margin-left:.6em;white-space:nowrap}
+.viz-fig .rung p{margin:.2em 0 0;grid-column:2}
+.viz-fig .r3{margin-left:12%} .viz-fig .r2{margin-left:6%}
+.viz-fig .formula{display:flex;flex-wrap:wrap;gap:.5em;align-items:center;justify-content:center;font-size:var(--fs-body);margin-top:1em}
+.viz-fig .chip1,.viz-fig .chip2{border-radius:6px;padding:.35em .6em;border:1.6px solid var(--s1)}
+.viz-fig .chip2{border-color:var(--s2)}
+.viz-fig .viz-tabs{margin:0 0 .8em;align-items:center}
+.viz-fig .viz-tab.active{background:var(--mod-deep);border-color:var(--mod-deep);color:var(--surface)}
+.viz-fig svg text{pointer-events:none} .viz-fig svg .pick{cursor:pointer}
+.viz-fig table.paths{border-collapse:collapse;width:100%;margin-top:.4em}
+.viz-fig table.paths td{padding:.4em .5em .4em 0;border-top:1px solid var(--line);vertical-align:top}
+.viz-fig .verdict{margin:.8em 0 0;padding:.6em .8em;border-radius:6px;background:var(--mod-soft);color:var(--ink)}
+</style>
+</head>
+<!-- Сгенерировано scripts/figures/viz_03_causality.py платформы open-xai; правки — там. -->
+<body class="viz" data-palette="site">
+<div class="viz-fig">
+<div class="panels" style="--col:19em"><section class="panel"><svg style="max-width:36.0em" viewBox="0 0 360 400" role="img" aria-label="Top: the weight of a control object 1/(1−e); bottom: propensity score histograms of the two groups"><defs>
+  <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--ink-2)"/></marker>
+  <marker id="ah-mod" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--mod-deep)"/></marker>
+  <marker id="ah-s2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--s2)"/></marker>
+</defs><line x1="58.0" y1="164.0" x2="348.0" y2="164.0" class="grid"/><line x1="58.0" y1="132.8" x2="348.0" y2="132.8" class="grid"/><line x1="58.0" y1="86.0" x2="348.0" y2="86.0" class="grid"/><line x1="58.0" y1="8.0" x2="348.0" y2="8.0" class="grid"/><line x1="58.0" y1="164.0" x2="348.0" y2="164.0" class="ax"/><line x1="58.0" y1="8.0" x2="58.0" y2="164.0" class="ax"/><text x="58.0" y="181.0" text-anchor="middle" class="tick">0</text><text x="116.0" y="181.0" text-anchor="middle" class="tick">0.2</text><text x="174.0" y="181.0" text-anchor="middle" class="tick">0.4</text><text x="232.0" y="181.0" text-anchor="middle" class="tick">0.6</text><text x="290.0" y="181.0" text-anchor="middle" class="tick">0.8</text><text x="348.0" y="181.0" text-anchor="middle" class="tick">1</text><text x="51.0" y="168.0" text-anchor="end" class="tick">0</text><text x="51.0" y="136.8" text-anchor="end" class="tick">20</text><text x="51.0" y="90.0" text-anchor="end" class="tick">50</text><text x="51.0" y="12.0" text-anchor="end" class="tick">100</text><text transform="translate(14.0,86.0) rotate(-90)" text-anchor="middle" class="lab">Weight 1/(1 − e)</text><polyline points="58.0,162.4 62.4,162.4 66.8,162.4 71.3,162.4 75.7,162.3 80.1,162.3 84.5,162.3 89.0,162.3 93.4,162.2 97.8,162.2 102.2,162.2 106.7,162.1 111.1,162.1 115.5,162.1 119.9,162.0 124.4,162.0 128.8,161.9 133.2,161.9 137.6,161.8 142.1,161.8 146.5,161.8 150.9,161.7 155.3,161.7 159.7,161.6 164.2,161.5 168.6,161.5 173.0,161.4 177.4,161.3 181.9,161.3 186.3,161.2 190.7,161.1 195.1,161.0 199.6,161.0 204.0,160.9 208.4,160.8 212.8,160.7 217.3,160.5 221.7,160.4 226.1,160.3 230.5,160.1 234.9,160.0 239.4,159.8 243.8,159.7 248.2,159.5 252.6,159.3 257.1,159.0 261.5,158.8 265.9,158.5 270.3,158.2 274.8,157.8 279.2,157.4 283.6,157.0 288.0,156.5 292.5,155.9 296.9,155.2 301.3,154.3 305.7,153.3 310.2,152.0 314.6,150.5 319.0,148.4 319.0,148.4 319.3,148.2 319.7,148.0 320.0,147.8 320.3,147.7 320.7,147.5 321.0,147.3 321.3,147.0 321.6,146.8 322.0,146.6 322.3,146.4 322.6,146.2 323.0,145.9 323.3,145.7 323.6,145.4 324.0,145.2 324.3,144.9 324.6,144.7 324.9,144.4 325.3,144.1 325.6,143.8 325.9,143.5 326.3,143.2 326.6,142.9 326.9,142.5 327.3,142.2 327.6,141.8 327.9,141.5 328.3,141.1 328.6,140.7 328.9,140.3 329.2,139.9 329.6,139.5 329.9,139.0 330.2,138.5 330.6,138.1 330.9,137.6 331.2,137.0 331.6,136.5 331.9,135.9 332.2,135.3 332.5,134.7 332.9,134.1 333.2,133.4 333.5,132.7 333.9,132.0 334.2,131.2 334.5,130.4 334.9,129.6 335.2,128.7 335.5,127.8 335.8,126.8 336.2,125.7 336.5,124.6 336.8,123.5 337.2,122.2 337.5,120.9 337.8,119.5 338.2,118.0 338.5,116.4 338.8,114.7 339.2,112.9 339.5,110.9 339.8,108.7 340.1,106.4 340.5,103.9 340.8,101.1 341.1,98.1 341.5,94.8 341.8,91.1 342.1,87.0 342.5,82.4 342.8,77.2 343.1,71.3 343.4,64.6 343.8,56.8 344.1,47.7 344.4,36.9 344.8,24.0 345.1,8.0" class="ln-s2"/><circle cx="203.0" cy="160.9" r="4" class="f-s2 ring"/><text x="203.0" y="150.9" text-anchor="middle" class="sm halo">e = 0.5: 2</text><circle cx="333.5" cy="132.8" r="4" class="f-s2 ring"/><text x="324.5" y="136.8" text-anchor="end" class="sm halo">e = 0.95: 20</text><circle cx="345.1" cy="8.0" r="4" class="f-s2 ring"/><text x="336.1" y="12.0" text-anchor="end" class="sm halo">e = 0.99: 100</text><line x1="58.0" y1="354.0" x2="348.0" y2="354.0" class="grid"/><line x1="58.0" y1="328.6" x2="348.0" y2="328.6" class="grid"/><line x1="58.0" y1="303.2" x2="348.0" y2="303.2" class="grid"/><line x1="58.0" y1="277.8" x2="348.0" y2="277.8" class="grid"/><line x1="58.0" y1="252.4" x2="348.0" y2="252.4" class="grid"/><line x1="58.0" y1="226.9" x2="348.0" y2="226.9" class="grid"/><line x1="58.0" y1="354.0" x2="348.0" y2="354.0" class="ax"/><line x1="58.0" y1="208.0" x2="58.0" y2="354.0" class="ax"/><text x="58.0" y="371.0" text-anchor="middle" class="tick">0</text><text x="116.0" y="371.0" text-anchor="middle" class="tick">0.2</text><text x="174.0" y="371.0" text-anchor="middle" class="tick">0.4</text><text x="232.0" y="371.0" text-anchor="middle" class="tick">0.6</text><text x="290.0" y="371.0" text-anchor="middle" class="tick">0.8</text><text x="348.0" y="371.0" text-anchor="middle" class="tick">1</text><text x="51.0" y="358.0" text-anchor="end" class="tick">0</text><text x="51.0" y="332.6" text-anchor="end" class="tick">50</text><text x="51.0" y="307.2" text-anchor="end" class="tick">100</text><text x="51.0" y="281.8" text-anchor="end" class="tick">150</text><text x="51.0" y="256.4" text-anchor="end" class="tick">200</text><text x="51.0" y="230.9" text-anchor="end" class="tick">250</text><text x="203.0" y="392.0" text-anchor="middle" class="lab">e(x)</text><text transform="translate(14.0,281.0) rotate(-90)" text-anchor="middle" class="lab">Objects</text><rect x="59.0" y="353.5" width="5.2" height="0.5" rx="2" class="f-s1"/><rect x="73.5" y="347.9" width="5.2" height="6.1" rx="2" class="f-s1"/><rect x="88.0" y="344.9" width="5.2" height="9.1" rx="2" class="f-s1"/><rect x="102.5" y="337.2" width="5.2" height="16.8" rx="2" class="f-s1"/><rect x="117.0" y="332.7" width="5.2" height="21.3" rx="2" class="f-s1"/><rect x="131.5" y="330.6" width="5.2" height="23.4" rx="2" class="f-s1"/><rect x="146.0" y="317.9" width="5.2" height="36.1" rx="2" class="f-s1"/><rect x="160.5" y="317.9" width="5.2" height="36.1" rx="2" class="f-s1"/><rect x="175.0" y="313.9" width="5.2" height="40.1" rx="2" class="f-s1"/><rect x="189.5" y="299.6" width="5.2" height="54.4" rx="2" class="f-s1"/><rect x="204.0" y="293.5" width="5.2" height="60.5" rx="2" class="f-s1"/><rect x="218.5" y="291.5" width="5.2" height="62.5" rx="2" class="f-s1"/><rect x="233.0" y="290.0" width="5.2" height="64.0" rx="2" class="f-s1"/><rect x="247.5" y="283.9" width="5.2" height="70.1" rx="2" class="f-s1"/><rect x="262.0" y="261.0" width="5.2" height="93.0" rx="2" class="f-s1"/><rect x="276.5" y="245.8" width="5.2" height="108.2" rx="2" class="f-s1"/><rect x="291.0" y="243.7" width="5.2" height="110.3" rx="2" class="f-s1"/><rect x="305.5" y="235.1" width="5.2" height="118.9" rx="2" class="f-s1"/><rect x="320.0" y="218.8" width="5.2" height="135.2" rx="2" class="f-s1"/><rect x="334.5" y="266.1" width="5.2" height="87.9" rx="2" class="f-s1"/><rect x="66.2" y="332.1" width="5.2" height="21.9" rx="2" class="f-s2"/><rect x="80.8" y="296.6" width="5.2" height="57.4" rx="2" class="f-s2"/><rect x="95.2" y="296.1" width="5.2" height="57.9" rx="2" class="f-s2"/><rect x="109.8" y="285.9" width="5.3" height="68.1" rx="2" class="f-s2"/><rect x="124.2" y="275.7" width="5.2" height="78.3" rx="2" class="f-s2"/><rect x="138.8" y="293.5" width="5.2" height="60.5" rx="2" class="f-s2"/><rect x="153.2" y="292.0" width="5.3" height="62.0" rx="2" class="f-s2"/><rect x="167.8" y="282.8" width="5.2" height="71.2" rx="2" class="f-s2"/><rect x="182.2" y="297.6" width="5.3" height="56.4" rx="2" class="f-s2"/><rect x="196.8" y="296.6" width="5.2" height="57.4" rx="2" class="f-s2"/><rect x="211.2" y="306.7" width="5.2" height="47.3" rx="2" class="f-s2"/><rect x="225.8" y="311.3" width="5.2" height="42.7" rx="2" class="f-s2"/><rect x="240.2" y="317.4" width="5.2" height="36.6" rx="2" class="f-s2"/><rect x="254.8" y="309.3" width="5.2" height="44.7" rx="2" class="f-s2"/><rect x="269.2" y="320.5" width="5.2" height="33.5" rx="2" class="f-s2"/><rect x="283.8" y="331.6" width="5.2" height="22.4" rx="2" class="f-s2"/><rect x="298.2" y="324.5" width="5.2" height="29.5" rx="2" class="f-s2"/><rect x="312.8" y="336.7" width="5.2" height="17.3" rx="2" class="f-s2"/><rect x="327.2" y="343.3" width="5.2" height="10.7" rx="2" class="f-s2"/><rect x="341.8" y="351.5" width="5.2" height="2.5" rx="2" class="f-s2"/></svg><p>To the right of e = 0.9: 439 treated and 26 control objects. Each such control object gets a weight above 10.</p></section></div><div class="viz-legend"><span class="item"><span class="swatch s1"></span>treatment group</span><span class="item"><span class="swatch s2"></span>control group</span></div><p class="foot">The data are synthetic.</p>
+</div>
+<script src="/xai-course-visual/assets/viz.js"></script>
+</body>
+</html>
