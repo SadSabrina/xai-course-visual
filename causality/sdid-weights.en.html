@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SDID: branch and period weights and a comparison of estimates</title>
+  <link rel="stylesheet" href="/xai-course-visual/assets/viz.css">
+  <style>
+.viz-fig svg .ax{stroke:var(--ink-2);stroke-width:1}
+.viz-fig svg .grid{stroke:var(--line);stroke-width:1}
+.viz-fig svg .tick{fill:var(--ink-2);font-size:var(--fs-small)}
+.viz-fig svg .lab{fill:var(--ink-2);font-size:var(--fs-label)}
+.viz-fig svg .ttl{fill:var(--ink);font-size:var(--fs-label);font-weight:600}
+.viz-fig svg .txt{fill:var(--ink);font-size:var(--fs-label)}
+.viz-fig svg .sm{fill:var(--ink-2);font-size:var(--fs-small)}
+.viz-fig svg .ln-s1{stroke:var(--s1);fill:none;stroke-width:2}
+.viz-fig svg .ln-s2{stroke:var(--s2);fill:none;stroke-width:2}
+.viz-fig svg .ln-mod{stroke:var(--mod-deep);fill:none;stroke-width:2}
+.viz-fig svg .ln-muted{stroke:var(--dot);fill:none;stroke-width:1.5}
+.viz-fig svg .ln-ink{stroke:var(--s3);fill:none;stroke-width:1.5}
+.viz-fig svg .dash{stroke-dasharray:6 5}
+.viz-fig svg .f-s1{fill:var(--s1)} .viz-fig svg .f-s2{fill:var(--s2)} .viz-fig svg .f-mod{fill:var(--mod-deep)}
+.viz-fig svg .f-muted{fill:var(--dot)} .viz-fig svg .f-ink{fill:var(--s3)}
+.viz-fig svg .f-s1-soft{fill:var(--s1);fill-opacity:.14} .viz-fig svg .f-s2-soft{fill:var(--s2);fill-opacity:.16}
+.viz-fig svg .f-mod-soft{fill:var(--mod-soft)} .viz-fig svg .f-surface{fill:var(--surface)}
+.viz-fig svg .ring{stroke:var(--surface);stroke-width:1.5}
+.viz-fig svg .box{fill:var(--surface);stroke:var(--frame);stroke-width:1}
+.viz-fig svg .box-mod{fill:var(--mod-soft);stroke:var(--mod-line);stroke-width:1}
+:root[data-theme="dark"] .viz-fig svg .box-mod{stroke:var(--mod-deep)}  /* в темной теме --mod-line почти не видна на темной карточке */
+.viz-fig svg .box-s1{fill:var(--s1);fill-opacity:.12;stroke:var(--s1);stroke-width:1.2}
+.viz-fig svg .box-s2{fill:var(--s2);fill-opacity:.14;stroke:var(--s2);stroke-width:1.2}
+.viz-fig svg .arrow{stroke:var(--ink-2);stroke-width:1.4;fill:none}
+.viz-fig svg .arrow-mod{stroke:var(--mod-deep);stroke-width:1.6;fill:none}
+.viz-fig svg .arrow-s2{stroke:var(--s2);stroke-width:1.6;fill:none}
+.viz-fig .viz-legend{margin-top:.6em}
+.viz-fig .viz-legend .swatch.s1{background:var(--s1)} .viz-fig .viz-legend .swatch.s2{background:var(--s2)}
+.viz-fig .viz-legend .swatch.mod{background:var(--mod-deep)} .viz-fig .viz-legend .swatch.muted{background:var(--dot)}
+.viz-fig .viz-legend .swatch.ink{background:var(--s3)}
+
+.viz-fig .panels{display:grid;gap:1.6em;grid-template-columns:repeat(auto-fit,minmax(min(100%,var(--col,19em)),1fr))}
+.viz-fig .panel{min-width:0}
+.viz-fig .panel h4{margin:0 0 .5em;font-size:var(--fs-body);font-weight:600;color:var(--ink)}
+.viz-fig .panel svg{margin:0 auto}
+.viz-fig .panel p,.viz-fig .foot{margin:.6em 0 0;color:var(--ink);line-height:1.45}
+.viz-fig .foot{color:var(--ink-2)}
+.viz-fig sub{font-size:.75em;line-height:0}
+.viz-fig svg .e{fill:none;stroke-width:1.6;stroke:var(--ink-2)}
+.viz-fig svg .e-s1{stroke:var(--s1);stroke-width:2.4} .viz-fig svg .e-s2{stroke:var(--s2);stroke-width:2.4}
+.viz-fig svg .e-off{stroke:var(--ink-2);stroke-opacity:.5;stroke-dasharray:4 4}
+.viz-fig svg .node{fill:var(--mod-soft);stroke:var(--mod-deep);stroke-width:1.2}
+.viz-fig svg .node-hid{fill:var(--surface);stroke:var(--ink-2);stroke-width:1.2;stroke-dasharray:4 3}
+.viz-fig svg .node-ctl{fill:var(--mod-soft);stroke:var(--mod-deep);stroke-width:2.6}
+.viz-fig svg .cross{stroke:var(--ink);stroke-width:2.4;stroke-linecap:round}
+.viz-fig svg .halo{paint-order:stroke;stroke:var(--surface);stroke-width:4;stroke-linejoin:round}
+.viz-fig .viz-legend .line{width:1.6em;height:0;border-top:2.4px solid var(--ink-2)}
+.viz-fig .viz-legend .line.s1{border-color:var(--s1)} .viz-fig .viz-legend .line.s2{border-color:var(--s2)}
+.viz-fig .viz-legend .line.off{border-top-style:dashed;border-top-width:1.6px;opacity:.6}
+.viz-fig .viz-legend .line.dash{border-top-style:dashed}
+.viz-fig .viz-legend .line.ink{border-top-style:dashed;border-color:var(--s3)}
+.viz-fig .viz-legend .mark{width:.95em;height:.95em;border-radius:50%;border:1.2px dashed var(--ink-2)}
+.viz-fig .viz-legend .mark.ctl{border:2.6px solid var(--mod-deep);background:var(--mod-soft);border-radius:.2em}
+@media (max-width:30em){  /* телефон: поля уже, мелкий текст холста крупнее, чтобы после сжатия он остался около 12 px */
+  .viz-fig{padding:1em}
+  .viz-fig svg .sm,.viz-fig svg .tick{font-size:var(--fs-label)}
+}
+
+.viz-fig svg .pt1{fill:var(--s1);fill-opacity:.55} .viz-fig svg .pt2{fill:var(--s2);fill-opacity:.7}
+.viz-fig svg .pt0{fill:var(--dot);fill-opacity:.9}
+.viz-fig svg .win{fill:var(--mod-soft)}
+.viz-fig svg .q{fill:none;stroke:var(--s1);stroke-width:1.4;stroke-dasharray:5 4}
+.viz-fig svg .fade{fill-opacity:.45}
+.viz-fig .rung{display:grid;grid-template-columns:2.2em 1fr;gap:.2em .8em;border:1px solid var(--mod-line);border-radius:var(--radius);
+  background:var(--mod-soft);padding:.9em 1em}
+.viz-fig .rung + .rung{margin-top:.5em}
+.viz-fig .rung .n{font-size:var(--fs-title);font-weight:600;color:var(--mod-ink);line-height:1.2}
+.viz-fig .rung b{font-weight:600;font-size:var(--fs-body)} .viz-fig .rung .f{color:var(--ink-2);margin-left:.6em;white-space:nowrap}
+.viz-fig .rung p{margin:.2em 0 0;grid-column:2}
+.viz-fig .r3{margin-left:12%} .viz-fig .r2{margin-left:6%}
+.viz-fig .formula{display:flex;flex-wrap:wrap;gap:.5em;align-items:center;justify-content:center;font-size:var(--fs-body);margin-top:1em}
+.viz-fig .chip1,.viz-fig .chip2{border-radius:6px;padding:.35em .6em;border:1.6px solid var(--s1)}
+.viz-fig .chip2{border-color:var(--s2)}
+.viz-fig .viz-tabs{margin:0 0 .8em;align-items:center}
+.viz-fig .viz-tab.active{background:var(--mod-deep);border-color:var(--mod-deep);color:var(--surface)}
+.viz-fig svg text{pointer-events:none} .viz-fig svg .pick{cursor:pointer}
+.viz-fig table.paths{border-collapse:collapse;width:100%;margin-top:.4em}
+.viz-fig table.paths td{padding:.4em .5em .4em 0;border-top:1px solid var(--line);vertical-align:top}
+.viz-fig .verdict{margin:.8em 0 0;padding:.6em .8em;border-radius:6px;background:var(--mod-soft);color:var(--ink)}
+
+.viz-fig .viz-row{flex-wrap:wrap;gap:.3em .8em;margin:0 0 .6em;color:var(--ink);font-size:var(--fs-body)}
+.viz-fig .viz-row input[type=range]{accent-color:var(--mod-ink);flex:1 1 7em;min-width:7em;max-width:24em}
+.viz-fig .viz-row output{font-weight:600;min-width:2.5em;font-variant-numeric:tabular-nums}
+.viz-fig .verdict{margin:.8em 0 0;padding:.6em .8em;border-radius:6px;background:var(--mod-soft);color:var(--ink);line-height:1.45}
+.viz-fig svg .out{opacity:.28}
+.viz-fig .duo .viz-row span{flex:0 1 19em}
+.viz-fig .viz-legend .line.muted{border-color:var(--dot)}
+
+.viz-fig svg .fit{stroke-width:3}
+.viz-fig .viz-legend .mark.dotk{background:var(--s1);border:0}
+
+.viz-fig svg .near{fill:var(--s2);fill-opacity:.9} .viz-fig svg .far{fill:var(--dot);fill-opacity:.55}
+.viz-fig svg .cell{stroke:var(--surface);stroke-width:2}
+.viz-fig svg .thick{stroke-width:3.4}
+.viz-fig .viz-tab.wide{margin-bottom:.6em}
+.viz-fig svg .cellt{fill:var(--ink);font-size:var(--fs-small)}
+.viz-fig .viz-legend .line.muted{border-color:var(--dot)}
+.viz-fig .viz-legend .mark.plain{border:1.2px solid var(--ink-2)}
+.viz-fig svg .empty{fill:var(--surface);stroke:var(--ink-2);stroke-width:1.2} .viz-fig .viz-legend .mark.sq{border:0;border-radius:.15em;background:var(--s2)}
+.viz-fig .say{margin:.4em 0 0;line-height:1.45}
+.viz-fig .way{border:1px solid var(--mod-line);border-radius:var(--radius);padding:.9em 1em;min-width:0}
+.viz-fig .way h4{margin:0 0 .5em;font-size:var(--fs-body);font-weight:600}
+.viz-fig .way p{margin:.5em 0 0;line-height:1.45}
+.viz-fig .way .chip1{display:inline-block;border-color:var(--mod-line);background:var(--mod-soft);font-weight:600}
+</style>
+</head>
+<!-- Сгенерировано scripts/figures/viz_03_causality.py платформы open-xai; правки — там. -->
+<body class="viz" data-palette="site">
+<div class="viz-fig">
+<div class="panels" style="--col:19em"><section class="panel"><h4>Branch weights ω and period weights λ</h4><svg style="max-width:32.6em" viewBox="0 0 380 400" role="img" aria-label="Control branches with line width by the weight ω; the period weights λ below"><defs>
+  <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--ink-2)"/></marker>
+  <marker id="ah-mod" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--mod-deep)"/></marker>
+  <marker id="ah-s2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--s2)"/></marker>
+</defs><line x1="58.0" y1="224.3" x2="368.0" y2="224.3" class="grid"/><line x1="58.0" y1="158.8" x2="368.0" y2="158.8" class="grid"/><line x1="58.0" y1="93.2" x2="368.0" y2="93.2" class="grid"/><line x1="58.0" y1="27.7" x2="368.0" y2="27.7" class="grid"/><line x1="58.0" y1="244.0" x2="368.0" y2="244.0" class="ax"/><line x1="58.0" y1="8.0" x2="58.0" y2="244.0" class="ax"/><text x="51.0" y="228.3" text-anchor="end" class="tick">20</text><text x="51.0" y="162.8" text-anchor="end" class="tick">30</text><text x="51.0" y="97.2" text-anchor="end" class="tick">40</text><text x="51.0" y="31.7" text-anchor="end" class="tick">50</text><text transform="translate(14.0,126.0) rotate(-90)" text-anchor="middle" class="lab">Outcome</text><polyline points="65.0,180.4 79.1,175.3 93.2,172.0 107.3,173.5 121.4,175.4 135.5,175.7 149.6,174.5 163.7,173.0 177.8,178.2 191.9,177.1 206.0,177.9 220.0,176.5 234.1,178.4 248.2,178.4 262.3,181.7 276.4,179.6 290.5,175.6 304.6,171.8 318.7,178.9 332.8,167.6 346.9,165.7 361.0,165.2" class="ln-muted" style="stroke-width:1.0"/><polyline points="65.0,204.4 79.1,195.8 93.2,201.6 107.3,195.1 121.4,201.3 135.5,202.2 149.6,199.1 163.7,196.8 177.8,200.1 191.9,203.2 206.0,206.0 220.0,206.6 234.1,200.7 248.2,199.3 262.3,203.1 276.4,205.9 290.5,199.1 304.6,205.6 318.7,203.0 332.8,197.7 346.9,206.2 361.0,196.6" class="ln-muted" style="stroke-width:1.0"/><polyline points="65.0,201.3 79.1,205.0 93.2,198.2 107.3,198.7 121.4,201.7 135.5,205.5 149.6,196.1 163.7,199.3 177.8,200.8 191.9,200.9 206.0,194.8 220.0,201.5 234.1,201.6 248.2,207.1 262.3,196.9 276.4,199.0 290.5,197.8 304.6,200.2 318.7,196.0 332.8,196.3 346.9,193.9 361.0,194.8" class="ln-muted" style="stroke-width:1.0"/><polyline points="65.0,149.3 79.1,145.0 93.2,148.4 107.3,147.7 121.4,150.5 135.5,142.7 149.6,142.6 163.7,147.2 177.8,145.6 191.9,151.1 206.0,148.9 220.0,143.3 234.1,147.7 248.2,140.8 262.3,151.0 276.4,146.3 290.5,148.4 304.6,145.2 318.7,146.2 332.8,146.9 346.9,146.8 361.0,132.7" class="ln-muted" style="stroke-width:1.0"/><polyline points="65.0,190.0 79.1,190.3 93.2,187.2 107.3,188.5 121.4,190.3 135.5,187.3 149.6,184.3 163.7,185.7 177.8,191.6 191.9,194.0 206.0,192.2 220.0,190.4 234.1,198.4 248.2,191.7 262.3,195.1 276.4,193.2 290.5,192.2 304.6,191.0 318.7,187.9 332.8,185.0 346.9,188.0 361.0,182.2" class="ln-s1" style="stroke-width:1.7"/><polyline points="65.0,196.8 79.1,197.6 93.2,186.9 107.3,189.4 121.4,189.6 135.5,179.3 149.6,189.3 163.7,193.9 177.8,191.8 191.9,195.9 206.0,194.3 220.0,202.9 234.1,198.9 248.2,199.8 262.3,204.9 276.4,201.3 290.5,202.4 304.6,188.8 318.7,194.6 332.8,188.9 346.9,185.6 361.0,178.0" class="ln-s1" style="stroke-width:2.0"/><polyline points="65.0,168.4 79.1,161.8 93.2,163.1 107.3,157.2 121.4,154.5 135.5,154.7 149.6,166.8 163.7,156.5 177.8,161.8 191.9,164.6 206.0,166.7 220.0,168.5 234.1,170.3 248.2,173.5 262.3,178.7 276.4,171.9 290.5,172.2 304.6,163.1 318.7,163.7 332.8,158.0 346.9,156.1 361.0,150.1" class="ln-s1" style="stroke-width:2.0"/><polyline points="65.0,201.1 79.1,204.7 93.2,197.7 107.3,191.4 121.4,193.9 135.5,187.4 149.6,189.0 163.7,194.0 177.8,197.0 191.9,201.2 206.0,201.8 220.0,205.9 234.1,198.4 248.2,197.9 262.3,207.3 276.4,206.4 290.5,206.7 304.6,201.6 318.7,205.5 332.8,195.4 346.9,183.4 361.0,184.7" class="ln-s1" style="stroke-width:2.3"/><polyline points="65.0,143.9 79.1,140.6 93.2,139.2 107.3,145.5 121.4,136.2 135.5,133.4 149.6,133.0 163.7,140.2 177.8,135.1 191.9,149.1 206.0,149.2 220.0,146.3 234.1,151.1 248.2,145.9 262.3,152.0 276.4,153.6 290.5,150.4 304.6,149.1 318.7,145.0 332.8,133.3 346.9,127.5 361.0,119.2" class="ln-s1" style="stroke-width:2.8"/><polyline points="65.0,175.2 79.1,169.9 93.2,167.7 107.3,164.6 121.4,161.6 135.5,165.8 149.6,159.1 163.7,162.8 177.8,164.6 191.9,166.3 206.0,169.2 220.0,170.7 234.1,174.7 248.2,180.5 262.3,176.4 276.4,177.7 290.5,178.0 304.6,169.8 318.7,169.0 332.8,166.4 346.9,162.1 361.0,153.3" class="ln-s1" style="stroke-width:3.2"/><polyline points="65.0,165.4 79.1,161.6 93.2,150.7 107.3,145.0 121.4,142.8 135.5,143.5 149.6,147.5 163.7,155.2 177.8,155.2 191.9,158.2 206.0,167.7 220.0,165.3 234.1,167.9 248.2,168.6 262.3,175.0 276.4,171.8 290.5,167.8 304.6,165.2 318.7,149.2 332.8,149.0 346.9,138.1 361.0,131.8" class="ln-s1" style="stroke-width:5.0"/><polyline points="65.0,229.0 79.1,215.6 93.2,220.6 107.3,211.3 121.4,208.8 135.5,210.7 149.6,206.0 163.7,211.0 177.8,215.5 191.9,217.0 206.0,223.2 220.0,220.0 234.1,225.8 248.2,230.0 262.3,235.0 276.4,231.6 290.5,220.7 304.6,219.9 318.7,214.7 332.8,201.5 346.9,203.6 361.0,193.7" class="ln-s1" style="stroke-width:5.2"/><polyline points="65.0,139.1 79.1,129.9 93.2,128.5 107.3,122.3 121.4,123.2 135.5,120.2 149.6,109.4 163.7,118.0 177.8,128.7 191.9,136.5 206.0,139.0 220.0,139.6 234.1,142.5 248.2,147.0 262.3,149.0 276.4,138.4 290.5,111.5 304.6,108.4 318.7,100.3 332.8,92.5 346.9,90.8 361.0,71.1" class="ln-s2"/><line x1="283.5" y1="8.0" x2="283.5" y2="244.0" class="ln-ink dash"/><text x="277.5" y="20.0" text-anchor="end" class="sm halo">course starts</text><line x1="58.0" y1="354.0" x2="368.0" y2="354.0" class="ax"/><line x1="58.0" y1="270.0" x2="58.0" y2="354.0" class="ax"/><text x="65.0" y="371.0" text-anchor="middle" class="tick">1</text><text x="135.5" y="371.0" text-anchor="middle" class="tick">6</text><text x="206.0" y="371.0" text-anchor="middle" class="tick">11</text><text x="276.4" y="371.0" text-anchor="middle" class="tick">16</text><text x="361.0" y="371.0" text-anchor="middle" class="tick">22</text><text x="51.0" y="358.0" text-anchor="end" class="tick">0</text><text x="51.0" y="317.4" text-anchor="end" class="tick">0.2</text><text x="213.0" y="392.0" text-anchor="middle" class="lab">Period</text><text transform="translate(14.0,312.0) rotate(-90)" text-anchor="middle" class="lab">λ</text><rect x="60.4" y="354.0" width="9.3" height="0.5" rx="2" class="f-s1"/><rect x="74.5" y="354.0" width="9.3" height="0.5" rx="2" class="f-s1"/><rect x="88.6" y="316.6" width="9.3" height="37.4" rx="2" class="f-s1"/><rect x="102.7" y="353.6" width="9.3" height="0.5" rx="2" class="f-s1"/><rect x="116.8" y="294.2" width="9.3" height="59.8" rx="2" class="f-s1"/><rect x="130.9" y="345.7" width="9.3" height="8.3" rx="2" class="f-s1"/><rect x="145.0" y="329.0" width="9.3" height="25.0" rx="2" class="f-s1"/><rect x="159.0" y="354.0" width="9.3" height="0.5" rx="2" class="f-s1"/><rect x="173.1" y="354.0" width="9.3" height="0.5" rx="2" class="f-s1"/><rect x="187.2" y="349.5" width="9.3" height="4.5" rx="2" class="f-s1"/><rect x="201.3" y="353.7" width="9.3" height="0.5" rx="2" class="f-s1"/><rect x="215.4" y="286.8" width="9.3" height="67.2" rx="2" class="f-s1"/><rect x="229.5" y="354.0" width="9.3" height="0.5" rx="2" class="f-s1"/><rect x="243.6" y="354.0" width="9.3" height="0.5" rx="2" class="f-s1"/><rect x="257.7" y="354.0" width="9.3" height="0.5" rx="2" class="f-s1"/><rect x="271.8" y="354.0" width="9.3" height="0.5" rx="2" class="f-s1"/><line x1="283.5" y1="270.0" x2="283.5" y2="354.0" class="ln-ink dash"/></svg><p>The thicker the blue line, the larger the branch weight. Periods with a large λ resemble the time after the course starts.</p></section><section class="panel"><h4>Estimates in 300 simulations</h4><svg style="max-width:29.1em" viewBox="0 0 340 260" role="img" aria-label="DiD, synthetic control, and SDID estimates in 300 simulations; the true effect is 4"><defs>
+  <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--ink-2)"/></marker>
+  <marker id="ah-mod" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--mod-deep)"/></marker>
+  <marker id="ah-s2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--s2)"/></marker>
+</defs><line x1="117.3" y1="8.0" x2="117.3" y2="206.0" class="ln-ink dash"/><text x="127.3" y="32.0" text-anchor="start" class="ttl halo">DiD: 5.0</text><line x1="143.3" y1="48.0" x2="197.8" y2="48.0" class="ln-ink"/><circle cx="170.7" cy="48.0" r="5" class="f-ink"/><text x="127.3" y="94.0" text-anchor="start" class="ttl halo">synth. control: 6.6</text><line x1="226.2" y1="110.0" x2="284.6" y2="110.0" class="ln-ink"/><circle cx="255.1" cy="110.0" r="5" class="f-ink"/><text x="127.3" y="156.0" text-anchor="start" class="ttl halo">SDID: 4.2</text><line x1="87.9" y1="172.0" x2="161.7" y2="172.0" class="ln-s2"/><circle cx="125.3" cy="172.0" r="5" class="f-s2"/><line x1="12.0" y1="210.0" x2="328.0" y2="210.0" class="ax"/><text x="12.0" y="227.0" text-anchor="middle" class="tick">2</text><text x="117.3" y="227.0" text-anchor="middle" class="tick">4</text><text x="222.7" y="227.0" text-anchor="middle" class="tick">6</text><text x="328.0" y="227.0" text-anchor="middle" class="tick">8</text><text x="170.0" y="250.0" text-anchor="middle" class="lab">effect estimate</text></svg><p>The dot is the mean, the segment runs from the 2.5th to the 97.5th percentile. The dashed line is the true effect of 4.</p></section></div><div class="viz-legend"><span class="item"><span class="line s2"></span>the branch with the course</span><span class="item"><span class="line s1"></span>control branch with a weight</span><span class="item"><span class="line muted"></span>control branch with a weight near zero</span></div><p class="foot">The branch with the course responds to the common growth more strongly than others and stands above them. That is why DiD overestimates the effect here and the synthetic control double does not reach the level of the branch. The data are synthetic.</p>
+</div>
+<script src="/xai-course-visual/assets/viz.js"></script>
+</body>
+</html>
