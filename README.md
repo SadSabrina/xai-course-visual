@@ -31,6 +31,23 @@ README.md
 One folder = one course block, one subfolder = one method or topic.
 Each visual comes in two language versions: `<name>.ru.html` and `<name>.en.html`.
 
+## PNG copies
+
+The HTML page is the source: the site embeds it, and most pages are written by a generator script in the platform
+repository (`scripts/figures/viz_*.py`, named in a comment inside the page). To change such a figure, edit the
+generator, not the HTML. A PNG in the `png/` subfolder next to the pages is only a copy of the page as the site shows
+it in the light theme, 888 px wide at 2x; interactive pages are captured in their initial state.
+
+After the HTML changes, retake the copies from the root of the platform repository:
+
+```
+node scripts/figures/png_copies.mjs causality                  # a whole folder
+node scripts/figures/png_copies.mjs causality/rdd-bandwidth    # one figure, both languages
+```
+
+Unchanged pages are skipped, so their PNG files stay the same. The script needs `python3` with numpy and Pillow: it
+stores a PNG with a palette of up to 256 colors and keeps full color where the palette would visibly change the figure.
+
 ## Example (DBSCAN)
 
 - **dense-region** — a "dense region": a draggable dense blob over a sparse field of
