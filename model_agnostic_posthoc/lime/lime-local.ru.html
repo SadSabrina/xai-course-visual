@@ -17,7 +17,7 @@
       <span class="item"><span class="swatch" style="background:var(--s1)"></span>класс A (f)</span>
       <span class="item"><span class="swatch" style="background:#d9564e"></span>класс B (f)</span>
       <span class="item"><span style="color:var(--ink);font-size:15px;line-height:1">★</span>&nbsp;объясняемый объект x</span>
-      <span class="item"><span class="swatch" style="background:color-mix(in srgb,var(--s2) 40%,transparent)"></span>окрестность π_x</span>
+      <span class="item"><span class="swatch" style="background:color-mix(in srgb,var(--s2) 40%,transparent)"></span><span>окрестность π<sub>x</sub></span></span>
       <span class="item"><span style="display:inline-block;width:16px;height:0;border-top:3px solid var(--s2);vertical-align:middle"></span>&nbsp;локальная модель g</span>
     </div>
   </div>
@@ -38,8 +38,8 @@ const css=n=>VIZ.css(n);
 
 VIZ.mount(document.getElementById('c'), (ctx,W,H)=>{
   ctx.clearRect(0,0,W,H);
-  const pad=Math.min(W,H)*0.09;
-  const L=pad, R=W-pad, T=pad*0.7, Bt=H-pad*1.1;
+  const pad=Math.min(W,H)*0.09, fsAxis=Math.max(10,Math.min(W,H)*0.024);
+  const L=Math.max(pad,18+fsAxis*1.3), R=W-pad, T=pad*0.7, Bt=H-pad*1.1;
   const xP=v=>L+(v-DOM[0])/(DOM[1]-DOM[0])*(R-L);
   const yP=v=>Bt-(v-DOM[0])/(DOM[1]-DOM[0])*(Bt-T);
   const green=css('--s2'), blue=css('--s1'), ink=css('--ink');
@@ -59,7 +59,7 @@ VIZ.mount(document.getElementById('c'), (ctx,W,H)=>{
 
   ctx.save(); ctx.beginPath(); ctx.rect(L,T,R-L,Bt-T); ctx.clip();
 
-  // окрестность π_x — зелёный радиальный градиент
+  // окрестность π_x — зеленый радиальный градиент
   const cx=xP(X1), cy=yP(X2), rr=(xP(2*SIG)-xP(0));
   const g=ctx.createRadialGradient(cx,cy,0,cx,cy,rr);
   g.addColorStop(0,VIZ.alpha(green,0.28)); g.addColorStop(1,VIZ.alpha(green,0));
@@ -79,7 +79,7 @@ VIZ.mount(document.getElementById('c'), (ctx,W,H)=>{
   });
   ctx.globalAlpha=1;
 
-  // локальная модель g — зелёная прямая (касательная к границе у x), в пределах π_x
+  // локальная модель g — зеленая прямая (касательная к границе у x), в пределах π_x
   const m=db(X1), x1c=X1;                         // прямая через (x1c,b(x1c)) со склоном m
   const half=1.9*SIG;
   const gx0=x1c-half, gx1=x1c+half;
@@ -97,7 +97,7 @@ VIZ.mount(document.getElementById('c'), (ctx,W,H)=>{
   ctx.restore();
 
   // подписи осей
-  ctx.fillStyle=css('--muted'); ctx.font=`500 ${Math.max(10,Math.min(W,H)*0.024)}px system-ui, sans-serif`;
+  ctx.fillStyle=css('--muted'); ctx.font=`500 ${fsAxis}px system-ui, sans-serif`;
   ctx.textAlign='center'; ctx.textBaseline='top'; ctx.fillText('признак 1', (L+R)/2, Bt+6);
   ctx.save(); ctx.translate(L-14,(T+Bt)/2); ctx.rotate(-Math.PI/2);
   ctx.textBaseline='bottom'; ctx.fillText('признак 2', 0,0); ctx.restore();

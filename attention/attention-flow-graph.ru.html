@@ -14,7 +14,7 @@
 <body class="viz" data-palette="attention">
   <div class="board">
     <svg id="g" viewBox="0 0 760 452" role="img"
-         aria-label="Трёхуровневый граф attention flow: токены keep, it, fun на входе, после слоя 1 и после слоя 2; рёбра между соседними уровнями подписаны весами внимания; источник keep на входе, цель fun на выходе"></svg>
+         aria-label="Трехуровневый граф attention flow: токены keep, it, fun на входе, после слоя 1 и после слоя 2; ребра между соседними уровнями подписаны весами внимания; источник keep на входе, цель fun на выходе"></svg>
   </div>
 
 <script>
@@ -33,7 +33,7 @@ const A1=[[0.6,0.3,0.1],[0.2,0.7,0.1],[0.1,0.2,0.7]];
 const A2=[[0.5,0.4,0.1],[0.3,0.5,0.2],[0.2,0.3,0.5]];
 const layers=[A1,A2];
 
-// рёбра: из col c (from-токен) в col c+1 (to-токен), ёмкость = A[to][from]
+// ребра: из col c (from-токен) в col c+1 (to-токен), емкость = A[to][from]
 for(let c=0;c<2;c++){ const A=layers[c];
   for(let f=0;f<3;f++) for(let t2=0;t2<3;t2++){
     const w=A[t2][f];
@@ -42,7 +42,7 @@ for(let c=0;c<2;c++){ const A=layers[c];
       'stroke-width':(1.1+7.2*w).toFixed(2),'stroke-linecap':'round'});
   }
 }
-// подписи весов поверх рёбер (t зависит от перепада строк, чтобы не слипались)
+// подписи весов поверх ребер (t зависит от перепада строк, чтобы не слипались)
 const frac={'-2':0.70,'-1':0.60,'0':0.50,'1':0.40,'2':0.30};
 for(let c=0;c<2;c++){ const A=layers[c];
   for(let f=0;f<3;f++) for(let t2=0;t2<3;t2++){

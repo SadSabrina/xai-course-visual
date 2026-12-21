@@ -8,7 +8,7 @@
 </head>
 <body class="viz" data-palette="shap">
   <div class="viz-head">
-    <p>Мини-пример на 4 точках. Красным — рёбра MST, серым — отброшенные, индиго — рассматриваемое ребро. Жми «Шаг ▶».</p>
+    <p>Мини-пример на 4 точках. Красным — ребра MST, серым — отброшенные, индиго — рассматриваемое ребро. Нажимайте «Шаг ▶».</p>
   </div>
 
   <div class="viz-tabs" id="tabs">
@@ -26,7 +26,7 @@
     </div>
     <p id="cap" style="margin:0 0 8px"></p>
     <div class="viz-legend">
-      <span class="item"><span class="swatch" style="background:var(--s2)"></span>Рёбра MST</span>
+      <span class="item"><span class="swatch" style="background:var(--s2)"></span>Ребра MST</span>
       <span class="item"><span class="swatch" style="background:var(--muted)"></span>Отброшенные</span>
       <span class="item"><span class="swatch" style="background:var(--accent)"></span>Рассматриваем</span>
     </div>
@@ -48,7 +48,7 @@ const BOX_W = 3, BOX_H = 1.2;
 
 // --- шаги алгоритмов ---
 const KRU = [
-  {cap:'Рёбра отсортированы по весу: A–B 1.00, A–C 1.20, B–C 1.56, B–D 2.00, A–D 3.00, C–D 3.23. Идём от лёгкого к тяжёлому.'},
+  {cap:'Ребра отсортированы по весу: A–B 1.00, A–C 1.20, B–C 1.56, B–D 2.00, A–D 3.00, C–D 3.23. Идем от легкого к тяжелому.'},
   {cap:'A–B (1.00): цикла нет — добавляем.', mst:['A-B'], cur:'A-B'},
   {cap:'A–C (1.20): добавляем — C присоединился.', mst:['A-B','A-C'], cur:'A-C'},
   {cap:'B–C (1.56): A, B, C уже связаны — вышел бы цикл, пропускаем.', mst:['A-B','A-C'], drop:['B-C'], cur:'B-C'},
@@ -56,10 +56,10 @@ const KRU = [
   {cap:'Готово: MST = {A–B, A–C, B–D}, суммарный вес 4.20. Отброшены B–C, A–D, C–D.', mst:['A-B','A-C','B-D'], drop:['B-C','A-D','C-D']},
 ];
 const PRIM = [
-  {cap:'Стартуем с вершины A — у неё самое лёгкое ребро. Дерево: {A}.', tree:['A']},
-  {cap:'Из A самое лёгкое ребро — A–B (1.00). Добавляем B. Дерево: {A, B}.', mst:['A-B'], tree:['A','B'], cur:'A-B'},
-  {cap:'Из {A, B} самое лёгкое наружу — A–C (1.20). Добавляем C. Дерево: {A, B, C}.', mst:['A-B','A-C'], tree:['A','B','C'], cur:'A-C'},
-  {cap:'Из {A, B, C} самое лёгкое наружу — B–D (2.00). Добавляем D. Все вершины в дереве — стоп.', mst:['A-B','A-C','B-D'], tree:['A','B','C','D'], cur:'B-D'},
+  {cap:'Стартуем с вершины A — у нее самое легкое ребро. Дерево: {A}.', tree:['A']},
+  {cap:'Из A самое легкое ребро — A–B (1.00). Добавляем B. Дерево: {A, B}.', mst:['A-B'], tree:['A','B'], cur:'A-B'},
+  {cap:'Из {A, B} самое легкое наружу — A–C (1.20). Добавляем C. Дерево: {A, B, C}.', mst:['A-B','A-C'], tree:['A','B','C'], cur:'A-C'},
+  {cap:'Из {A, B, C} самое легкое наружу — B–D (2.00). Добавляем D. Все вершины в дереве — стоп.', mst:['A-B','A-C','B-D'], tree:['A','B','C','D'], cur:'B-D'},
   {cap:'Готово: MST = {A–B, A–C, B–D}, вес 4.20 — то же дерево, что и у Крускала.', mst:['A-B','A-C','B-D'], tree:['A','B','C','D'], drop:['B-C','A-D','C-D']},
 ];
 
@@ -82,7 +82,7 @@ const view = VIZ.mount(document.getElementById('c'), (ctx, W, H) => {
   const st = e => (s.mst&&s.mst.includes(e.k)) ? 'mst'
                 : ((s.drop&&s.drop.includes(e.k)) ? 'drop' : 'pending');
 
-  // --- рёбра ---
+  // --- ребра ---
   E.forEach(e => {
     const a=map(e.u), b=map(e.v), state=st(e), isCur = s.cur===e.k;
     if(isCur){ ctx.strokeStyle=css('--accent'); ctx.globalAlpha=0.35; ctx.lineWidth=8;

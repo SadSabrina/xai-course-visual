@@ -49,7 +49,7 @@ VIZ.mount(document.getElementById('c'), (ctx,W,H)=>{
     n.w=tw+2*ph; n.h=fs+2*pv; n.cx=px(n); n.cy=py(n);
   }
 
-  // рёбра
+  // ребра
   E.forEach(([a,b,lab])=>{
     const A=N[a], B=N[b];
     const x1=A.cx, y1=A.cy+A.h/2, x2=B.cx, y2=B.cy-B.h/2;
