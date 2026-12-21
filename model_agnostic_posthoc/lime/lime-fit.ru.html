@@ -52,10 +52,10 @@ const X1=6.0, X2=b(6.0)+0.4, HS=2.3, SIG=1.5, DOM=[0,10];
 // точки z в квадрате π_x — генерим один раз
 const Z = Array.from({length:60},()=>({ x1:X1+(Math.random()*2-1)*HS, x2:X2+(Math.random()*2-1)*HS }));
 const CAP = {
-  1:'π_x задаёт окрестность — квадрат вокруг x. Внутри будем «лепить» похожие точки z.',
+  1:'π<sub>x</sub> задает окрестность — квадрат вокруг x. Внутри будем «лепить» похожие точки z.',
   2:'Сэмплируем точки z в окрестности и прогоняем через модель f — каждая получает ответ (класс).',
-  3:'Взвешиваем по близости: π_x(z) = exp(−D(x,z)²/σ²). Ближе к x — тяжелее (крупнее и ярче).',
-  4:'Обучаем простую g: минимизируем взвешенную MSE Σ π_x(z)·(f(z)−g(z))². g — прямая, повторяющая f рядом с x.',
+  3:'Взвешиваем по близости: π<sub>x</sub>(z) = exp(−D(x,z)²/σ²). Ближе к x — тяжелее (крупнее и ярче).',
+  4:'Обучаем простую g: минимизируем взвешенную MSE Σ π<sub>x</sub>(z)·(f(z)−g(z))². g — прямая, повторяющая f рядом с x.',
   5:'Наклон g показывает, какой признак влияет сильнее.',
 };
 let step=0;
@@ -65,8 +65,8 @@ const cap=document.getElementById('cap'), stepinfo=document.getElementById('step
 
 const view = VIZ.mount(document.getElementById('c'), (ctx,W,H)=>{
   ctx.clearRect(0,0,W,H);
-  const pad=Math.min(W,H)*0.09;
-  const L=pad,R=W-pad,T=pad*0.7,Bt=H-pad*1.1;
+  const pad=Math.min(W,H)*0.09, fsAxis=Math.max(10,Math.min(W,H)*0.024);
+  const L=Math.max(pad,18+fsAxis*1.3),R=W-pad,T=pad*0.7,Bt=H-pad*1.1;
   const xP=v=>L+(v-DOM[0])/(DOM[1]-DOM[0])*(R-L);
   const yP=v=>Bt-(v-DOM[0])/(DOM[1]-DOM[0])*(Bt-T);
   const green=css('--s2'), blue=css('--s1'), ink=css('--ink');
@@ -91,7 +91,8 @@ const view = VIZ.mount(document.getElementById('c'), (ctx,W,H)=>{
     ctx.strokeStyle=VIZ.alpha(green,0.75); ctx.lineWidth=1.8; ctx.setLineDash([5,5]);
     ctx.strokeRect(sx,sy,sw,sh); ctx.setLineDash([]);
     ctx.fillStyle=green; ctx.font=`700 ${Math.max(11,Math.min(W,H)*0.026)}px Manrope, system-ui, sans-serif`;
-    ctx.textAlign='left'; ctx.textBaseline='bottom'; ctx.fillText('π_x', sx+4, sy-3);
+    ctx.textAlign='left'; ctx.textBaseline='bottom'; ctx.fillText('π', sx+4, sy-3);
+    const wPi=ctx.measureText('π').width; ctx.font=`700 ${Math.max(9,Math.min(W,H)*0.02)}px Manrope, system-ui, sans-serif`; ctx.fillText('x', sx+4+wPi, sy);  // индекс x — ниже строки
   }
   // точки z
   if(step>=2){
@@ -123,15 +124,15 @@ const view = VIZ.mount(document.getElementById('c'), (ctx,W,H)=>{
   ctx.restore();
 
   // оси
-  ctx.fillStyle=css('--muted'); ctx.font=`500 ${Math.max(10,Math.min(W,H)*0.024)}px system-ui, sans-serif`;
+  ctx.fillStyle=css('--muted'); ctx.font=`500 ${fsAxis}px system-ui, sans-serif`;
   ctx.textAlign='center'; ctx.textBaseline='top'; ctx.fillText('признак 1',(L+R)/2,Bt+6);
   ctx.save(); ctx.translate(L-14,(T+Bt)/2); ctx.rotate(-Math.PI/2); ctx.textBaseline='bottom'; ctx.fillText('признак 2',0,0); ctx.restore();
   ctx.strokeStyle=css('--line'); ctx.lineWidth=1; ctx.strokeRect(L,T,R-L,Bt-T);
 });
 
 function render(){
-  stepinfo.textContent = step===0 ? 'нажми «Шаг ▶»' : `Шаг ${step} из 5`;
-  cap.textContent = step===0 ? 'Пошагово построим локальную модель g вокруг объекта x.' : CAP[step];
+  stepinfo.textContent = step===0 ? 'нажмите «Шаг ▶»' : `Шаг ${step} из 5`;
+  cap.innerHTML = step===0 ? 'Пошагово построим локальную модель g вокруг объекта x.' : CAP[step];
   // важности при шаге 5
   if(step>=5){ imp.classList.add('on');
     const m=Math.abs(db(X1)); const w1=m/(m+1), w2=1/(m+1);

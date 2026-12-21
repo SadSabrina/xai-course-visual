@@ -11,7 +11,7 @@
 </head>
 <body class="viz" data-palette="vit">
   <div class="viz-head">
-    <p>Активации ViT — список (197, D). Чтобы применить Grad-CAM, список сворачивают обратно в пространственную сетку 14×14, как у свёрточного слоя.</p>
+    <p>Активации ViT — список (197, D). Чтобы применить Grad-CAM, список сворачивают обратно в пространственную сетку 14×14, как у сверточного слоя.</p>
   </div>
 
   <div class="ctrls">
@@ -38,9 +38,9 @@ const cap=document.getElementById('cap'), stepinfo=document.getElementById('step
 let step=0;
 const CAP={
   1:'Активации блока — (197, D): список из 197 токенов. Пространственной сетки на первый взгляд нет.',
-  2:'Отбрасываем [CLS] — у него нет места на картинке. Остаётся 196 патч-токенов.',
-  3:'reshape построчно: токен i идёт в строку ⌊i/14⌋ и столбец i mod 14. Список свернулся в сетку 14×14 — (14, 14, D).',
-  4:'transpose → (D, 14, 14): признак вперёд, как у свёрточного слоя. Дальше Grad-CAM работает без единого изменения.',
+  2:'Отбрасываем [CLS] — у него нет места на картинке. Остается 196 патч-токенов.',
+  3:'reshape построчно: токен i идет в строку ⌊i/14⌋ и столбец i mod 14. Список свернулся в сетку 14×14 — (14, 14, D).',
+  4:'transpose → (D, 14, 14): признак вперед, как у сверточного слоя. Дальше Grad-CAM работает без единого изменения.',
 };
 // цвет по индексу (row-major): светлее → насыщенный фиолетовый
 function idxFill(i){ return VIZ.alpha(css('--s1'), 0.14+0.80*(i/(NT-1))); }
@@ -110,11 +110,11 @@ const view=VIZ.mount(document.getElementById('c'),(ctx,W,H)=>{
     ctx.beginPath(); ctx.moveTo(mx,barY+barH+9); ctx.lineTo(gx+hc*c+c/2, gy+hr*c); ctx.stroke(); ctx.setLineDash([]);
     lab(ctx, gx+Sg+14, gy+hr*c+c/2, `токен ${HL} → (строка ${hr}, столбец ${hc})`, ink, fs*0.82,700,'left','middle');
     // подпись формы
-    lab(ctx, gx+Sg/2, gy+Sg+fs*1.3, step>=4?'(D, 14, 14) — как у свёрточного слоя':'(14, 14, D)', s2, fs*1.0,700,'center','alphabetic');
+    lab(ctx, gx+Sg/2, gy+Sg+fs*1.3, step>=4?'(D, 14, 14) — как у сверточного слоя':'(14, 14, D)', s2, fs*1.0,700,'center','alphabetic');
   }
 });
 function render(){
-  stepinfo.textContent = step===0 ? 'нажми «Шаг ▶»' : `шаг ${step} из 4`;
+  stepinfo.textContent = step===0 ? 'нажмите «Шаг ▶»' : `шаг ${step} из 4`;
   cap.textContent = step===0 ? 'Как список токенов ViT превращается в сетку для Grad-CAM.' : CAP[step];
   document.getElementById('next').disabled=(step>=4);
   view.redraw();

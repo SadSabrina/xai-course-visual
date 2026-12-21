@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Как растёт рецептивное поле</title>
+<title>Как растет рецептивное поле</title>
 <link rel="stylesheet" href="/xai-course-visual/assets/viz.css">
 <style>
   .ctrls{display:flex; gap:8px; align-items:center; margin-bottom:10px}
@@ -54,9 +54,9 @@ const cx=i=>ox+i*cell;
 let step=0;
 const CAP={
   0:'Это выходной нейрон глубокого слоя. Проследим, какую область входа он охватывает.',
-  1:'Слой 1: нейрон берёт окно 3×3 — девять соседей.',
+  1:'Слой 1: нейрон берет окно 3×3 — девять соседей.',
   2:'Слой 2: каждая из тех 9 клеток сама смотрела на свои 3×3.',
-  3:'Слой 3: ещё одно кольцо соседей — поле 7×7.',
+  3:'Слой 3: еще одно кольцо соседей — поле 7×7.',
 };
 function draw(){
   svg.textContent='';
@@ -70,7 +70,7 @@ function draw(){
   const k=step; // поле = (2k+1)
   // заливка поля + кольцо-прирост
   if(k>=1){
-    // всё поле
+    // все поле
     svg.appendChild(el('rect',{x:cx(C-k),y:cx(C-k),width:(2*k+1)*cell,height:(2*k+1)*cell,
       fill:`color-mix(in srgb,${coral} 16%,transparent)`}));
     // новое кольцо (клетки на расстоянии ровно k) — ярче
@@ -96,7 +96,7 @@ function draw(){
       fill:'none',stroke:ink,'stroke-width':2,'stroke-dasharray':'4 3'}));
     // подпись
     const tx=cx(C+2)+4, ty=cx(r-1)+cell;
-    const t1=el('text',{x:tx,y:ty,'font-family':'Manrope,system-ui','font-size':13,'font-weight':700,fill:ink}); t1.textContent='её 3×3 соседей'; svg.appendChild(t1);
+    const t1=el('text',{x:tx,y:ty,'font-family':'Manrope,system-ui','font-size':13,'font-weight':700,fill:ink}); t1.textContent='ее 3×3 соседей'; svg.appendChild(t1);
     const t2=el('text',{x:tx,y:ty+16,'font-family':'Manrope,system-ui','font-size':12.5,'font-weight':600,fill:ink2}); t2.textContent='тянут поле на +1'; svg.appendChild(t2);
   }
   // центральный нейрон
@@ -104,7 +104,7 @@ function draw(){
   svg.appendChild(el('rect',{x:cx(C),y:cx(C),width:cell,height:cell,fill:'none',stroke:'#fff','stroke-width':1.5}));
 }
 function render(){
-  document.getElementById('stepinfo').textContent = step===0 ? 'нажми «Шаг ▶»' : `слой ${step} · поле ${2*step+1}×${2*step+1}`;
+  document.getElementById('stepinfo').textContent = step===0 ? 'нажмите «Шаг ▶»' : `слой ${step} · поле ${2*step+1}×${2*step+1}`;
   document.getElementById('cap').textContent = CAP[step];
   document.querySelectorAll('.fld').forEach(f=>f.classList.toggle('off', (+f.dataset.l)>step));
   document.getElementById('next').disabled=(step>=3);

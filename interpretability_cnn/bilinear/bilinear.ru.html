@@ -119,8 +119,8 @@ const view=VIZ.mount(document.getElementById('c'),(ctx,W,H)=>{
   }
 });
 function render(){
-  stepinfo.textContent = step===0 ? 'нажми «Шаг ▶»' : `шаг ${step} из 4`;
-  cap.textContent = step===0 ? 'Разберём билинейную интерполяцию на одной ячейке.' : CAP[step];
+  stepinfo.textContent = step===0 ? 'нажмите «Шаг ▶»' : `шаг ${step} из 4`;
+  cap.textContent = step===0 ? 'Разберем билинейную интерполяцию на одной ячейке.' : CAP[step];
   document.getElementById('next').disabled=(step>=4);
   view.redraw();
 }

@@ -103,7 +103,7 @@ const view=VIZ.mount(document.getElementById('c'),(ctx,W,H)=>{
   const ox=W*0.63, oy=H*0.30;                        // выход
 
   // ---------- ВХОД: 3 плоскости R/G/B ----------
-  const kinds=['B','G','R'];                          // рисуем сзади вперёд
+  const kinds=['B','G','R'];                          // рисуем сзади вперед
   for(let k=2;k>=0;k--){ plane(ctx, ix+k*off, iy-k*off, S, kinds[2-k]); }
   // подписи каналов на выступающих углах
   label(ctx, ix+2*off+S+6, iy-2*off-6, 'B', '#2a6fc4', fs*0.8, 700,'left','bottom');
@@ -155,7 +155,7 @@ const CAP={
   2:'Окно на всю глубину — это ядро 3×3×3 = 27 весов. Оно вырезает 9 пикселей × 3 канала = 27 чисел.',
   3:'Ядро 1 (веса на R = [−1,0,1], на G,B — нули): по строкам 190, 198, 196 → 584 в карту 1.',
   4:'Ядро 2 (веса на B = 1/9, на R,G — нули): среднее по синему, 180/9 = 20 в карту 2.',
-  5:'Одна позиция — два числа. Пройдём по всем — две карты 32×32. 16 ядер → тензор 16×32×32, весов 16×3×3×3 = 432.',
+  5:'Одна позиция — два числа. Пройдем по всем — две карты 32×32. 16 ядер → тензор 16×32×32, весов 16×3×3×3 = 432.',
 };
 function miniGrid(data,cls){ return `<div class="mini ${cls||''}">`+data.flat().map(v=>`<span class="c">${v}</span>`).join('')+'</div>'; }
 function detHTML(){
@@ -169,7 +169,7 @@ function detHTML(){
   return '';
 }
 function render(){
-  stepinfo.textContent = step===1 ? 'нажми «Шаг ▶»' : `Шаг ${step} из 5`;
+  stepinfo.textContent = step===1 ? 'нажмите «Шаг ▶»' : `Шаг ${step} из 5`;
   det.innerHTML = detHTML();
   document.getElementById('next').disabled=(step>=5);
   view.redraw();
