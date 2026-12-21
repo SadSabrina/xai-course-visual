@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ступенчатое начало программы: верное и запрещенное сравнение</title>
+  <link rel="stylesheet" href="/xai-course-visual/assets/viz.css">
+  <style>
+.viz-fig svg .ax{stroke:var(--ink-2);stroke-width:1}
+.viz-fig svg .grid{stroke:var(--line);stroke-width:1}
+.viz-fig svg .tick{fill:var(--ink-2);font-size:var(--fs-small)}
+.viz-fig svg .lab{fill:var(--ink-2);font-size:var(--fs-label)}
+.viz-fig svg .ttl{fill:var(--ink);font-size:var(--fs-label);font-weight:600}
+.viz-fig svg .txt{fill:var(--ink);font-size:var(--fs-label)}
+.viz-fig svg .sm{fill:var(--ink-2);font-size:var(--fs-small)}
+.viz-fig svg .ln-s1{stroke:var(--s1);fill:none;stroke-width:2}
+.viz-fig svg .ln-s2{stroke:var(--s2);fill:none;stroke-width:2}
+.viz-fig svg .ln-mod{stroke:var(--mod-deep);fill:none;stroke-width:2}
+.viz-fig svg .ln-muted{stroke:var(--dot);fill:none;stroke-width:1.5}
+.viz-fig svg .ln-ink{stroke:var(--s3);fill:none;stroke-width:1.5}
+.viz-fig svg .dash{stroke-dasharray:6 5}
+.viz-fig svg .f-s1{fill:var(--s1)} .viz-fig svg .f-s2{fill:var(--s2)} .viz-fig svg .f-mod{fill:var(--mod-deep)}
+.viz-fig svg .f-muted{fill:var(--dot)} .viz-fig svg .f-ink{fill:var(--s3)}
+.viz-fig svg .f-s1-soft{fill:var(--s1);fill-opacity:.14} .viz-fig svg .f-s2-soft{fill:var(--s2);fill-opacity:.16}
+.viz-fig svg .f-mod-soft{fill:var(--mod-soft)} .viz-fig svg .f-surface{fill:var(--surface)}
+.viz-fig svg .ring{stroke:var(--surface);stroke-width:1.5}
+.viz-fig svg .box{fill:var(--surface);stroke:var(--frame);stroke-width:1}
+.viz-fig svg .box-mod{fill:var(--mod-soft);stroke:var(--mod-line);stroke-width:1}
+:root[data-theme="dark"] .viz-fig svg .box-mod{stroke:var(--mod-deep)}  /* в темной теме --mod-line почти не видна на темной карточке */
+.viz-fig svg .box-s1{fill:var(--s1);fill-opacity:.12;stroke:var(--s1);stroke-width:1.2}
+.viz-fig svg .box-s2{fill:var(--s2);fill-opacity:.14;stroke:var(--s2);stroke-width:1.2}
+.viz-fig svg .arrow{stroke:var(--ink-2);stroke-width:1.4;fill:none}
+.viz-fig svg .arrow-mod{stroke:var(--mod-deep);stroke-width:1.6;fill:none}
+.viz-fig svg .arrow-s2{stroke:var(--s2);stroke-width:1.6;fill:none}
+.viz-fig .viz-legend{margin-top:.6em}
+.viz-fig .viz-legend .swatch.s1{background:var(--s1)} .viz-fig .viz-legend .swatch.s2{background:var(--s2)}
+.viz-fig .viz-legend .swatch.mod{background:var(--mod-deep)} .viz-fig .viz-legend .swatch.muted{background:var(--dot)}
+.viz-fig .viz-legend .swatch.ink{background:var(--s3)}
+
+.viz-fig .panels{display:grid;gap:1.6em;grid-template-columns:repeat(auto-fit,minmax(min(100%,var(--col,19em)),1fr))}
+.viz-fig .panel{min-width:0}
+.viz-fig .panel h4{margin:0 0 .5em;font-size:var(--fs-body);font-weight:600;color:var(--ink)}
+.viz-fig .panel svg{margin:0 auto}
+.viz-fig .panel p,.viz-fig .foot{margin:.6em 0 0;color:var(--ink);line-height:1.45}
+.viz-fig .foot{color:var(--ink-2)}
+.viz-fig sub{font-size:.75em;line-height:0}
+.viz-fig svg .e{fill:none;stroke-width:1.6;stroke:var(--ink-2)}
+.viz-fig svg .e-s1{stroke:var(--s1);stroke-width:2.4} .viz-fig svg .e-s2{stroke:var(--s2);stroke-width:2.4}
+.viz-fig svg .e-off{stroke:var(--ink-2);stroke-opacity:.5;stroke-dasharray:4 4}
+.viz-fig svg .node{fill:var(--mod-soft);stroke:var(--mod-deep);stroke-width:1.2}
+.viz-fig svg .node-hid{fill:var(--surface);stroke:var(--ink-2);stroke-width:1.2;stroke-dasharray:4 3}
+.viz-fig svg .node-ctl{fill:var(--mod-soft);stroke:var(--mod-deep);stroke-width:2.6}
+.viz-fig svg .cross{stroke:var(--ink);stroke-width:2.4;stroke-linecap:round}
+.viz-fig svg .halo{paint-order:stroke;stroke:var(--surface);stroke-width:4;stroke-linejoin:round}
+.viz-fig .viz-legend .line{width:1.6em;height:0;border-top:2.4px solid var(--ink-2)}
+.viz-fig .viz-legend .line.s1{border-color:var(--s1)} .viz-fig .viz-legend .line.s2{border-color:var(--s2)}
+.viz-fig .viz-legend .line.off{border-top-style:dashed;border-top-width:1.6px;opacity:.6}
+.viz-fig .viz-legend .line.dash{border-top-style:dashed}
+.viz-fig .viz-legend .line.ink{border-top-style:dashed;border-color:var(--s3)}
+.viz-fig .viz-legend .mark{width:.95em;height:.95em;border-radius:50%;border:1.2px dashed var(--ink-2)}
+.viz-fig .viz-legend .mark.ctl{border:2.6px solid var(--mod-deep);background:var(--mod-soft);border-radius:.2em}
+@media (max-width:30em){  /* телефон: поля уже, мелкий текст холста крупнее, чтобы после сжатия он остался около 12 px */
+  .viz-fig{padding:1em}
+  .viz-fig svg .sm,.viz-fig svg .tick{font-size:var(--fs-label)}
+}
+
+.viz-fig svg .pt1{fill:var(--s1);fill-opacity:.55} .viz-fig svg .pt2{fill:var(--s2);fill-opacity:.7}
+.viz-fig svg .pt0{fill:var(--dot);fill-opacity:.9}
+.viz-fig svg .win{fill:var(--mod-soft)}
+.viz-fig svg .q{fill:none;stroke:var(--s1);stroke-width:1.4;stroke-dasharray:5 4}
+.viz-fig svg .fade{fill-opacity:.45}
+.viz-fig .rung{display:grid;grid-template-columns:2.2em 1fr;gap:.2em .8em;border:1px solid var(--mod-line);border-radius:var(--radius);
+  background:var(--mod-soft);padding:.9em 1em}
+.viz-fig .rung + .rung{margin-top:.5em}
+.viz-fig .rung .n{font-size:var(--fs-title);font-weight:600;color:var(--mod-ink);line-height:1.2}
+.viz-fig .rung b{font-weight:600;font-size:var(--fs-body)} .viz-fig .rung .f{color:var(--ink-2);margin-left:.6em;white-space:nowrap}
+.viz-fig .rung p{margin:.2em 0 0;grid-column:2}
+.viz-fig .r3{margin-left:12%} .viz-fig .r2{margin-left:6%}
+.viz-fig .formula{display:flex;flex-wrap:wrap;gap:.5em;align-items:center;justify-content:center;font-size:var(--fs-body);margin-top:1em}
+.viz-fig .chip1,.viz-fig .chip2{border-radius:6px;padding:.35em .6em;border:1.6px solid var(--s1)}
+.viz-fig .chip2{border-color:var(--s2)}
+.viz-fig .viz-tabs{margin:0 0 .8em;align-items:center}
+.viz-fig .viz-tab.active{background:var(--mod-deep);border-color:var(--mod-deep);color:var(--surface)}
+.viz-fig svg text{pointer-events:none} .viz-fig svg .pick{cursor:pointer}
+.viz-fig table.paths{border-collapse:collapse;width:100%;margin-top:.4em}
+.viz-fig table.paths td{padding:.4em .5em .4em 0;border-top:1px solid var(--line);vertical-align:top}
+.viz-fig .verdict{margin:.8em 0 0;padding:.6em .8em;border-radius:6px;background:var(--mod-soft);color:var(--ink)}
+
+.viz-fig .viz-row{flex-wrap:wrap;gap:.3em .8em;margin:0 0 .6em;color:var(--ink);font-size:var(--fs-body)}
+.viz-fig .viz-row input[type=range]{accent-color:var(--mod-ink);flex:1 1 7em;min-width:7em;max-width:24em}
+.viz-fig .viz-row output{font-weight:600;min-width:2.5em;font-variant-numeric:tabular-nums}
+.viz-fig .verdict{margin:.8em 0 0;padding:.6em .8em;border-radius:6px;background:var(--mod-soft);color:var(--ink);line-height:1.45}
+.viz-fig svg .out{opacity:.28}
+.viz-fig .duo .viz-row span{flex:0 1 19em}
+.viz-fig .viz-legend .line.muted{border-color:var(--dot)}
+
+.viz-fig svg .fit{stroke-width:3}
+.viz-fig .viz-legend .mark.dotk{background:var(--s1);border:0}
+
+.viz-fig svg .near{fill:var(--s2);fill-opacity:.9} .viz-fig svg .far{fill:var(--dot);fill-opacity:.55}
+.viz-fig svg .cell{stroke:var(--surface);stroke-width:2}
+.viz-fig svg .thick{stroke-width:3.4}
+.viz-fig .viz-tab.wide{margin-bottom:.6em}
+/* подпись в панели из трех колонок: на ширине 744 холст сжат до 0.85, на экране остается не меньше 12 px */
+.viz-fig svg .cap{fill:var(--ink-2);font-size:calc(var(--fs-label)*1.1)}
+.viz-fig svg .sm,.viz-fig svg .tick{font-size:var(--fs-label)}  /* на ширине 744 холсты этих страниц сжаты до 0.83–0.96: 12 px холста были бы 10–11.5 на экране */
+.viz-fig .panels:is([style*="14em"],[style*="15em"]) svg .ttl{font-size:calc(var(--fs-label)*1.1)}  /* буквы вершин в трех колонках */
+.viz-fig [data-g] svg .sm,.viz-fig [data-g] svg .tick{font-size:calc(var(--fs-label)*1.06)}
+.viz-fig svg .under{stroke:var(--surface);stroke-width:7}
+.viz-fig svg .med{stroke:var(--s3);stroke-width:3}
+.viz-fig .viz-legend .line.solid{border-color:var(--s3);border-top-width:3px}
+.viz-fig svg .cellt{fill:var(--ink);font-size:var(--fs-small)}
+.viz-fig .viz-legend .line.muted{border-color:var(--dot)}
+.viz-fig .viz-legend .mark.plain{border:1.2px solid var(--ink-2)}
+.viz-fig svg .empty{fill:var(--surface);stroke:var(--ink-2);stroke-width:1.2} .viz-fig .viz-legend .mark.sq{border:0;border-radius:.15em;background:var(--s2)}
+.viz-fig .say{margin:.4em 0 0;line-height:1.45}
+.viz-fig .way{border:1px solid var(--mod-line);border-radius:var(--radius);padding:.9em 1em;min-width:0}
+.viz-fig .way h4{margin:0 0 .5em;font-size:var(--fs-body);font-weight:600}
+.viz-fig .way p{margin:.5em 0 0;line-height:1.45}
+.viz-fig .way .chip1{display:inline-block;border-color:var(--mod-line);background:var(--mod-soft);font-weight:600}
+</style>
+</head>
+<!-- Сгенерировано scripts/figures/viz_03_causality.py платформы open-xai; правки — там. -->
+<body class="viz" data-palette="site">
+<div class="viz-fig">
+<div class="panels" style="--col:19em"><section class="panel"><h4>Верное сравнение: 2020 → 2022</h4><svg style="max-width:30.0em" viewBox="0 0 350 290" role="img" aria-label="Верное сравнение: 2020 → 2022. Группа 2021 года выросла на 6, а обе группы без программы — на 2. ATT(2021, 2022) = 6 − 2 = 4."><defs>
+  <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--ink-2)"/></marker>
+  <marker id="ah-mod" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--mod-deep)"/></marker>
+  <marker id="ah-s2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--s2)"/></marker>
+</defs><rect x="70.7" y="8.0" width="127.3" height="236.0" class="win"/><line x1="58.0" y1="209.0" x2="338.0" y2="209.0" class="grid"/><line x1="58.0" y1="121.6" x2="338.0" y2="121.6" class="grid"/><line x1="58.0" y1="34.2" x2="338.0" y2="34.2" class="grid"/><line x1="58.0" y1="244.0" x2="338.0" y2="244.0" class="ax"/><line x1="58.0" y1="8.0" x2="58.0" y2="244.0" class="ax"/><text x="70.7" y="261.0" text-anchor="middle" class="tick">2020</text><text x="134.4" y="261.0" text-anchor="middle" class="tick">2021</text><text x="198.0" y="261.0" text-anchor="middle" class="tick">2022</text><text x="261.6" y="261.0" text-anchor="middle" class="tick">2023</text><text x="325.3" y="261.0" text-anchor="middle" class="tick">2024</text><text x="51.0" y="213.0" text-anchor="end" class="tick">50</text><text x="51.0" y="125.6" text-anchor="end" class="tick">60</text><text x="51.0" y="38.2" text-anchor="end" class="tick">70</text><text x="198.0" y="282.0" text-anchor="middle" class="lab">Год</text><text transform="translate(14.0,126.0) rotate(-90)" text-anchor="middle" class="lab">Средний исход</text><polyline points="70.7,209.0 134.4,200.3 198.0,191.6 261.6,182.8 325.3,174.1" class="ln-s1"/><circle cx="70.7" cy="209.0" r="4.2" class="box-s1"/><circle cx="134.4" cy="200.3" r="4.2" class="box-s1"/><circle cx="198.0" cy="191.6" r="4.2" class="box-s1"/><circle cx="261.6" cy="182.8" r="4.2" class="box-s1"/><circle cx="325.3" cy="174.1" r="4.2" class="box-s1"/><polyline points="70.7,121.6 134.4,95.4 198.0,69.2 261.6,51.7 325.3,34.2" class="ln-s2"/><circle cx="70.7" cy="121.6" r="4.2" class="box-s2"/><circle cx="134.4" cy="95.4" r="4.2" class="f-s2 ring"/><circle cx="198.0" cy="69.2" r="4.2" class="f-s2 ring"/><circle cx="261.6" cy="51.7" r="4.2" class="f-s2 ring"/><circle cx="325.3" cy="34.2" r="4.2" class="f-s2 ring"/><polyline points="70.7,165.3 134.4,156.6 198.0,147.9 261.6,112.9 325.3,95.4" class="ln-s1"/><circle cx="70.7" cy="165.3" r="4.2" class="box-s1"/><circle cx="134.4" cy="156.6" r="4.2" class="box-s1"/><circle cx="198.0" cy="147.9" r="4.2" class="box-s1"/><circle cx="261.6" cy="112.9" r="4.2" class="f-s1 ring"/><circle cx="325.3" cy="95.4" r="4.2" class="f-s1 ring"/><text x="126.4" y="83.4" text-anchor="end" class="txt halo">с 2021</text><text x="255.6" y="102.9" text-anchor="end" class="txt halo">с 2023</text><text x="325.3" y="208.1" text-anchor="end" class="txt halo">без программы</text></svg><p>Группа 2021 года выросла на 6, а обе группы без программы — на 2. ATT(2021, 2022) = 6 − 2 = 4.</p></section><section class="panel"><h4>Запрещенное сравнение: 2022 → 2024</h4><svg style="max-width:30.0em" viewBox="0 0 350 290" role="img" aria-label="Запрещенное сравнение: 2022 → 2024. Группа 2023 года выросла на 6, группа 2021 года — на 4, но часть этих 4 — эффект программы. Выходит 6 − 4 = 2 вместо верных 6 − 2 = 4."><defs>
+  <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--ink-2)"/></marker>
+  <marker id="ah-mod" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--mod-deep)"/></marker>
+  <marker id="ah-s2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--s2)"/></marker>
+</defs><rect x="198.0" y="8.0" width="127.3" height="236.0" class="win"/><line x1="58.0" y1="209.0" x2="338.0" y2="209.0" class="grid"/><line x1="58.0" y1="121.6" x2="338.0" y2="121.6" class="grid"/><line x1="58.0" y1="34.2" x2="338.0" y2="34.2" class="grid"/><line x1="58.0" y1="244.0" x2="338.0" y2="244.0" class="ax"/><line x1="58.0" y1="8.0" x2="58.0" y2="244.0" class="ax"/><text x="70.7" y="261.0" text-anchor="middle" class="tick">2020</text><text x="134.4" y="261.0" text-anchor="middle" class="tick">2021</text><text x="198.0" y="261.0" text-anchor="middle" class="tick">2022</text><text x="261.6" y="261.0" text-anchor="middle" class="tick">2023</text><text x="325.3" y="261.0" text-anchor="middle" class="tick">2024</text><text x="51.0" y="213.0" text-anchor="end" class="tick">50</text><text x="51.0" y="125.6" text-anchor="end" class="tick">60</text><text x="51.0" y="38.2" text-anchor="end" class="tick">70</text><text x="198.0" y="282.0" text-anchor="middle" class="lab">Год</text><text transform="translate(14.0,126.0) rotate(-90)" text-anchor="middle" class="lab">Средний исход</text><polyline points="70.7,209.0 134.4,200.3 198.0,191.6 261.6,182.8 325.3,174.1" class="ln-muted"/><circle cx="70.7" cy="209.0" r="4.2" class="box"/><circle cx="134.4" cy="200.3" r="4.2" class="box"/><circle cx="198.0" cy="191.6" r="4.2" class="box"/><circle cx="261.6" cy="182.8" r="4.2" class="box"/><circle cx="325.3" cy="174.1" r="4.2" class="box"/><polyline points="70.7,121.6 134.4,95.4 198.0,69.2 261.6,51.7 325.3,34.2" class="ln-s1"/><circle cx="70.7" cy="121.6" r="4.2" class="box-s1"/><circle cx="134.4" cy="95.4" r="4.2" class="f-s1 ring"/><circle cx="198.0" cy="69.2" r="4.2" class="f-s1 ring"/><circle cx="261.6" cy="51.7" r="4.2" class="f-s1 ring"/><circle cx="325.3" cy="34.2" r="4.2" class="f-s1 ring"/><polyline points="70.7,165.3 134.4,156.6 198.0,147.9 261.6,112.9 325.3,95.4" class="ln-s2"/><circle cx="70.7" cy="165.3" r="4.2" class="box-s2"/><circle cx="134.4" cy="156.6" r="4.2" class="box-s2"/><circle cx="198.0" cy="147.9" r="4.2" class="box-s2"/><circle cx="261.6" cy="112.9" r="4.2" class="f-s2 ring"/><circle cx="325.3" cy="95.4" r="4.2" class="f-s2 ring"/><text x="126.4" y="83.4" text-anchor="end" class="txt halo">с 2021</text><text x="255.6" y="102.9" text-anchor="end" class="txt halo">с 2023</text><text x="325.3" y="208.1" text-anchor="end" class="txt halo">без программы</text></svg><p>Группа 2023 года выросла на 6, группа 2021 года — на 4, но часть этих 4 — эффект программы. Выходит 6 − 4 = 2 вместо верных 6 − 2 = 4.</p></section></div><div class="viz-legend"><span class="item"><span class="line s2"></span>чей эффект оценивают</span><span class="item"><span class="line s1"></span>с кем сравнивают</span><span class="item"><span class="line muted"></span>не участвует</span></div><p class="foot">Закрашенный кружок — программа уже идет, светлый — еще нет. Полоса — годы сравнения. Числа из таблицы шага.</p>
+</div>
+<script src="/xai-course-visual/assets/viz.js"></script>
+</body>
+</html>

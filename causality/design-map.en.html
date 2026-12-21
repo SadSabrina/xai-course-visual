@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Which design fits which situation</title>
+  <link rel="stylesheet" href="/xai-course-visual/assets/viz.css">
+  <style>
+.viz-fig svg .ax{stroke:var(--ink-2);stroke-width:1}
+.viz-fig svg .grid{stroke:var(--line);stroke-width:1}
+.viz-fig svg .tick{fill:var(--ink-2);font-size:var(--fs-small)}
+.viz-fig svg .lab{fill:var(--ink-2);font-size:var(--fs-label)}
+.viz-fig svg .ttl{fill:var(--ink);font-size:var(--fs-label);font-weight:600}
+.viz-fig svg .txt{fill:var(--ink);font-size:var(--fs-label)}
+.viz-fig svg .sm{fill:var(--ink-2);font-size:var(--fs-small)}
+.viz-fig svg .ln-s1{stroke:var(--s1);fill:none;stroke-width:2}
+.viz-fig svg .ln-s2{stroke:var(--s2);fill:none;stroke-width:2}
+.viz-fig svg .ln-mod{stroke:var(--mod-deep);fill:none;stroke-width:2}
+.viz-fig svg .ln-muted{stroke:var(--dot);fill:none;stroke-width:1.5}
+.viz-fig svg .ln-ink{stroke:var(--s3);fill:none;stroke-width:1.5}
+.viz-fig svg .dash{stroke-dasharray:6 5}
+.viz-fig svg .f-s1{fill:var(--s1)} .viz-fig svg .f-s2{fill:var(--s2)} .viz-fig svg .f-mod{fill:var(--mod-deep)}
+.viz-fig svg .f-muted{fill:var(--dot)} .viz-fig svg .f-ink{fill:var(--s3)}
+.viz-fig svg .f-s1-soft{fill:var(--s1);fill-opacity:.14} .viz-fig svg .f-s2-soft{fill:var(--s2);fill-opacity:.16}
+.viz-fig svg .f-mod-soft{fill:var(--mod-soft)} .viz-fig svg .f-surface{fill:var(--surface)}
+.viz-fig svg .ring{stroke:var(--surface);stroke-width:1.5}
+.viz-fig svg .box{fill:var(--surface);stroke:var(--frame);stroke-width:1}
+.viz-fig svg .box-mod{fill:var(--mod-soft);stroke:var(--mod-line);stroke-width:1}
+:root[data-theme="dark"] .viz-fig svg .box-mod{stroke:var(--mod-deep)}  /* в темной теме --mod-line почти не видна на темной карточке */
+.viz-fig svg .box-s1{fill:var(--s1);fill-opacity:.12;stroke:var(--s1);stroke-width:1.2}
+.viz-fig svg .box-s2{fill:var(--s2);fill-opacity:.14;stroke:var(--s2);stroke-width:1.2}
+.viz-fig svg .arrow{stroke:var(--ink-2);stroke-width:1.4;fill:none}
+.viz-fig svg .arrow-mod{stroke:var(--mod-deep);stroke-width:1.6;fill:none}
+.viz-fig svg .arrow-s2{stroke:var(--s2);stroke-width:1.6;fill:none}
+.viz-fig .viz-legend{margin-top:.6em}
+.viz-fig .viz-legend .swatch.s1{background:var(--s1)} .viz-fig .viz-legend .swatch.s2{background:var(--s2)}
+.viz-fig .viz-legend .swatch.mod{background:var(--mod-deep)} .viz-fig .viz-legend .swatch.muted{background:var(--dot)}
+.viz-fig .viz-legend .swatch.ink{background:var(--s3)}
+
+.viz-fig .panels{display:grid;gap:1.6em;grid-template-columns:repeat(auto-fit,minmax(min(100%,var(--col,19em)),1fr))}
+.viz-fig .panel{min-width:0}
+.viz-fig .panel h4{margin:0 0 .5em;font-size:var(--fs-body);font-weight:600;color:var(--ink)}
+.viz-fig .panel svg{margin:0 auto}
+.viz-fig .panel p,.viz-fig .foot{margin:.6em 0 0;color:var(--ink);line-height:1.45}
+.viz-fig .foot{color:var(--ink-2)}
+.viz-fig sub{font-size:.75em;line-height:0}
+.viz-fig svg .e{fill:none;stroke-width:1.6;stroke:var(--ink-2)}
+.viz-fig svg .e-s1{stroke:var(--s1);stroke-width:2.4} .viz-fig svg .e-s2{stroke:var(--s2);stroke-width:2.4}
+.viz-fig svg .e-off{stroke:var(--ink-2);stroke-opacity:.5;stroke-dasharray:4 4}
+.viz-fig svg .node{fill:var(--mod-soft);stroke:var(--mod-deep);stroke-width:1.2}
+.viz-fig svg .node-hid{fill:var(--surface);stroke:var(--ink-2);stroke-width:1.2;stroke-dasharray:4 3}
+.viz-fig svg .node-ctl{fill:var(--mod-soft);stroke:var(--mod-deep);stroke-width:2.6}
+.viz-fig svg .cross{stroke:var(--ink);stroke-width:2.4;stroke-linecap:round}
+.viz-fig svg .halo{paint-order:stroke;stroke:var(--surface);stroke-width:4;stroke-linejoin:round}
+.viz-fig .viz-legend .line{width:1.6em;height:0;border-top:2.4px solid var(--ink-2)}
+.viz-fig .viz-legend .line.s1{border-color:var(--s1)} .viz-fig .viz-legend .line.s2{border-color:var(--s2)}
+.viz-fig .viz-legend .line.off{border-top-style:dashed;border-top-width:1.6px;opacity:.6}
+.viz-fig .viz-legend .line.dash{border-top-style:dashed}
+.viz-fig .viz-legend .line.ink{border-top-style:dashed;border-color:var(--s3)}
+.viz-fig .viz-legend .mark{width:.95em;height:.95em;border-radius:50%;border:1.2px dashed var(--ink-2)}
+.viz-fig .viz-legend .mark.ctl{border:2.6px solid var(--mod-deep);background:var(--mod-soft);border-radius:.2em}
+@media (max-width:30em){  /* телефон: поля уже, мелкий текст холста крупнее, чтобы после сжатия он остался около 12 px */
+  .viz-fig{padding:1em}
+  .viz-fig svg .sm,.viz-fig svg .tick{font-size:var(--fs-label)}
+}
+
+.viz-fig svg .pt1{fill:var(--s1);fill-opacity:.55} .viz-fig svg .pt2{fill:var(--s2);fill-opacity:.7}
+.viz-fig svg .pt0{fill:var(--dot);fill-opacity:.9}
+.viz-fig svg .win{fill:var(--mod-soft)}
+.viz-fig svg .q{fill:none;stroke:var(--s1);stroke-width:1.4;stroke-dasharray:5 4}
+.viz-fig svg .fade{fill-opacity:.45}
+.viz-fig .rung{display:grid;grid-template-columns:2.2em 1fr;gap:.2em .8em;border:1px solid var(--mod-line);border-radius:var(--radius);
+  background:var(--mod-soft);padding:.9em 1em}
+.viz-fig .rung + .rung{margin-top:.5em}
+.viz-fig .rung .n{font-size:var(--fs-title);font-weight:600;color:var(--mod-ink);line-height:1.2}
+.viz-fig .rung b{font-weight:600;font-size:var(--fs-body)} .viz-fig .rung .f{color:var(--ink-2);margin-left:.6em;white-space:nowrap}
+.viz-fig .rung p{margin:.2em 0 0;grid-column:2}
+.viz-fig .r3{margin-left:12%} .viz-fig .r2{margin-left:6%}
+.viz-fig .formula{display:flex;flex-wrap:wrap;gap:.5em;align-items:center;justify-content:center;font-size:var(--fs-body);margin-top:1em}
+.viz-fig .chip1,.viz-fig .chip2{border-radius:6px;padding:.35em .6em;border:1.6px solid var(--s1)}
+.viz-fig .chip2{border-color:var(--s2)}
+.viz-fig .viz-tabs{margin:0 0 .8em;align-items:center}
+.viz-fig .viz-tab.active{background:var(--mod-deep);border-color:var(--mod-deep);color:var(--surface)}
+.viz-fig svg text{pointer-events:none} .viz-fig svg .pick{cursor:pointer}
+.viz-fig table.paths{border-collapse:collapse;width:100%;margin-top:.4em}
+.viz-fig table.paths td{padding:.4em .5em .4em 0;border-top:1px solid var(--line);vertical-align:top}
+.viz-fig .verdict{margin:.8em 0 0;padding:.6em .8em;border-radius:6px;background:var(--mod-soft);color:var(--ink)}
+
+.viz-fig .viz-row{flex-wrap:wrap;gap:.3em .8em;margin:0 0 .6em;color:var(--ink);font-size:var(--fs-body)}
+.viz-fig .viz-row input[type=range]{accent-color:var(--mod-ink);flex:1 1 7em;min-width:7em;max-width:24em}
+.viz-fig .viz-row output{font-weight:600;min-width:2.5em;font-variant-numeric:tabular-nums}
+.viz-fig .verdict{margin:.8em 0 0;padding:.6em .8em;border-radius:6px;background:var(--mod-soft);color:var(--ink);line-height:1.45}
+.viz-fig svg .out{opacity:.28}
+.viz-fig .duo .viz-row span{flex:0 1 19em}
+.viz-fig .viz-legend .line.muted{border-color:var(--dot)}
+
+.viz-fig svg .fit{stroke-width:3}
+.viz-fig .viz-legend .mark.dotk{background:var(--s1);border:0}
+
+.viz-fig svg .near{fill:var(--s2);fill-opacity:.9} .viz-fig svg .far{fill:var(--dot);fill-opacity:.55}
+.viz-fig svg .cell{stroke:var(--surface);stroke-width:2}
+.viz-fig svg .thick{stroke-width:3.4}
+.viz-fig .viz-tab.wide{margin-bottom:.6em}
+/* подпись в панели из трех колонок: на ширине 744 холст сжат до 0.85, на экране остается не меньше 12 px */
+.viz-fig svg .cap{fill:var(--ink-2);font-size:calc(var(--fs-label)*1.1)}
+.viz-fig svg .sm,.viz-fig svg .tick{font-size:var(--fs-label)}  /* на ширине 744 холсты этих страниц сжаты до 0.83–0.96: 12 px холста были бы 10–11.5 на экране */
+.viz-fig .panels:is([style*="14em"],[style*="15em"]) svg .ttl{font-size:calc(var(--fs-label)*1.1)}  /* буквы вершин в трех колонках */
+.viz-fig [data-g] svg .sm,.viz-fig [data-g] svg .tick{font-size:calc(var(--fs-label)*1.06)}
+.viz-fig svg .under{stroke:var(--surface);stroke-width:7}
+.viz-fig svg .med{stroke:var(--s3);stroke-width:3}
+.viz-fig .viz-legend .line.solid{border-color:var(--s3);border-top-width:3px}
+.viz-fig svg .cellt{fill:var(--ink);font-size:var(--fs-small)}
+.viz-fig .viz-legend .line.muted{border-color:var(--dot)}
+.viz-fig .viz-legend .mark.plain{border:1.2px solid var(--ink-2)}
+.viz-fig svg .empty{fill:var(--surface);stroke:var(--ink-2);stroke-width:1.2} .viz-fig .viz-legend .mark.sq{border:0;border-radius:.15em;background:var(--s2)}
+.viz-fig .say{margin:.4em 0 0;line-height:1.45}
+.viz-fig .way{border:1px solid var(--mod-line);border-radius:var(--radius);padding:.9em 1em;min-width:0}
+.viz-fig .way h4{margin:0 0 .5em;font-size:var(--fs-body);font-weight:600}
+.viz-fig .way p{margin:.5em 0 0;line-height:1.45}
+.viz-fig .way .chip1{display:inline-block;border-color:var(--mod-line);background:var(--mod-soft);font-weight:600}
+</style>
+</head>
+<!-- Сгенерировано scripts/figures/viz_03_causality.py платформы open-xai; правки — там. -->
+<body class="viz" data-palette="site">
+<div class="viz-fig">
+<div class="panels" style="--col:14em"><section class="way"><h4>DiD</h4><svg style="max-width:16em;margin:0" viewBox="0 0 220 104" role="img" aria-label="DiD"><defs>
+  <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--ink-2)"/></marker>
+  <marker id="ah-mod" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--mod-deep)"/></marker>
+  <marker id="ah-s2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--s2)"/></marker>
+</defs><line x1="4.0" y1="99.0" x2="216.0" y2="99.0" class="ax"/><line x1="110.0" y1="4.0" x2="110.0" y2="99.0" class="ln-ink dash"/><polyline points="8.0,78.8 48.8,73.6 89.6,68.5 130.4,63.3 171.2,58.2 212.0,53.0" class="ln-s1"/><polyline points="8.0,61.6 48.8,56.4 89.6,51.3 130.4,30.6 171.2,25.5 212.0,20.3" class="ln-s2"/></svg><p>Two groups, one start date. The trends are parallel before the start.</p></section><section class="way"><h4>Staggered DiD</h4><svg style="max-width:16em;margin:0" viewBox="0 0 220 104" role="img" aria-label="Staggered DiD"><defs>
+  <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--ink-2)"/></marker>
+  <marker id="ah-mod" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--mod-deep)"/></marker>
+  <marker id="ah-s2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--s2)"/></marker>
+</defs><line x1="4.0" y1="99.0" x2="216.0" y2="99.0" class="ax"/><polyline points="8.0,78.8 48.8,73.6 89.6,68.5 130.4,63.3 171.2,58.2 212.0,53.0" class="ln-s1"/><polyline points="8.0,53.0 48.8,47.8 89.6,27.2 130.4,22.0 171.2,16.9 212.0,11.7" class="ln-s2"/><polyline points="8.0,65.9 48.8,60.7 89.6,55.6 130.4,50.4 171.2,29.8 212.0,24.6" class="ln-s2 dash"/></svg><p>Groups start at different times. ATT(g, t) is computed for each group and year.</p></section><section class="way"><h4>Synthetic control</h4><svg style="max-width:16em;margin:0" viewBox="0 0 220 104" role="img" aria-label="Synthetic control"><defs>
+  <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--ink-2)"/></marker>
+  <marker id="ah-mod" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--mod-deep)"/></marker>
+  <marker id="ah-s2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--s2)"/></marker>
+</defs><line x1="4.0" y1="99.0" x2="216.0" y2="99.0" class="ax"/><line x1="110.0" y1="4.0" x2="110.0" y2="99.0" class="ln-ink dash"/><polyline points="8.0,87.4 48.8,84.0 89.6,75.4 130.4,77.1 171.2,70.2 212.0,68.5" class="ln-muted"/><polyline points="8.0,53.0 48.8,46.1 89.6,47.8 130.4,36.7 171.2,37.5 212.0,30.6" class="ln-muted"/><polyline points="8.0,69.3 48.8,64.2 89.6,60.7 130.4,55.6 171.2,53.0 212.0,48.7" class="ln-s1 dash"/><polyline points="8.0,70.2 48.8,63.3 89.6,61.6 130.4,35.8 171.2,28.9 212.0,23.8" class="ln-s2"/></svg><p>One unit was treated. Its double is a weighted mix of the others.</p></section><section class="way"><h4>Synthetic DiD (SDID)</h4><svg style="max-width:16em;margin:0" viewBox="0 0 220 104" role="img" aria-label="SDID"><defs>
+  <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--ink-2)"/></marker>
+  <marker id="ah-mod" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--mod-deep)"/></marker>
+  <marker id="ah-s2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--s2)"/></marker>
+</defs><line x1="4.0" y1="99.0" x2="216.0" y2="99.0" class="ax"/><line x1="110.0" y1="4.0" x2="110.0" y2="99.0" class="ln-ink dash"/><polyline points="8.0,87.4 48.8,84.0 89.6,75.4 130.4,77.1 171.2,70.2 212.0,68.5" class="ln-muted"/><polyline points="8.0,78.8 48.8,66.8 89.6,65.0 130.4,52.1 171.2,47.8 212.0,39.2" class="ln-muted"/><polyline points="8.0,81.4 48.8,72.8 89.6,68.5 130.4,61.6 171.2,56.4 212.0,50.4" class="ln-s1 dash"/><polyline points="8.0,58.2 48.8,49.6 89.6,45.3 130.4,24.6 171.2,18.6 212.0,12.6" class="ln-s2"/></svg><p>The trends are not parallel, but there is a long history. Both units and periods are weighted.</p></section><section class="way"><h4>Regression discontinuity (RD)</h4><svg style="max-width:16em;margin:0" viewBox="0 0 220 104" role="img" aria-label="Points on both sides of the cutoff and a jump between the lines"><defs>
+  <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--ink-2)"/></marker>
+  <marker id="ah-mod" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--mod-deep)"/></marker>
+  <marker id="ah-s2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--s2)"/></marker>
+</defs><circle cx="12.1" cy="78.4" r="2.4" class="f-s1"/><circle cx="19.9" cy="79.2" r="2.4" class="f-s1"/><circle cx="27.7" cy="86.2" r="2.4" class="f-s1"/><circle cx="35.6" cy="80.4" r="2.4" class="f-s1"/><circle cx="43.4" cy="68.7" r="2.4" class="f-s1"/><circle cx="51.2" cy="74.8" r="2.4" class="f-s1"/><circle cx="59.1" cy="70.7" r="2.4" class="f-s1"/><circle cx="66.9" cy="72.8" r="2.4" class="f-s1"/><circle cx="74.7" cy="63.6" r="2.4" class="f-s1"/><circle cx="82.6" cy="70.7" r="2.4" class="f-s1"/><circle cx="90.4" cy="69.3" r="2.4" class="f-s1"/><circle cx="98.2" cy="74.0" r="2.4" class="f-s1"/><circle cx="106.1" cy="67.1" r="2.4" class="f-s1"/><circle cx="113.9" cy="42.6" r="2.4" class="f-s2"/><circle cx="121.8" cy="32.3" r="2.4" class="f-s2"/><circle cx="129.6" cy="47.9" r="2.4" class="f-s2"/><circle cx="137.4" cy="27.8" r="2.4" class="f-s2"/><circle cx="145.3" cy="40.1" r="2.4" class="f-s2"/><circle cx="153.1" cy="32.3" r="2.4" class="f-s2"/><circle cx="160.9" cy="28.6" r="2.4" class="f-s2"/><circle cx="168.8" cy="28.3" r="2.4" class="f-s2"/><circle cx="176.6" cy="26.9" r="2.4" class="f-s2"/><circle cx="184.4" cy="30.3" r="2.4" class="f-s2"/><circle cx="192.3" cy="26.8" r="2.4" class="f-s2"/><circle cx="200.1" cy="32.7" r="2.4" class="f-s2"/><circle cx="207.9" cy="16.4" r="2.4" class="f-s2"/><line x1="4.0" y1="99.0" x2="216.0" y2="99.0" class="ax"/><line x1="110.0" y1="4.0" x2="110.0" y2="99.0" class="ln-ink dash"/><line x1="8.0" y1="82.0" x2="110.0" y2="65.0" class="ln-s1"/><line x1="110.0" y1="41.0" x2="212.0" y2="24.0" class="ln-s2"/></svg><p>Treatment is assigned by a cutoff. Objects on both sides of it are compared.</p></section></div><div class="viz-legend"><span class="item"><span class="line s2"></span>treated</span><span class="item"><span class="line s1"></span>control group</span><span class="item"><span class="line s1 dash"></span>weighted double</span><span class="item"><span class="line muted"></span>individual control units</span><span class="item"><span class="line ink"></span>start of treatment or cutoff</span></div><p class="foot">The sketches are schematic. In the SDID card the double runs parallel to the treated unit, not on top of it: the method allows a constant gap in levels.</p>
+</div>
+<script src="/xai-course-visual/assets/viz.js"></script>
+</body>
+</html>
