@@ -58,13 +58,17 @@
 .ot thead th{background:var(--mod-soft);color:var(--mod-ink);font-weight:600}
 .ot tbody th{font-weight:600;white-space:nowrap}
 .ot small{display:block;font-weight:400;color:var(--ink-2);font-size:var(--fs-small)}
-@media (max-width:35em){.tx-cols,.tx-sub{grid-template-columns:1fr}.ax{grid-template-columns:1fr}.ot tbody th{white-space:normal}}
+@media (max-width:35em){.tx-cols,.tx-sub{grid-template-columns:1fr}.ax{grid-template-columns:1fr}.ot tbody th{white-space:normal}
+/* ИЗМЕНЕНО 21.12.2026 (helper): на телефоне три столбца не помещались — строка таблицы становится блоком, а
+   «Локально» и «Глобально» стоят над своей ячейкой */
+.ot thead{display:none}.ot tr,.ot tbody th,.ot td{display:block}.ot tbody th{background:var(--mod-soft);color:var(--mod-ink)}
+.ot td::before{content:attr(data-col);display:block;color:var(--ink-2);font-size:var(--fs-small)}}
 </style>
 </head>
 <!-- Сгенерировано scripts/figures/viz_01_schemes.py платформы open-xai; правки — там. -->
 <body class="viz" data-palette="site">
 <div class="viz-fig">
-<table class="ot"><thead><tr><th>Method output</th><th>Local<small>about one object</small></th><th>Global<small>about the whole model</small></th></tr></thead><tbody><tr><th>A number<small>a feature summary statistic</small></th><td>SHAP values for a single object; LIME weights</td><td>Permutation Importance; Friedman&#x27;s H-statistic</td></tr><tr><th>A visualization<small>response curve as the feature changes</small></th><td>ICE curve; saliency map; Grad-CAM</td><td>PDP; ALE</td></tr><tr><th>A surrogate model<small>a simple model on top of the black box</small></th><td>LIME&#x27;s local surrogate around the object</td><td>a tree fitted on the model&#x27;s predictions</td></tr><tr><th>A data point<small>an example, not a number</small></th><td>a counterfactual example: what to change to turn a refusal into an approval</td><td>dataset prototypes and criticisms; ProtoPNet</td></tr></tbody></table>
+<table class="ot"><thead><tr><th>Method output</th><th>Local<small>about one object</small></th><th>Global<small>about the whole model</small></th></tr></thead><tbody><tr><th>A number<small>a feature summary statistic</small></th><td data-col="Local">SHAP values for a single object; LIME weights</td><td data-col="Global">Permutation Importance; Friedman&#x27;s H-statistic</td></tr><tr><th>A visualization<small>response curve as the feature changes</small></th><td data-col="Local">ICE curve; saliency map; Grad-CAM</td><td data-col="Global">PDP; ALE</td></tr><tr><th>A surrogate model<small>a simple model on top of the black box</small></th><td data-col="Local">LIME&#x27;s local surrogate around the object</td><td data-col="Global">a tree fitted on the model&#x27;s predictions</td></tr><tr><th>A data point<small>an example, not a number</small></th><td data-col="Local">a counterfactual example: what to change to turn a refusal into an approval</td><td data-col="Global">dataset prototypes and criticisms; ProtoPNet</td></tr></tbody></table>
 </div>
 <script src="/xai-course-visual/assets/viz.js"></script>
 </body>
