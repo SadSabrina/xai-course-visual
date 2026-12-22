@@ -105,5 +105,46 @@
 </defs><line x1="30.0" y1="60.0" x2="130.0" y2="35.0" class="ln-muted"/><line x1="130.0" y1="35.0" x2="230.0" y2="95.0" class="ln-muted"/><line x1="30.0" y1="60.0" x2="130.0" y2="95.0" class="ln-muted"/><line x1="30.0" y1="130.0" x2="130.0" y2="95.0" class="ln-muted"/><line x1="130.0" y1="95.0" x2="230.0" y2="95.0" class="ln-muted"/><line x1="30.0" y1="130.0" x2="130.0" y2="155.0" class="ln-muted"/><line x1="130.0" y1="155.0" x2="230.0" y2="95.0" class="ln-muted"/><circle cx="30.0" cy="60.0" r="17" class="f-surface"/><circle cx="30.0" cy="60.0" r="17" class="box-s2"/><text x="30.0" y="65.0" text-anchor="middle" class="ttl">0</text><circle cx="30.0" cy="130.0" r="17" class="f-surface"/><circle cx="30.0" cy="130.0" r="17" class="box-s1"/><text x="30.0" y="135.0" text-anchor="middle" class="ttl">1</text><circle cx="130.0" cy="35.0" r="17" class="f-surface"/><circle cx="130.0" cy="35.0" r="17" class="box-s2"/><text x="130.0" y="40.0" text-anchor="middle" class="ttl">0</text><circle cx="130.0" cy="95.0" r="17" class="f-surface"/><circle cx="130.0" cy="95.0" r="17" class="box-s1"/><circle cx="130" cy="95" r="22" class="ln-s1"/><text x="130.0" y="100.0" text-anchor="middle" class="ttl">3</text><circle cx="130.0" cy="155.0" r="17" class="f-surface"/><circle cx="130.0" cy="155.0" r="17" class="box-s1"/><text x="130.0" y="160.0" text-anchor="middle" class="ttl">1</text><circle cx="230.0" cy="95.0" r="17" class="f-surface"/><circle cx="230.0" cy="95.0" r="17" class="box-s2"/><text x="230.0" y="100.0" text-anchor="middle" class="ttl">5</text><text x="30.0" y="185.0" text-anchor="middle" class="sm">input</text><text x="230.0" y="128.0" text-anchor="middle" class="sm">output d</text></svg><p>The input is corrupted, one activation comes from the clean run. Restored r = (5 − 1) / (7 − 1) = 0.67.</p></section></div><div class="viz-legend"><span class="item"><span class="swatch s1"></span>value as in the clean run</span><span class="item"><span class="swatch s2"></span>value has changed</span></div>
 </div>
 <script src="/xai-course-visual/assets/viz.js"></script>
+<style>
+.viz-scroll{overflow-x:auto;overflow-y:hidden;max-width:100%;-webkit-overflow-scrolling:touch;
+  background:linear-gradient(to left,var(--surface) 30%,transparent) right/2.5em 100% no-repeat local,
+  radial-gradient(farthest-side at 100% 50%,color-mix(in srgb,var(--ink) 22%,transparent),transparent) right/.9em 100% no-repeat scroll}
+</style>
+<script>(() => {
+  const MIN = 9, fig = document.querySelector('.viz-fig') || document.body;
+  const low = s => {
+    let m = Infinity;
+    for (const t of s.querySelectorAll('text')) {
+      const c = t.getScreenCTM();
+      if (c && t.textContent.trim()) m = Math.min(m, parseFloat(getComputedStyle(t).fontSize) * Math.hypot(c.a, c.b));
+    }
+    return m;
+  };
+  const fit = () => {
+    const all = [...fig.querySelectorAll('svg[viewBox]')].filter(s => !s.parentElement.closest('svg'));
+    for (const s of all) {  // ИЗМЕНЕНО 22.12.2026: возвращаем свои width и max-width svg (panel() ставит max-width), а не стираем их
+      if (!('w0' in s.dataset)) { s.dataset.w0 = s.style.width; s.dataset.mw0 = s.style.maxWidth; }
+      s.style.width = s.dataset.w0; s.style.maxWidth = s.dataset.mw0;
+    }
+    if (innerWidth >= 576) return;
+    for (let pass = 0; pass < 3; pass++) {  // несколько svg в одной сетке: после расширения раскладка сдвигается
+      for (const s of all) {
+        const w = s.getBoundingClientRect().width, m = low(s);
+        if (!(m < MIN) || !w) continue;
+        if (!s.parentElement.classList.contains('viz-scroll')) {
+          const box = document.createElement('div');
+          box.className = 'viz-scroll';
+          s.before(box);
+          box.append(s);
+        }
+        s.style.maxWidth = 'none';
+        s.style.width = Math.ceil(w * MIN / m) + 'px';
+      }
+    }
+  };
+  fit();
+  addEventListener('load', fit);  // после загрузки шрифтов и стилей раскладка бывает другой
+  addEventListener('resize', fit);
+})();</script>
 </body>
 </html>
