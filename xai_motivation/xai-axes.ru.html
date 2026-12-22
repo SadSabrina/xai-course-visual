@@ -36,6 +36,7 @@
 .viz-fig .viz-legend .swatch.s1{background:var(--s1)} .viz-fig .viz-legend .swatch.s2{background:var(--s2)}
 .viz-fig .viz-legend .swatch.mod{background:var(--mod-deep)} .viz-fig .viz-legend .swatch.muted{background:var(--dot)}
 .viz-fig .viz-legend .swatch.ink{background:var(--s3)}
+.viz-fig .viz-scroll{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch}
 
 .tx-root{justify-self:center;font-weight:600;padding:0.571em 1.286em;border:0.071em solid var(--frame);border-radius:var(--radius)}
 .tx{display:grid;gap:1.286em;justify-items:stretch}
@@ -58,7 +59,9 @@
 .ot thead th{background:var(--mod-soft);color:var(--mod-ink);font-weight:600}
 .ot tbody th{font-weight:600;white-space:nowrap}
 .ot small{display:block;font-weight:400;color:var(--ink-2);font-size:var(--fs-small)}
+.viz-fig svg.venn-narrow{display:none}  /* ДОБАВЛЕНО 22.12.2026 (helper): узкая диаграмма Венна, см. venn() */
 @media (max-width:35em){.tx-cols,.tx-sub{grid-template-columns:1fr}.ax{grid-template-columns:1fr}.ot tbody th{white-space:normal}
+.viz-fig svg.venn-wide{display:none}.viz-fig svg.venn-narrow{display:block;max-width:24em;margin:0 auto}
 /* ИЗМЕНЕНО 21.12.2026 (helper): на телефоне три столбца не помещались — строка таблицы становится блоком, а
    «Локально» и «Глобально» стоят над своей ячейкой */
 .ot thead{display:none}.ot tr,.ot tbody th,.ot td{display:block}.ot tbody th{background:var(--mod-soft);color:var(--mod-ink)}
@@ -71,5 +74,33 @@
 <div class="ax"><div class="ax-name">Этап</div><div class="ax-line"><div class="ax-pole l"><i></i><span>ante-hoc<small>свойство модели</small></span></div><hr><div class="ax-pole r"><i></i><span>post-hoc<small>поверх обученной</small></span></div></div><div class="ax-name">Применимость</div><div class="ax-line"><div class="ax-pole l"><i></i><span>model-specific<small>только к своему классу</small></span></div><hr><div class="ax-pole r"><i></i><span>model-agnostic<small>к любой модели</small></span></div></div><div class="ax-name">Выход</div><div class="ax-line"><div class="ax-pole l"><i></i><span>число · график<small>суррогатная модель</small></span></div><hr><div class="ax-pole r"><i></i><span>точка данных</span></div></div><div class="ax-name">Объем данных</div><div class="ax-line"><div class="ax-pole l"><i></i><span>локально<small>один объект</small></span></div><hr><div class="ax-pole r"><i></i><span>глобально<small>вся выборка</small></span></div></div><div class="ax-name">Назначение</div><div class="ax-line"><div class="ax-pole l"><i></i><span>justify · control</span></div><hr><div class="ax-pole r"><i></i><span>discover · improve</span></div></div><div class="ax-name">Тип данных</div><div class="ax-line"><div class="ax-pole l"><i></i><span>таблицы · текст</span></div><hr><div class="ax-pole r"><i></i><span>изображения · графы</span></div></div></div>
 </div>
 <script src="/xai-course-visual/assets/viz.js"></script>
+<script>(() => {
+  const MIN = 9, fig = document.querySelector('.viz-fig');
+  const fit = () => {
+    for (const s of fig.querySelectorAll('svg[viewBox]')) {
+      if (s.parentElement.closest('svg')) continue;
+      s.style.width = s.style.maxWidth = '';
+      if (innerWidth >= 576) continue;
+      const w = s.getBoundingClientRect().width;
+      let low = Infinity;
+      for (const t of s.querySelectorAll('text')) {
+        const m = t.getScreenCTM();
+        if (!m || !t.textContent.trim()) continue;
+        low = Math.min(low, parseFloat(getComputedStyle(t).fontSize) * Math.hypot(m.a, m.b));
+      }
+      if (!(low < MIN) || !w) continue;
+      if (!s.parentElement.classList.contains('viz-scroll')) {
+        const box = document.createElement('div');
+        box.className = 'viz-scroll';
+        s.before(box);
+        box.append(s);
+      }
+      s.style.maxWidth = 'none';
+      s.style.width = Math.ceil(w * MIN / low) + 'px';
+    }
+  };
+  fit();
+  addEventListener('resize', fit);
+})();</script>
 </body>
 </html>

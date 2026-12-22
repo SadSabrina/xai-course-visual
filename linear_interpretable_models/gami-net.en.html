@@ -36,6 +36,7 @@
 .viz-fig .viz-legend .swatch.s1{background:var(--s1)} .viz-fig .viz-legend .swatch.s2{background:var(--s2)}
 .viz-fig .viz-legend .swatch.mod{background:var(--mod-deep)} .viz-fig .viz-legend .swatch.muted{background:var(--dot)}
 .viz-fig .viz-legend .swatch.ink{background:var(--s3)}
+.viz-fig .viz-scroll{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch}
 
 .viz-fig svg text{font-variant-ligatures:none;white-space:pre}
 .viz-fig svg.ch text.sm,.viz-fig svg.ch text.txt{paint-order:stroke;stroke:var(--surface);stroke-width:3;stroke-linejoin:round}
@@ -70,5 +71,33 @@
 </defs><text x="46.5" y="40.0" text-anchor="middle" class="ttl">Features</text><rect x="19.1" y="41.6" width="54.7" height="31.7" rx="8" class="box"/><text x="46.5" y="62.4" text-anchor="middle" class="txt">x₁</text><rect x="19.1" y="84.2" width="54.7" height="31.7" rx="8" class="box"/><text x="46.5" y="105.1" text-anchor="middle" class="txt">x₂</text><rect x="19.1" y="126.9" width="54.7" height="31.7" rx="8" class="box"/><text x="46.5" y="147.8" text-anchor="middle" class="txt">…</text><rect x="19.1" y="169.6" width="54.7" height="31.7" rx="8" class="box"/><text x="46.5" y="190.4" text-anchor="middle" class="txt">x<tspan style="baseline-shift:-0.22em;font-size:80%">p</tspan></text><text x="303.6" y="20.3" text-anchor="middle" class="ttl">Main effect subnetworks</text><text x="303.6" y="41.1" text-anchor="middle" class="sm">one per feature j ∈ S₁</text><rect x="139.5" y="55.8" width="112.1" height="36.1" rx="8" class="box-mod"/><text x="195.3" y="78.8" text-anchor="middle" class="txt">h₁(x₁)</text><rect x="265.3" y="55.8" width="112.1" height="36.1" rx="8" class="box-mod"/><text x="321.1" y="78.8" text-anchor="middle" class="txt">h₂(x₂)</text><rect x="391.1" y="55.8" width="112.1" height="36.1" rx="8" class="box-mod"/><text x="446.9" y="78.8" text-anchor="middle" class="txt">…</text><line x1="79.3" y1="151.0" x2="134.0" y2="73.8" class="arrow-mod" marker-end="url(#ah-mod)"/><path d="M507.6,73.8 Q523.5,87.2 523.5,100.6" class="arrow-mod" marker-end="url(#ah-mod)"/><text x="303.6" y="163.6" text-anchor="middle" class="ttl">Interaction subnetworks</text><text x="303.6" y="184.4" text-anchor="middle" class="sm">one per pair (j, k) ∈ S₂</text><rect x="139.5" y="199.1" width="112.1" height="36.1" rx="8" class="box-mod"/><text x="195.3" y="222.2" text-anchor="middle" class="txt">f₁₂(x₁, x₂)</text><rect x="265.3" y="199.1" width="112.1" height="36.1" rx="8" class="box-mod"/><text x="321.1" y="222.2" text-anchor="middle" class="txt">f<tspan style="baseline-shift:-0.22em;font-size:80%">2p</tspan>(x₂, x<tspan style="baseline-shift:-0.22em;font-size:80%">p</tspan>)</text><rect x="391.1" y="199.1" width="112.1" height="36.1" rx="8" class="box-mod"/><text x="446.9" y="222.2" text-anchor="middle" class="txt">…</text><line x1="79.3" y1="151.0" x2="134.0" y2="217.2" class="arrow-mod" marker-end="url(#ah-mod)"/><path d="M507.6,217.2 Q523.5,197.9 523.5,118.7" class="arrow-mod" marker-end="url(#ah-mod)"/><rect x="527.9" y="76.0" width="128.5" height="42.7" rx="8" class="box-mod"/><text x="592.4" y="98.5" text-anchor="middle" class="ttl">Sum</text><text x="592.4" y="113.4" text-anchor="middle" class="sm">μ + Σ</text><rect x="527.9" y="146.0" width="128.5" height="42.7" rx="8" class="box-mod"/><text x="592.4" y="168.6" text-anchor="middle" class="ttl">Link function</text><text x="592.4" y="183.4" text-anchor="middle" class="sm">g<tspan style="baseline-shift:0.4em;font-size:80%">−1</tspan>(·)</text><rect x="527.9" y="216.1" width="128.5" height="42.7" rx="8" class="box"/><text x="592.4" y="238.6" text-anchor="middle" class="ttl">Prediction</text><line x1="592.4" y1="123.1" x2="592.4" y2="145.0" class="arrow" marker-end="url(#ah)"/><line x1="592.4" y1="193.1" x2="592.4" y2="215.0" class="arrow" marker-end="url(#ah)"/><text x="372.0" y="300.3" text-anchor="middle" class="txt">g(𝔼[Y | X]) = μ + Σ<tspan style="baseline-shift:-0.22em;font-size:80%">j ∈ S₁</tspan> h<tspan style="baseline-shift:-0.22em;font-size:80%">j</tspan>(x<tspan style="baseline-shift:-0.22em;font-size:80%">j</tspan>) + Σ<tspan style="baseline-shift:-0.22em;font-size:80%">(j, k) ∈ S₂</tspan> f<tspan style="baseline-shift:-0.22em;font-size:80%">jk</tspan>(x<tspan style="baseline-shift:-0.22em;font-size:80%">j</tspan>, x<tspan style="baseline-shift:-0.22em;font-size:80%">k</tspan>)</text></svg>
 </div>
 <script src="/xai-course-visual/assets/viz.js"></script>
+<script>(() => {
+  const MIN = 9, fig = document.querySelector('.viz-fig');
+  const fit = () => {
+    for (const s of fig.querySelectorAll('svg[viewBox]')) {
+      if (s.parentElement.closest('svg')) continue;
+      s.style.width = s.style.maxWidth = '';
+      if (innerWidth >= 576) continue;
+      const w = s.getBoundingClientRect().width;
+      let low = Infinity;
+      for (const t of s.querySelectorAll('text')) {
+        const m = t.getScreenCTM();
+        if (!m || !t.textContent.trim()) continue;
+        low = Math.min(low, parseFloat(getComputedStyle(t).fontSize) * Math.hypot(m.a, m.b));
+      }
+      if (!(low < MIN) || !w) continue;
+      if (!s.parentElement.classList.contains('viz-scroll')) {
+        const box = document.createElement('div');
+        box.className = 'viz-scroll';
+        s.before(box);
+        box.append(s);
+      }
+      s.style.maxWidth = 'none';
+      s.style.width = Math.ceil(w * MIN / low) + 'px';
+    }
+  };
+  fit();
+  addEventListener('resize', fit);
+})();</script>
 </body>
 </html>

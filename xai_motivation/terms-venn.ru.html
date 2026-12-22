@@ -36,6 +36,7 @@
 .viz-fig .viz-legend .swatch.s1{background:var(--s1)} .viz-fig .viz-legend .swatch.s2{background:var(--s2)}
 .viz-fig .viz-legend .swatch.mod{background:var(--mod-deep)} .viz-fig .viz-legend .swatch.muted{background:var(--dot)}
 .viz-fig .viz-legend .swatch.ink{background:var(--s3)}
+.viz-fig .viz-scroll{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch}
 
 .tx-root{justify-self:center;font-weight:600;padding:0.571em 1.286em;border:0.071em solid var(--frame);border-radius:var(--radius)}
 .tx{display:grid;gap:1.286em;justify-items:stretch}
@@ -58,7 +59,9 @@
 .ot thead th{background:var(--mod-soft);color:var(--mod-ink);font-weight:600}
 .ot tbody th{font-weight:600;white-space:nowrap}
 .ot small{display:block;font-weight:400;color:var(--ink-2);font-size:var(--fs-small)}
+.viz-fig svg.venn-narrow{display:none}  /* ДОБАВЛЕНО 22.12.2026 (helper): узкая диаграмма Венна, см. venn() */
 @media (max-width:35em){.tx-cols,.tx-sub{grid-template-columns:1fr}.ax{grid-template-columns:1fr}.ot tbody th{white-space:normal}
+.viz-fig svg.venn-wide{display:none}.viz-fig svg.venn-narrow{display:block;max-width:24em;margin:0 auto}
 /* ИЗМЕНЕНО 21.12.2026 (helper): на телефоне три столбца не помещались — строка таблицы становится блоком, а
    «Локально» и «Глобально» стоят над своей ячейкой */
 .ot thead{display:none}.ot tr,.ot tbody th,.ot td{display:block}.ot tbody th{background:var(--mod-soft);color:var(--mod-ink)}
@@ -68,7 +71,7 @@
 <!-- Сгенерировано scripts/figures/viz_01_schemes.py платформы open-xai; правки — там. -->
 <body class="viz" data-palette="site">
 <div class="viz-fig">
-<svg viewBox="0 0 860 620" role="img" aria-label="Как соотносятся термины">
+<svg class="venn-wide" viewBox="0 0 860 620" role="img" aria-label="Как соотносятся термины">
   <ellipse cx="430" cy="310" rx="420" ry="300" style="fill:var(--mod-soft);stroke:var(--mod-line);stroke-width:1.5"/>
   <ellipse cx="430" cy="350" rx="340" ry="230" style="fill:var(--surface);stroke:var(--mod-deep);stroke-width:1.5;stroke-dasharray:6 6"/>
   <circle cx="355" cy="400" r="135" style="fill:var(--s1);fill-opacity:.12;stroke:var(--s1);stroke-width:1.8"/>
@@ -80,8 +83,48 @@
   <text x="300" y="405" text-anchor="middle" class="b" style="font-size:var(--fs-body)">Interpretability</text>
   <text x="560" y="405" text-anchor="middle" class="b" style="font-size:var(--fs-body)">Explainability</text>
   <text x="430" y="396" text-anchor="middle" class="" style="font-size:var(--fs-small)">часть авторов</text><text x="430" y="413" text-anchor="middle" class="" style="font-size:var(--fs-small)">отождествляет</text>
+</svg><svg class="venn-narrow" viewBox="0 0 340 584" role="img" aria-label="Как соотносятся термины">
+  <ellipse cx="170" cy="292" rx="168" ry="288" style="fill:var(--mod-soft);stroke:var(--mod-line);stroke-width:1.5"/>
+  <ellipse cx="170" cy="345" rx="150" ry="210" style="fill:var(--surface);stroke:var(--mod-deep);stroke-width:1.5;stroke-dasharray:6 6"/>
+  <circle cx="170" cy="310" r="82" style="fill:var(--s1);fill-opacity:.12;stroke:var(--s1);stroke-width:1.8"/>
+  <circle cx="170" cy="420" r="82" style="fill:var(--s2);fill-opacity:.14;stroke:var(--s2);stroke-width:1.8"/>
+  <text x="170" y="52" text-anchor="middle" class="b t-mod" style="font-size:var(--fs-title)">Transparency</text>
+  <text x="170" y="76" text-anchor="middle" class="t-2" style="font-size:calc(var(--fs-small) * 13 / 12)">противоположность</text><text x="170" y="93" text-anchor="middle" class="t-2" style="font-size:calc(var(--fs-small) * 13 / 12)">«black-box-ness»</text><text x="170" y="110" text-anchor="middle" class="t-2" style="font-size:calc(var(--fs-small) * 13 / 12)">(Lipton, 2018)</text>
+  <text x="170" y="172" text-anchor="middle" class="b t-mod" style="font-size:var(--fs-body)">Intelligibility</text>
+  <text x="170" y="194" text-anchor="middle" class="t-2" style="font-size:calc(var(--fs-small) * 13 / 12)">система в принципе</text><text x="170" y="211" text-anchor="middle" class="t-2" style="font-size:calc(var(--fs-small) * 13 / 12)">может быть понята человеком</text>
+  <text x="170" y="300" text-anchor="middle" class="b" style="font-size:var(--fs-body)">Interpretability</text>
+  <text x="170" y="450" text-anchor="middle" class="b" style="font-size:var(--fs-body)">Explainability</text>
+  <text x="170" y="360" text-anchor="middle" class="" style="font-size:calc(var(--fs-small) * 13 / 12)">часть авторов</text><text x="170" y="377" text-anchor="middle" class="" style="font-size:calc(var(--fs-small) * 13 / 12)">отождествляет</text>
 </svg>
 </div>
 <script src="/xai-course-visual/assets/viz.js"></script>
+<script>(() => {
+  const MIN = 9, fig = document.querySelector('.viz-fig');
+  const fit = () => {
+    for (const s of fig.querySelectorAll('svg[viewBox]')) {
+      if (s.parentElement.closest('svg')) continue;
+      s.style.width = s.style.maxWidth = '';
+      if (innerWidth >= 576) continue;
+      const w = s.getBoundingClientRect().width;
+      let low = Infinity;
+      for (const t of s.querySelectorAll('text')) {
+        const m = t.getScreenCTM();
+        if (!m || !t.textContent.trim()) continue;
+        low = Math.min(low, parseFloat(getComputedStyle(t).fontSize) * Math.hypot(m.a, m.b));
+      }
+      if (!(low < MIN) || !w) continue;
+      if (!s.parentElement.classList.contains('viz-scroll')) {
+        const box = document.createElement('div');
+        box.className = 'viz-scroll';
+        s.before(box);
+        box.append(s);
+      }
+      s.style.maxWidth = 'none';
+      s.style.width = Math.ceil(w * MIN / low) + 'px';
+    }
+  };
+  fit();
+  addEventListener('resize', fit);
+})();</script>
 </body>
 </html>

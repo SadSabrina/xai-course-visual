@@ -36,6 +36,7 @@
 .viz-fig .viz-legend .swatch.s1{background:var(--s1)} .viz-fig .viz-legend .swatch.s2{background:var(--s2)}
 .viz-fig .viz-legend .swatch.mod{background:var(--mod-deep)} .viz-fig .viz-legend .swatch.muted{background:var(--dot)}
 .viz-fig .viz-legend .swatch.ink{background:var(--s3)}
+.viz-fig .viz-scroll{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch}
 
 .viz-fig svg text{font-variant-ligatures:none;white-space:pre}
 .viz-fig svg.ch text.sm,.viz-fig svg.ch text.txt{paint-order:stroke;stroke:var(--surface);stroke-width:3;stroke-linejoin:round}
@@ -63,5 +64,33 @@
 <div class="ld" role="img" aria-label="The conventional border between interpretable and explainable models: a black stripe marks how far the course modules on linear and non-linear models reach"><div class="viz-card"><h4>Interpretable by construction</h4><p class="note">the decision process is recovered from the model itself</p><div class="ld-list"><div class=viz-chip>Linear and logistic regression</div><div class=viz-chip>Decision tree</div><div class=viz-chip>K-nearest neighbors</div><div class=viz-chip>Naive Bayes</div><div class=viz-chip>GLM and GAM</div><div class=viz-chip>EBM, NAM, GAMI-Net</div></div></div><div class="ld-bar"></div><div class="viz-card"><h4>An explanation is needed from outside</h4><p class="note">the process cannot be recovered, the explanation is built post-hoc</p><div class="ld-list"><div class=viz-chip>Random forest and boostings</div><div class=viz-chip>Kernel SVM</div><div class=viz-chip>Convolutional networks</div><div class=viz-chip>Transformers and LLMs</div></div></div><div class="ld-cap">how far the course modules on linear and non-linear models reach</div></div>
 </div>
 <script src="/xai-course-visual/assets/viz.js"></script>
+<script>(() => {
+  const MIN = 9, fig = document.querySelector('.viz-fig');
+  const fit = () => {
+    for (const s of fig.querySelectorAll('svg[viewBox]')) {
+      if (s.parentElement.closest('svg')) continue;
+      s.style.width = s.style.maxWidth = '';
+      if (innerWidth >= 576) continue;
+      const w = s.getBoundingClientRect().width;
+      let low = Infinity;
+      for (const t of s.querySelectorAll('text')) {
+        const m = t.getScreenCTM();
+        if (!m || !t.textContent.trim()) continue;
+        low = Math.min(low, parseFloat(getComputedStyle(t).fontSize) * Math.hypot(m.a, m.b));
+      }
+      if (!(low < MIN) || !w) continue;
+      if (!s.parentElement.classList.contains('viz-scroll')) {
+        const box = document.createElement('div');
+        box.className = 'viz-scroll';
+        s.before(box);
+        box.append(s);
+      }
+      s.style.maxWidth = 'none';
+      s.style.width = Math.ceil(w * MIN / low) + 'px';
+    }
+  };
+  fit();
+  addEventListener('resize', fit);
+})();</script>
 </body>
 </html>
