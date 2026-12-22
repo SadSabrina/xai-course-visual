@@ -58,7 +58,9 @@
 .ot thead th{background:var(--mod-soft);color:var(--mod-ink);font-weight:600}
 .ot tbody th{font-weight:600;white-space:nowrap}
 .ot small{display:block;font-weight:400;color:var(--ink-2);font-size:var(--fs-small)}
+.viz-fig svg.venn-narrow{display:none}  /* ДОБАВЛЕНО 22.12.2026 (helper): узкая диаграмма Венна, см. venn() */
 @media (max-width:35em){.tx-cols,.tx-sub{grid-template-columns:1fr}.ax{grid-template-columns:1fr}.ot tbody th{white-space:normal}
+.viz-fig svg.venn-wide{display:none}.viz-fig svg.venn-narrow{display:block;max-width:24em;margin:0 auto}
 /* ИЗМЕНЕНО 21.12.2026 (helper): на телефоне три столбца не помещались — строка таблицы становится блоком, а
    «Локально» и «Глобально» стоят над своей ячейкой */
 .ot thead{display:none}.ot tr,.ot tbody th,.ot td{display:block}.ot tbody th{background:var(--mod-soft);color:var(--mod-ink)}
@@ -71,5 +73,43 @@
 <div class="viz-cards"><div class="viz-card"><h4>In production</h4><ul><li>Debugging: the metrics are good, the behavior is strange</li><li>Validating features: a pattern or an artifact</li><li>Extracting hypotheses about the domain</li></ul></div><div class="viz-card"><h4>In research</h4><ul><li>What the model has learned — large language models above all</li><li>Checking generalization: a stable pattern or overfitting to the sample</li></ul></div><div class="viz-card"><h4>For business</h4><ul><li>Legal protection: regulators demand explanations</li><li>A way to stand out among those who do not use XAI yet</li></ul></div></div>
 </div>
 <script src="/xai-course-visual/assets/viz.js"></script>
+<style>
+.viz-scroll{overflow-x:auto;overflow-y:hidden;max-width:100%;-webkit-overflow-scrolling:touch;
+  background:linear-gradient(to left,var(--surface) 30%,transparent) right/2.5em 100% no-repeat local,
+  radial-gradient(farthest-side at 100% 50%,color-mix(in srgb,var(--ink) 22%,transparent),transparent) right/.9em 100% no-repeat scroll}
+</style>
+<script>(() => {
+  const MIN = 9, fig = document.querySelector('.viz-fig') || document.body;
+  const low = s => {
+    let m = Infinity;
+    for (const t of s.querySelectorAll('text')) {
+      const c = t.getScreenCTM();
+      if (c && t.textContent.trim()) m = Math.min(m, parseFloat(getComputedStyle(t).fontSize) * Math.hypot(c.a, c.b));
+    }
+    return m;
+  };
+  const fit = () => {
+    const all = [...fig.querySelectorAll('svg[viewBox]')].filter(s => !s.parentElement.closest('svg'));
+    for (const s of all) s.style.width = s.style.maxWidth = '';
+    if (innerWidth >= 576) return;
+    for (let pass = 0; pass < 3; pass++) {  // несколько svg в одной сетке: после расширения раскладка сдвигается
+      for (const s of all) {
+        const w = s.getBoundingClientRect().width, m = low(s);
+        if (!(m < MIN) || !w) continue;
+        if (!s.parentElement.classList.contains('viz-scroll')) {
+          const box = document.createElement('div');
+          box.className = 'viz-scroll';
+          s.before(box);
+          box.append(s);
+        }
+        s.style.maxWidth = 'none';
+        s.style.width = Math.ceil(w * MIN / m) + 'px';
+      }
+    }
+  };
+  fit();
+  addEventListener('load', fit);  // после загрузки шрифтов и стилей раскладка бывает другой
+  addEventListener('resize', fit);
+})();</script>
 </body>
 </html>

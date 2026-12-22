@@ -63,5 +63,43 @@
 <div class="ld" role="img" aria-label="The conventional border between interpretable and explainable models: a black stripe marks how far the course modules on linear and non-linear models reach"><div class="viz-card"><h4>Interpretable by construction</h4><p class="note">the decision process is recovered from the model itself</p><div class="ld-list"><div class=viz-chip>Linear and logistic regression</div><div class=viz-chip>Decision tree</div><div class=viz-chip>K-nearest neighbors</div><div class=viz-chip>Naive Bayes</div><div class=viz-chip>GLM and GAM</div><div class=viz-chip>EBM, NAM, GAMI-Net</div></div></div><div class="ld-bar"></div><div class="viz-card"><h4>An explanation is needed from outside</h4><p class="note">the process cannot be recovered, the explanation is built post-hoc</p><div class="ld-list"><div class=viz-chip>Random forest and boostings</div><div class=viz-chip>Kernel SVM</div><div class=viz-chip>Convolutional networks</div><div class=viz-chip>Transformers and LLMs</div></div></div><div class="ld-cap">how far the course modules on linear and non-linear models reach</div></div>
 </div>
 <script src="/xai-course-visual/assets/viz.js"></script>
+<style>
+.viz-scroll{overflow-x:auto;overflow-y:hidden;max-width:100%;-webkit-overflow-scrolling:touch;
+  background:linear-gradient(to left,var(--surface) 30%,transparent) right/2.5em 100% no-repeat local,
+  radial-gradient(farthest-side at 100% 50%,color-mix(in srgb,var(--ink) 22%,transparent),transparent) right/.9em 100% no-repeat scroll}
+</style>
+<script>(() => {
+  const MIN = 9, fig = document.querySelector('.viz-fig') || document.body;
+  const low = s => {
+    let m = Infinity;
+    for (const t of s.querySelectorAll('text')) {
+      const c = t.getScreenCTM();
+      if (c && t.textContent.trim()) m = Math.min(m, parseFloat(getComputedStyle(t).fontSize) * Math.hypot(c.a, c.b));
+    }
+    return m;
+  };
+  const fit = () => {
+    const all = [...fig.querySelectorAll('svg[viewBox]')].filter(s => !s.parentElement.closest('svg'));
+    for (const s of all) s.style.width = s.style.maxWidth = '';
+    if (innerWidth >= 576) return;
+    for (let pass = 0; pass < 3; pass++) {  // несколько svg в одной сетке: после расширения раскладка сдвигается
+      for (const s of all) {
+        const w = s.getBoundingClientRect().width, m = low(s);
+        if (!(m < MIN) || !w) continue;
+        if (!s.parentElement.classList.contains('viz-scroll')) {
+          const box = document.createElement('div');
+          box.className = 'viz-scroll';
+          s.before(box);
+          box.append(s);
+        }
+        s.style.maxWidth = 'none';
+        s.style.width = Math.ceil(w * MIN / m) + 'px';
+      }
+    }
+  };
+  fit();
+  addEventListener('load', fit);  // после загрузки шрифтов и стилей раскладка бывает другой
+  addEventListener('resize', fit);
+})();</script>
 </body>
 </html>

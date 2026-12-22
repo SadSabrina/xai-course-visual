@@ -61,5 +61,43 @@
 </defs><rect x="0.0" y="112.0" width="80.0" height="56.0" rx="8" class="box"/><text x="40.0" y="136.0" text-anchor="middle" class="txt">вход</text><text x="40.0" y="154.0" text-anchor="middle" class="txt">X (n × d)</text><rect x="96.0" y="17.0" width="170.0" height="46.0" rx="8" class="box-mod"/><text x="181.0" y="45.0" text-anchor="middle" class="txt">W<tspan baseline-shift="0.5em" style="font-size:var(--fs-small)">Q</tspan><tspan baseline-shift="-0.3em" style="font-size:var(--fs-small)">0</tspan>, W<tspan baseline-shift="0.5em" style="font-size:var(--fs-small)">K</tspan><tspan baseline-shift="-0.3em" style="font-size:var(--fs-small)">0</tspan>, W<tspan baseline-shift="0.5em" style="font-size:var(--fs-small)">V</tspan><tspan baseline-shift="-0.3em" style="font-size:var(--fs-small)">0</tspan></text><rect x="282.0" y="17.0" width="222.0" height="46.0" rx="8" class="box-mod"/><text x="393.0" y="45.0" text-anchor="middle" class="sm">голова 0: Z<tspan baseline-shift="-0.3em" style="font-size:var(--fs-small)">0</tspan> = softmax(QKᵀ/√d<tspan baseline-shift="-0.3em" style="font-size:var(--fs-small)">k</tspan>)V</text><line x1="82.0" y1="140.0" x2="94.0" y2="40.0" class="arrow" marker-end="url(#ah)"/><line x1="268.0" y1="40.0" x2="280.0" y2="40.0" class="arrow" marker-end="url(#ah)"/><line x1="506.0" y1="40.0" x2="518.0" y2="140.0" class="arrow" marker-end="url(#ah)"/><rect x="96.0" y="117.0" width="170.0" height="46.0" rx="8" class="box-mod"/><text x="181.0" y="145.0" text-anchor="middle" class="txt">W<tspan baseline-shift="0.5em" style="font-size:var(--fs-small)">Q</tspan><tspan baseline-shift="-0.3em" style="font-size:var(--fs-small)">1</tspan>, W<tspan baseline-shift="0.5em" style="font-size:var(--fs-small)">K</tspan><tspan baseline-shift="-0.3em" style="font-size:var(--fs-small)">1</tspan>, W<tspan baseline-shift="0.5em" style="font-size:var(--fs-small)">V</tspan><tspan baseline-shift="-0.3em" style="font-size:var(--fs-small)">1</tspan></text><rect x="282.0" y="117.0" width="222.0" height="46.0" rx="8" class="box-mod"/><text x="393.0" y="145.0" text-anchor="middle" class="sm">голова 1: Z<tspan baseline-shift="-0.3em" style="font-size:var(--fs-small)">1</tspan> = softmax(QKᵀ/√d<tspan baseline-shift="-0.3em" style="font-size:var(--fs-small)">k</tspan>)V</text><line x1="82.0" y1="140.0" x2="94.0" y2="140.0" class="arrow" marker-end="url(#ah)"/><line x1="268.0" y1="140.0" x2="280.0" y2="140.0" class="arrow" marker-end="url(#ah)"/><line x1="506.0" y1="140.0" x2="518.0" y2="140.0" class="arrow" marker-end="url(#ah)"/><rect x="96.0" y="237.0" width="170.0" height="46.0" rx="8" class="box-mod"/><text x="181.0" y="265.0" text-anchor="middle" class="txt">W<tspan baseline-shift="0.5em" style="font-size:var(--fs-small)">Q</tspan><tspan baseline-shift="-0.3em" style="font-size:var(--fs-small)">H−1</tspan>, W<tspan baseline-shift="0.5em" style="font-size:var(--fs-small)">K</tspan><tspan baseline-shift="-0.3em" style="font-size:var(--fs-small)">H−1</tspan>, W<tspan baseline-shift="0.5em" style="font-size:var(--fs-small)">V</tspan><tspan baseline-shift="-0.3em" style="font-size:var(--fs-small)">H−1</tspan></text><rect x="282.0" y="237.0" width="222.0" height="46.0" rx="8" class="box-mod"/><text x="393.0" y="265.0" text-anchor="middle" class="sm">голова H−1: Z<tspan baseline-shift="-0.3em" style="font-size:var(--fs-small)">H−1</tspan> = softmax(QKᵀ/√d<tspan baseline-shift="-0.3em" style="font-size:var(--fs-small)">k</tspan>)V</text><line x1="82.0" y1="140.0" x2="94.0" y2="260.0" class="arrow" marker-end="url(#ah)"/><line x1="268.0" y1="260.0" x2="280.0" y2="260.0" class="arrow" marker-end="url(#ah)"/><line x1="506.0" y1="260.0" x2="518.0" y2="140.0" class="arrow" marker-end="url(#ah)"/><text x="393.0" y="206.0" text-anchor="middle" class="ttl">⋮</text><rect x="520.0" y="112.0" width="96.0" height="56.0" rx="8" class="box-mod"/><text x="568.0" y="137.0" text-anchor="middle" class="sm">concat</text><text x="568.0" y="153.0" text-anchor="middle" class="sm">[Z<tspan baseline-shift="-0.3em" style="font-size:var(--fs-small)">0</tspan>, …, Z<tspan baseline-shift="-0.3em" style="font-size:var(--fs-small)">H−1</tspan>]</text><line x1="618.0" y1="140.0" x2="630.0" y2="140.0" class="arrow" marker-end="url(#ah)"/><rect x="632.0" y="117.0" width="50.0" height="46.0" rx="8" class="box-mod"/><text x="657.0" y="145.0" text-anchor="middle" class="txt">× W<tspan baseline-shift="0.5em" style="font-size:var(--fs-small)">O</tspan></text><line x1="684.0" y1="140.0" x2="694.0" y2="140.0" class="arrow" marker-end="url(#ah)"/><rect x="696.0" y="112.0" width="48.0" height="56.0" rx="8" class="box"/><text x="720.0" y="137.0" text-anchor="middle" class="sm">Z</text><text x="720.0" y="153.0" text-anchor="middle" class="sm">(n × d)</text></svg>
 </div>
 <script src="/xai-course-visual/assets/viz.js"></script>
+<style>
+.viz-scroll{overflow-x:auto;overflow-y:hidden;max-width:100%;-webkit-overflow-scrolling:touch;
+  background:linear-gradient(to left,var(--surface) 30%,transparent) right/2.5em 100% no-repeat local,
+  radial-gradient(farthest-side at 100% 50%,color-mix(in srgb,var(--ink) 22%,transparent),transparent) right/.9em 100% no-repeat scroll}
+</style>
+<script>(() => {
+  const MIN = 9, fig = document.querySelector('.viz-fig') || document.body;
+  const low = s => {
+    let m = Infinity;
+    for (const t of s.querySelectorAll('text')) {
+      const c = t.getScreenCTM();
+      if (c && t.textContent.trim()) m = Math.min(m, parseFloat(getComputedStyle(t).fontSize) * Math.hypot(c.a, c.b));
+    }
+    return m;
+  };
+  const fit = () => {
+    const all = [...fig.querySelectorAll('svg[viewBox]')].filter(s => !s.parentElement.closest('svg'));
+    for (const s of all) s.style.width = s.style.maxWidth = '';
+    if (innerWidth >= 576) return;
+    for (let pass = 0; pass < 3; pass++) {  // несколько svg в одной сетке: после расширения раскладка сдвигается
+      for (const s of all) {
+        const w = s.getBoundingClientRect().width, m = low(s);
+        if (!(m < MIN) || !w) continue;
+        if (!s.parentElement.classList.contains('viz-scroll')) {
+          const box = document.createElement('div');
+          box.className = 'viz-scroll';
+          s.before(box);
+          box.append(s);
+        }
+        s.style.maxWidth = 'none';
+        s.style.width = Math.ceil(w * MIN / m) + 'px';
+      }
+    }
+  };
+  fit();
+  addEventListener('load', fit);  // после загрузки шрифтов и стилей раскладка бывает другой
+  addEventListener('resize', fit);
+})();</script>
 </body>
 </html>

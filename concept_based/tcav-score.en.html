@@ -79,5 +79,43 @@
 </defs><text x="192.0" y="47.2" text-anchor="end" class="val">S<tspan dy="0.32em" style="font-size:.86em">c,k,l</tspan></text><path d="M210.0,12.6 Q196.0,43.2 210.0,73.8" class="brace"/><rect x="217.2" y="10.8" width="86.4" height="64.8" rx="5" class="box"/><text x="260.4" y="48.2" text-anchor="middle" class="txt">zebra 1</text><path d="M310.8,12.6 Q324.8,43.2 310.8,73.8" class="brace"/><text x="192.0" y="137.2" text-anchor="end" class="val">S<tspan dy="0.32em" style="font-size:.86em">c,k,l</tspan></text><path d="M210.0,102.6 Q196.0,133.2 210.0,163.8" class="brace"/><rect x="217.2" y="100.8" width="86.4" height="64.8" rx="5" class="box"/><text x="260.4" y="138.2" text-anchor="middle" class="txt">zebra 2</text><path d="M310.8,102.6 Q324.8,133.2 310.8,163.8" class="brace"/><text x="192.0" y="227.2" text-anchor="end" class="val">S<tspan dy="0.32em" style="font-size:.86em">c,k,l</tspan></text><path d="M210.0,192.6 Q196.0,223.2 210.0,253.8" class="brace"/><rect x="217.2" y="190.8" width="86.4" height="64.8" rx="5" class="box"/><text x="260.4" y="228.2" text-anchor="middle" class="txt">zebra 3</text><path d="M310.8,192.6 Q324.8,223.2 310.8,253.8" class="brace"/><text x="192.0" y="317.2" text-anchor="end" class="val">S<tspan dy="0.32em" style="font-size:.86em">c,k,l</tspan></text><path d="M210.0,282.6 Q196.0,313.2 210.0,343.8" class="brace"/><rect x="217.2" y="280.8" width="86.4" height="64.8" rx="5" class="box"/><text x="260.4" y="318.2" text-anchor="middle" class="txt">zebra 4</text><path d="M310.8,282.6 Q324.8,313.2 310.8,343.8" class="brace"/><polyline points="336.0,345.6 346.4,342.8 347.6,340.0 348.3,337.2 348.8,334.3 349.3,331.5 349.6,328.7 350.0,325.9 350.2,323.1 350.5,320.3 350.7,317.5 350.9,314.7 351.1,311.8 351.3,309.0 351.5,306.2 351.6,303.4 351.7,300.6 351.9,297.8 352.0,295.0 352.1,292.1 352.2,289.3 352.3,286.5 352.5,283.7 352.5,280.9 352.6,278.1 352.7,275.3 352.8,272.5 352.9,269.6 353.0,266.8 353.0,264.0 353.1,261.2 353.2,258.4 353.2,255.6 353.3,252.8 353.3,249.9 353.4,247.1 353.5,244.3 353.5,241.5 353.5,238.7 353.6,235.9 353.6,233.1 353.7,230.2 353.7,227.4 353.7,224.6 353.8,221.8 353.8,219.0 353.8,216.2 353.9,213.4 353.9,210.6 353.9,207.7 353.9,204.9 353.9,202.1 353.9,199.3 354.0,196.5 354.1,193.7 354.5,190.9 356.1,188.0 360.0,185.2 366.1,182.4 371.2,179.6 371.2,176.8 366.1,174.0 360.0,171.2 356.1,168.4 354.5,165.5 354.1,162.7 354.0,159.9 353.9,157.1 353.9,154.3 353.9,151.5 353.9,148.7 353.9,145.8 353.9,143.0 353.8,140.2 353.8,137.4 353.8,134.6 353.7,131.8 353.7,129.0 353.7,126.2 353.6,123.3 353.6,120.5 353.5,117.7 353.5,114.9 353.5,112.1 353.4,109.3 353.3,106.5 353.3,103.6 353.2,100.8 353.2,98.0 353.1,95.2 353.0,92.4 353.0,89.6 352.9,86.8 352.8,83.9 352.7,81.1 352.6,78.3 352.5,75.5 352.5,72.7 352.3,69.9 352.2,67.1 352.1,64.3 352.0,61.4 351.9,58.6 351.7,55.8 351.6,53.0 351.5,50.2 351.3,47.4 351.1,44.6 350.9,41.7 350.7,38.9 350.5,36.1 350.2,33.3 350.0,30.5 349.6,27.7 349.3,24.9 348.8,22.1 348.3,19.2 347.6,16.4 346.4,13.6 336.1,10.8" class="brace"/><line x1="382.8" y1="178.6" x2="440.4" y2="178.6" class="axk" marker-end="url(#ahk)"/><text x="451.2" y="184.6" text-anchor="start" class="huge">TCAV<tspan dy="0.32em" style="font-size:.86em">c,k,l</tspan></text></svg>
 </div>
 <script src="/xai-course-visual/assets/viz.js"></script>
+<style>
+.viz-scroll{overflow-x:auto;overflow-y:hidden;max-width:100%;-webkit-overflow-scrolling:touch;
+  background:linear-gradient(to left,var(--surface) 30%,transparent) right/2.5em 100% no-repeat local,
+  radial-gradient(farthest-side at 100% 50%,color-mix(in srgb,var(--ink) 22%,transparent),transparent) right/.9em 100% no-repeat scroll}
+</style>
+<script>(() => {
+  const MIN = 9, fig = document.querySelector('.viz-fig') || document.body;
+  const low = s => {
+    let m = Infinity;
+    for (const t of s.querySelectorAll('text')) {
+      const c = t.getScreenCTM();
+      if (c && t.textContent.trim()) m = Math.min(m, parseFloat(getComputedStyle(t).fontSize) * Math.hypot(c.a, c.b));
+    }
+    return m;
+  };
+  const fit = () => {
+    const all = [...fig.querySelectorAll('svg[viewBox]')].filter(s => !s.parentElement.closest('svg'));
+    for (const s of all) s.style.width = s.style.maxWidth = '';
+    if (innerWidth >= 576) return;
+    for (let pass = 0; pass < 3; pass++) {  // несколько svg в одной сетке: после расширения раскладка сдвигается
+      for (const s of all) {
+        const w = s.getBoundingClientRect().width, m = low(s);
+        if (!(m < MIN) || !w) continue;
+        if (!s.parentElement.classList.contains('viz-scroll')) {
+          const box = document.createElement('div');
+          box.className = 'viz-scroll';
+          s.before(box);
+          box.append(s);
+        }
+        s.style.maxWidth = 'none';
+        s.style.width = Math.ceil(w * MIN / m) + 'px';
+      }
+    }
+  };
+  fit();
+  addEventListener('load', fit);  // после загрузки шрифтов и стилей раскладка бывает другой
+  addEventListener('resize', fit);
+})();</script>
 </body>
 </html>

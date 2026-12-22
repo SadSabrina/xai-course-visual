@@ -64,5 +64,43 @@
 </defs><text x="110.0" y="22.0" text-anchor="middle" class="txt">логиты z</text><rect x="70.0" y="36.0" width="80.0" height="30.0" rx="8" class="box"/><text x="110.0" y="56.0" text-anchor="middle" class="txt">2.0</text><rect x="70.0" y="74.0" width="80.0" height="30.0" rx="8" class="box"/><text x="110.0" y="94.0" text-anchor="middle" class="txt">1.0</text><rect x="70.0" y="112.0" width="80.0" height="30.0" rx="8" class="box"/><text x="110.0" y="132.0" text-anchor="middle" class="txt">0.1</text><rect x="70.0" y="150.0" width="80.0" height="30.0" rx="8" class="box"/><text x="110.0" y="170.0" text-anchor="middle" class="txt">−1.0</text><line x1="160.0" y1="108.0" x2="222.0" y2="108.0" class="arrow" marker-end="url(#ah)"/><rect x="226.0" y="58.0" width="292.0" height="100.0" rx="8" class="box-mod"/><text x="314.0" y="114.0" text-anchor="middle" class="txt" style="font-size:var(--fs-body)">softmax(z)<tspan baseline-shift="-0.3em" style="font-size:var(--fs-small)">i</tspan> =</text><text x="425.0" y="98.0" text-anchor="middle" class="txt" style="font-size:var(--fs-body)">e<tspan baseline-shift="0.5em" style="font-size:var(--fs-small)">zᵢ</tspan></text><line x1="390.0" y1="106.0" x2="460.0" y2="106.0" class="ln-ink"/><text x="425.0" y="132.0" text-anchor="middle" class="txt" style="font-size:var(--fs-body)">Σ<tspan baseline-shift="-0.3em" style="font-size:var(--fs-small)">j</tspan> e<tspan baseline-shift="0.5em" style="font-size:var(--fs-small)">zⱼ</tspan></text><line x1="522.0" y1="108.0" x2="584.0" y2="108.0" class="arrow" marker-end="url(#ah)"/><text x="634.0" y="22.0" text-anchor="middle" class="txt">вероятности</text><rect x="594.0" y="36.0" width="80.0" height="30.0" rx="8" class="box"/><text x="634.0" y="56.0" text-anchor="middle" class="txt">0.64</text><rect x="594.0" y="74.0" width="80.0" height="30.0" rx="8" class="box"/><text x="634.0" y="94.0" text-anchor="middle" class="txt">0.23</text><rect x="594.0" y="112.0" width="80.0" height="30.0" rx="8" class="box"/><text x="634.0" y="132.0" text-anchor="middle" class="txt">0.10</text><rect x="594.0" y="150.0" width="80.0" height="30.0" rx="8" class="box"/><text x="634.0" y="170.0" text-anchor="middle" class="txt">0.03</text><text x="634.0" y="210.0" text-anchor="middle" class="sm">сумма = 1.00</text></svg>
 </div>
 <script src="/xai-course-visual/assets/viz.js"></script>
+<style>
+.viz-scroll{overflow-x:auto;overflow-y:hidden;max-width:100%;-webkit-overflow-scrolling:touch;
+  background:linear-gradient(to left,var(--surface) 30%,transparent) right/2.5em 100% no-repeat local,
+  radial-gradient(farthest-side at 100% 50%,color-mix(in srgb,var(--ink) 22%,transparent),transparent) right/.9em 100% no-repeat scroll}
+</style>
+<script>(() => {
+  const MIN = 9, fig = document.querySelector('.viz-fig') || document.body;
+  const low = s => {
+    let m = Infinity;
+    for (const t of s.querySelectorAll('text')) {
+      const c = t.getScreenCTM();
+      if (c && t.textContent.trim()) m = Math.min(m, parseFloat(getComputedStyle(t).fontSize) * Math.hypot(c.a, c.b));
+    }
+    return m;
+  };
+  const fit = () => {
+    const all = [...fig.querySelectorAll('svg[viewBox]')].filter(s => !s.parentElement.closest('svg'));
+    for (const s of all) s.style.width = s.style.maxWidth = '';
+    if (innerWidth >= 576) return;
+    for (let pass = 0; pass < 3; pass++) {  // несколько svg в одной сетке: после расширения раскладка сдвигается
+      for (const s of all) {
+        const w = s.getBoundingClientRect().width, m = low(s);
+        if (!(m < MIN) || !w) continue;
+        if (!s.parentElement.classList.contains('viz-scroll')) {
+          const box = document.createElement('div');
+          box.className = 'viz-scroll';
+          s.before(box);
+          box.append(s);
+        }
+        s.style.maxWidth = 'none';
+        s.style.width = Math.ceil(w * MIN / m) + 'px';
+      }
+    }
+  };
+  fit();
+  addEventListener('load', fit);  // после загрузки шрифтов и стилей раскладка бывает другой
+  addEventListener('resize', fit);
+})();</script>
 </body>
 </html>

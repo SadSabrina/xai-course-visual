@@ -48,5 +48,43 @@
 </defs><line x1="105.8" y1="6.0" x2="105.8" y2="346.0" class="grid"/><text x="105.8" y="363.0" text-anchor="middle" class="tick">0</text><line x1="189.4" y1="6.0" x2="189.4" y2="346.0" class="grid"/><text x="189.4" y="363.0" text-anchor="middle" class="tick">100</text><line x1="273.1" y1="6.0" x2="273.1" y2="346.0" class="grid"/><text x="273.1" y="363.0" text-anchor="middle" class="tick">200</text><line x1="356.7" y1="6.0" x2="356.7" y2="346.0" class="grid"/><text x="356.7" y="363.0" text-anchor="middle" class="tick">300</text><line x1="440.4" y1="6.0" x2="440.4" y2="346.0" class="grid"/><text x="440.4" y="363.0" text-anchor="middle" class="tick">400</text><line x1="524.0" y1="6.0" x2="524.0" y2="346.0" class="grid"/><text x="524.0" y="363.0" text-anchor="middle" class="tick">500</text><line x1="607.6" y1="6.0" x2="607.6" y2="346.0" class="grid"/><text x="607.6" y="363.0" text-anchor="middle" class="tick">600</text><line x1="691.3" y1="6.0" x2="691.3" y2="346.0" class="grid"/><text x="691.3" y="363.0" text-anchor="middle" class="tick">700</text><text x="62.0" y="27.0" text-anchor="end" class="txt">bmi</text><rect x="105.8" y="10.0" width="542.6" height="13.0" rx="2" class="f-s1"/><rect x="105.8" y="23.0" width="622.2" height="13.0" rx="2" class="f-s2"/><text x="62.0" y="61.0" text-anchor="end" class="txt">s5</text><rect x="105.8" y="44.0" width="535.1" height="13.0" rx="2" class="f-s1"/><rect x="105.8" y="57.0" width="614.0" height="13.0" rx="2" class="f-s2"/><text x="62.0" y="95.0" text-anchor="end" class="txt">bp</text><rect x="105.8" y="78.0" width="207.9" height="13.0" rx="2" class="f-s1"/><rect x="105.8" y="91.0" width="186.5" height="13.0" rx="2" class="f-s2"/><text x="62.0" y="129.0" text-anchor="end" class="txt">s4</text><rect x="105.8" y="112.0" width="81.5" height="13.0" rx="2" class="f-s1"/><rect x="82.5" y="125.0" width="23.3" height="13.0" rx="2" class="f-s2"/><text x="62.0" y="163.0" text-anchor="end" class="txt">s6</text><rect x="105.8" y="146.0" width="66.4" height="13.0" rx="2" class="f-s1"/><rect x="105.8" y="159.0" width="22.5" height="13.0" rx="2" class="f-s2"/><text x="62.0" y="197.0" text-anchor="end" class="txt">s3</text><rect x="105.8" y="180.0" width="62.4" height="13.0" rx="2" class="f-s1"/><rect x="70.0" y="193.0" width="35.8" height="13.0" rx="2" class="f-s2"/><text x="62.0" y="231.0" text-anchor="end" class="txt">sex</text><rect x="105.8" y="214.0" width="16.2" height="13.0" rx="2" class="f-s1"/><rect x="105.8" y="227.0" width="36.3" height="13.0" rx="2" class="f-s2"/><text x="62.0" y="265.0" text-anchor="end" class="txt">s2</text><rect x="105.8" y="248.0" width="3.3" height="13.0" rx="2" class="f-s1"/><rect x="105.8" y="261.0" width="15.8" height="13.0" rx="2" class="f-s2"/><text x="62.0" y="299.0" text-anchor="end" class="txt">s1</text><rect x="97.6" y="282.0" width="8.2" height="13.0" rx="2" class="f-s1"/><rect x="75.5" y="295.0" width="30.3" height="13.0" rx="2" class="f-s2"/><text x="62.0" y="333.0" text-anchor="end" class="txt">age</text><rect x="96.3" y="316.0" width="9.5" height="13.0" rx="2" class="f-s1"/><rect x="89.0" y="329.0" width="16.8" height="13.0" rx="2" class="f-s2"/><line x1="105.8" y1="6.0" x2="105.8" y2="346.0" class="ax"/><text x="399.0" y="386.0" text-anchor="middle" class="lab">reduction in test MSE</text></svg><div class="viz-legend"><span class="item"><span class="swatch s1"></span>SAGE</span><span class="item"><span class="swatch s2"></span>Permutation Importance</span></div>
 </div>
 <script src="/xai-course-visual/assets/viz.js"></script>
+<style>
+.viz-scroll{overflow-x:auto;overflow-y:hidden;max-width:100%;-webkit-overflow-scrolling:touch;
+  background:linear-gradient(to left,var(--surface) 30%,transparent) right/2.5em 100% no-repeat local,
+  radial-gradient(farthest-side at 100% 50%,color-mix(in srgb,var(--ink) 22%,transparent),transparent) right/.9em 100% no-repeat scroll}
+</style>
+<script>(() => {
+  const MIN = 9, fig = document.querySelector('.viz-fig') || document.body;
+  const low = s => {
+    let m = Infinity;
+    for (const t of s.querySelectorAll('text')) {
+      const c = t.getScreenCTM();
+      if (c && t.textContent.trim()) m = Math.min(m, parseFloat(getComputedStyle(t).fontSize) * Math.hypot(c.a, c.b));
+    }
+    return m;
+  };
+  const fit = () => {
+    const all = [...fig.querySelectorAll('svg[viewBox]')].filter(s => !s.parentElement.closest('svg'));
+    for (const s of all) s.style.width = s.style.maxWidth = '';
+    if (innerWidth >= 576) return;
+    for (let pass = 0; pass < 3; pass++) {  // несколько svg в одной сетке: после расширения раскладка сдвигается
+      for (const s of all) {
+        const w = s.getBoundingClientRect().width, m = low(s);
+        if (!(m < MIN) || !w) continue;
+        if (!s.parentElement.classList.contains('viz-scroll')) {
+          const box = document.createElement('div');
+          box.className = 'viz-scroll';
+          s.before(box);
+          box.append(s);
+        }
+        s.style.maxWidth = 'none';
+        s.style.width = Math.ceil(w * MIN / m) + 'px';
+      }
+    }
+  };
+  fit();
+  addEventListener('load', fit);  // после загрузки шрифтов и стилей раскладка бывает другой
+  addEventListener('resize', fit);
+})();</script>
 </body>
 </html>

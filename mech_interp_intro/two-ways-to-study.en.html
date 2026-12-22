@@ -53,5 +53,43 @@
 </defs><rect x="3.1" y="31.0" width="210.8" height="86.8" rx="8" class="box-mod"/><text x="108.5" y="79.4" text-anchor="middle" class="ttl">biological brain</text><rect x="3.1" y="142.6" width="210.8" height="117.8" rx="8" class="box-mod"/><text x="108.5" y="169.3" text-anchor="middle" class="ttl">deep neural network</text><line x1="31.0" y1="238.7" x2="80.6" y2="238.7" class="ln-muted"/><line x1="31.0" y1="238.7" x2="80.6" y2="213.9" class="ln-muted"/><line x1="31.0" y1="238.7" x2="80.6" y2="189.1" class="ln-muted"/><line x1="31.0" y1="213.9" x2="80.6" y2="238.7" class="ln-muted"/><line x1="31.0" y1="213.9" x2="80.6" y2="213.9" class="ln-muted"/><line x1="31.0" y1="213.9" x2="80.6" y2="189.1" class="ln-muted"/><line x1="31.0" y1="189.1" x2="80.6" y2="238.7" class="ln-muted"/><line x1="31.0" y1="189.1" x2="80.6" y2="213.9" class="ln-muted"/><line x1="31.0" y1="189.1" x2="80.6" y2="189.1" class="ln-muted"/><line x1="80.6" y1="238.7" x2="130.2" y2="238.7" class="ln-muted"/><line x1="80.6" y1="238.7" x2="130.2" y2="213.9" class="ln-muted"/><line x1="80.6" y1="238.7" x2="130.2" y2="189.1" class="ln-muted"/><line x1="80.6" y1="213.9" x2="130.2" y2="238.7" class="ln-muted"/><line x1="80.6" y1="213.9" x2="130.2" y2="213.9" class="ln-muted"/><line x1="80.6" y1="213.9" x2="130.2" y2="189.1" class="ln-muted"/><line x1="80.6" y1="189.1" x2="130.2" y2="238.7" class="ln-muted"/><line x1="80.6" y1="189.1" x2="130.2" y2="213.9" class="ln-muted"/><line x1="80.6" y1="189.1" x2="130.2" y2="189.1" class="ln-muted"/><line x1="130.2" y1="238.7" x2="179.8" y2="238.7" class="ln-muted"/><line x1="130.2" y1="238.7" x2="179.8" y2="213.9" class="ln-muted"/><line x1="130.2" y1="238.7" x2="179.8" y2="189.1" class="ln-muted"/><line x1="130.2" y1="213.9" x2="179.8" y2="238.7" class="ln-muted"/><line x1="130.2" y1="213.9" x2="179.8" y2="213.9" class="ln-muted"/><line x1="130.2" y1="213.9" x2="179.8" y2="189.1" class="ln-muted"/><line x1="130.2" y1="189.1" x2="179.8" y2="238.7" class="ln-muted"/><line x1="130.2" y1="189.1" x2="179.8" y2="213.9" class="ln-muted"/><line x1="130.2" y1="189.1" x2="179.8" y2="189.1" class="ln-muted"/><circle cx="31.0" cy="238.7" r="5.6" class="node"/><circle cx="31.0" cy="213.9" r="5.6" class="node"/><circle cx="31.0" cy="189.1" r="5.6" class="node"/><circle cx="80.6" cy="238.7" r="5.6" class="node"/><circle cx="80.6" cy="213.9" r="5.6" class="node"/><circle cx="80.6" cy="189.1" r="5.6" class="node"/><circle cx="130.2" cy="238.7" r="5.6" class="node"/><circle cx="130.2" cy="213.9" r="5.6" class="node"/><circle cx="130.2" cy="189.1" r="5.6" class="node"/><circle cx="179.8" cy="238.7" r="5.6" class="node"/><circle cx="179.8" cy="213.9" r="5.6" class="node"/><circle cx="179.8" cy="189.1" r="5.6" class="node"/><rect x="396.8" y="27.9" width="344.1" height="93.0" rx="8" class="box-mod"/><text x="568.9" y="79.4" text-anchor="middle" class="ttl">targeted behavioral studies</text><text x="568.9" y="98.0" text-anchor="middle" class="txt">controlled inputs, observed outputs</text><rect x="396.8" y="161.2" width="344.1" height="93.0" rx="8" class="box-mod"/><text x="568.9" y="197.2" text-anchor="middle" class="ttl">mechanistic interpretability</text><text x="568.9" y="228.5" text-anchor="middle" class="txt">look inside: which internal mechanism</text><text x="568.9" y="246.5" text-anchor="middle" class="txt">produces the behavior</text><line x1="217.0" y1="74.4" x2="393.7" y2="74.4" class="arrow" marker-end="url(#ah)"/><line x1="217.0" y1="74.4" x2="393.7" y2="207.7" class="arrow" marker-end="url(#ah)"/><line x1="217.0" y1="201.5" x2="393.7" y2="74.4" class="arrow" marker-end="url(#ah)"/><line x1="217.0" y1="201.5" x2="393.7" y2="207.7" class="arrow" marker-end="url(#ah)"/></svg>
 </div>
 <script src="/xai-course-visual/assets/viz.js"></script>
+<style>
+.viz-scroll{overflow-x:auto;overflow-y:hidden;max-width:100%;-webkit-overflow-scrolling:touch;
+  background:linear-gradient(to left,var(--surface) 30%,transparent) right/2.5em 100% no-repeat local,
+  radial-gradient(farthest-side at 100% 50%,color-mix(in srgb,var(--ink) 22%,transparent),transparent) right/.9em 100% no-repeat scroll}
+</style>
+<script>(() => {
+  const MIN = 9, fig = document.querySelector('.viz-fig') || document.body;
+  const low = s => {
+    let m = Infinity;
+    for (const t of s.querySelectorAll('text')) {
+      const c = t.getScreenCTM();
+      if (c && t.textContent.trim()) m = Math.min(m, parseFloat(getComputedStyle(t).fontSize) * Math.hypot(c.a, c.b));
+    }
+    return m;
+  };
+  const fit = () => {
+    const all = [...fig.querySelectorAll('svg[viewBox]')].filter(s => !s.parentElement.closest('svg'));
+    for (const s of all) s.style.width = s.style.maxWidth = '';
+    if (innerWidth >= 576) return;
+    for (let pass = 0; pass < 3; pass++) {  // несколько svg в одной сетке: после расширения раскладка сдвигается
+      for (const s of all) {
+        const w = s.getBoundingClientRect().width, m = low(s);
+        if (!(m < MIN) || !w) continue;
+        if (!s.parentElement.classList.contains('viz-scroll')) {
+          const box = document.createElement('div');
+          box.className = 'viz-scroll';
+          s.before(box);
+          box.append(s);
+        }
+        s.style.maxWidth = 'none';
+        s.style.width = Math.ceil(w * MIN / m) + 'px';
+      }
+    }
+  };
+  fit();
+  addEventListener('load', fit);  // после загрузки шрифтов и стилей раскладка бывает другой
+  addEventListener('resize', fit);
+})();</script>
 </body>
 </html>

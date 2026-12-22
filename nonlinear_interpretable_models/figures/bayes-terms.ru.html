@@ -69,5 +69,43 @@
 </defs><rect x="96.0" y="141.0" width="124.0" height="38.0" rx="8" class="box-mod"/><text x="158.0" y="167.7" text-anchor="middle" class="fx"><tspan class="it">P</tspan>(<tspan class="it">H</tspan><tspan class="sb" dx="2.2" dy="6.6"><tspan class="it">i</tspan></tspan><tspan dy="-6.6"> </tspan> | <tspan class="it">A</tspan>)</text><rect x="304.0" y="107.0" width="118.0" height="38.0" rx="8" class="box-mod"/><text x="363.0" y="133.7" text-anchor="middle" class="fx"><tspan class="it">P</tspan>(<tspan class="it">A</tspan> | <tspan class="it">H</tspan><tspan class="sb" dx="2.2" dy="6.6"><tspan class="it">i</tspan></tspan><tspan dy="-6.6"> </tspan>)</text><rect x="445.0" y="107.0" width="84.0" height="38.0" rx="8" class="box-mod"/><text x="487.0" y="133.7" text-anchor="middle" class="fx"><tspan class="it">P</tspan>(<tspan class="it">H</tspan><tspan class="sb" dx="2.2" dy="6.6"><tspan class="it">i</tspan></tspan><tspan dy="-6.6"> </tspan>)</text><rect x="384.0" y="171.0" width="76.0" height="38.0" rx="8" class="box-mod"/><text x="422.0" y="197.7" text-anchor="middle" class="fx"><tspan class="it">P</tspan>(<tspan class="it">A</tspan>)</text><text x="245.0" y="167.7" text-anchor="middle" class="fx">=</text><line x1="290" y1="157" x2="556" y2="157" style="stroke:var(--ink);stroke-width:1.6"/><text x="158.0" y="239.9" text-anchor="middle" class="txt">Апостериорная вероятность —</text><text x="158.0" y="256.9" text-anchor="middle" class="txt">что знаем после того,</text><text x="158.0" y="273.9" text-anchor="middle" class="txt">как увидели событие</text><line x1="158.0" y1="226.0" x2="158.0" y2="183.0" class="arrow-mod" marker-end="url(#ah-mod)"/><text x="322.0" y="19.9" text-anchor="middle" class="txt">Правдоподобие —</text><text x="322.0" y="36.9" text-anchor="middle" class="txt">насколько событие ожидаемо,</text><text x="322.0" y="53.9" text-anchor="middle" class="txt">если гипотеза верна</text><line x1="329.0" y1="58.0" x2="356.0" y2="103.0" class="arrow-mod" marker-end="url(#ah-mod)"/><text x="622.0" y="27.9" text-anchor="middle" class="txt">Априорная вероятность</text><text x="622.0" y="44.9" text-anchor="middle" class="txt">гипотезы — что знали</text><text x="622.0" y="61.9" text-anchor="middle" class="txt">до наблюдения</text><line x1="580.0" y1="70.0" x2="532.0" y2="104.0" class="arrow-mod" marker-end="url(#ah-mod)"/><text x="422.0" y="257.9" text-anchor="middle" class="txt">Полная вероятность</text><text x="422.0" y="274.9" text-anchor="middle" class="txt">события — по всем</text><text x="422.0" y="291.9" text-anchor="middle" class="txt">гипотезам сразу</text><line x1="422.0" y1="245.0" x2="422.0" y2="212.0" class="arrow-mod" marker-end="url(#ah-mod)"/></svg>
 </div>
 <script src="/xai-course-visual/assets/viz.js"></script>
+<style>
+.viz-scroll{overflow-x:auto;overflow-y:hidden;max-width:100%;-webkit-overflow-scrolling:touch;
+  background:linear-gradient(to left,var(--surface) 30%,transparent) right/2.5em 100% no-repeat local,
+  radial-gradient(farthest-side at 100% 50%,color-mix(in srgb,var(--ink) 22%,transparent),transparent) right/.9em 100% no-repeat scroll}
+</style>
+<script>(() => {
+  const MIN = 9, fig = document.querySelector('.viz-fig') || document.body;
+  const low = s => {
+    let m = Infinity;
+    for (const t of s.querySelectorAll('text')) {
+      const c = t.getScreenCTM();
+      if (c && t.textContent.trim()) m = Math.min(m, parseFloat(getComputedStyle(t).fontSize) * Math.hypot(c.a, c.b));
+    }
+    return m;
+  };
+  const fit = () => {
+    const all = [...fig.querySelectorAll('svg[viewBox]')].filter(s => !s.parentElement.closest('svg'));
+    for (const s of all) s.style.width = s.style.maxWidth = '';
+    if (innerWidth >= 576) return;
+    for (let pass = 0; pass < 3; pass++) {  // несколько svg в одной сетке: после расширения раскладка сдвигается
+      for (const s of all) {
+        const w = s.getBoundingClientRect().width, m = low(s);
+        if (!(m < MIN) || !w) continue;
+        if (!s.parentElement.classList.contains('viz-scroll')) {
+          const box = document.createElement('div');
+          box.className = 'viz-scroll';
+          s.before(box);
+          box.append(s);
+        }
+        s.style.maxWidth = 'none';
+        s.style.width = Math.ceil(w * MIN / m) + 'px';
+      }
+    }
+  };
+  fit();
+  addEventListener('load', fit);  // после загрузки шрифтов и стилей раскладка бывает другой
+  addEventListener('resize', fit);
+})();</script>
 </body>
 </html>

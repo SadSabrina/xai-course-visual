@@ -69,5 +69,43 @@
 </defs><defs><marker id="ah-s1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--s1)"/></marker></defs><rect x="32.3" y="53.5" width="254.8" height="245.7" rx="4" class="frame"/><text x="159.7" y="28.2" text-anchor="middle" class="txt b">The linear representation hypothesis</text><line x1="59.6" y1="281.0" x2="201.5" y2="95.4" class="arrow-s1 hot" marker-end="url(#ah-s1)"/><text x="208.8" y="93.1" text-anchor="start" class="big it">v<tspan class="sb" baseline-shift="-4">c</tspan> </text><line x1="59.6" y1="281.0" x2="256.1" y2="208.2" class="arrow-ink hot" marker-end="url(#ah)"/><text x="259.8" y="220.5" text-anchor="start" class="big it">h</text><line x1="256.1" y1="208.2" x2="167.2" y2="140.2" class="ln-muted dash"/><circle cx="167.2" cy="140.2" r="4.9" class="f-s2"/><text x="159.9" y="128.8" text-anchor="end" class="txt it">⟨v<tspan class="sb" baseline-shift="-4">c</tspan> , h⟩</text><rect x="426.6" y="53.5" width="285.1" height="245.7" rx="4" class="frame"/><text x="569.2" y="28.2" text-anchor="middle" class="txt b">The platonic representation hypothesis</text><rect x="432.3" y="87.9" width="57.0" height="34.4" rx="4" class="box-mod"/><text x="460.8" y="110.1" text-anchor="middle" class="sm">model 1</text><path d="M460.8,127.2 Q508.2,168.5 569.2,183.7" class="arrow" marker-end="url(#ah)"/><rect x="503.6" y="87.9" width="57.0" height="34.4" rx="4" class="box-mod"/><text x="532.1" y="110.1" text-anchor="middle" class="sm">model 2</text><path d="M532.1,127.2 Q543.9,159.9 569.2,183.7" class="arrow" marker-end="url(#ah)"/><rect x="574.9" y="87.9" width="57.0" height="34.4" rx="4" class="box-mod"/><text x="603.4" y="110.1" text-anchor="middle" class="sm">model 3</text><path d="M603.4,127.2 Q579.5,151.4 569.2,183.7" class="arrow" marker-end="url(#ah)"/><rect x="646.2" y="87.9" width="57.0" height="34.4" rx="4" class="box-mod"/><text x="674.7" y="110.1" text-anchor="middle" class="sm">model 4</text><path d="M674.7,127.2 Q615.1,142.8 569.2,183.7" class="arrow" marker-end="url(#ah)"/><circle cx="569.2" cy="215.7" r="37.6" class="box"/><text x="569.2" y="213.2" text-anchor="middle" class="sm">shared</text><text x="569.2" y="228.2" text-anchor="middle" class="sm">representation</text></svg>
 </div>
 <script src="/xai-course-visual/assets/viz.js"></script>
+<style>
+.viz-scroll{overflow-x:auto;overflow-y:hidden;max-width:100%;-webkit-overflow-scrolling:touch;
+  background:linear-gradient(to left,var(--surface) 30%,transparent) right/2.5em 100% no-repeat local,
+  radial-gradient(farthest-side at 100% 50%,color-mix(in srgb,var(--ink) 22%,transparent),transparent) right/.9em 100% no-repeat scroll}
+</style>
+<script>(() => {
+  const MIN = 9, fig = document.querySelector('.viz-fig') || document.body;
+  const low = s => {
+    let m = Infinity;
+    for (const t of s.querySelectorAll('text')) {
+      const c = t.getScreenCTM();
+      if (c && t.textContent.trim()) m = Math.min(m, parseFloat(getComputedStyle(t).fontSize) * Math.hypot(c.a, c.b));
+    }
+    return m;
+  };
+  const fit = () => {
+    const all = [...fig.querySelectorAll('svg[viewBox]')].filter(s => !s.parentElement.closest('svg'));
+    for (const s of all) s.style.width = s.style.maxWidth = '';
+    if (innerWidth >= 576) return;
+    for (let pass = 0; pass < 3; pass++) {  // несколько svg в одной сетке: после расширения раскладка сдвигается
+      for (const s of all) {
+        const w = s.getBoundingClientRect().width, m = low(s);
+        if (!(m < MIN) || !w) continue;
+        if (!s.parentElement.classList.contains('viz-scroll')) {
+          const box = document.createElement('div');
+          box.className = 'viz-scroll';
+          s.before(box);
+          box.append(s);
+        }
+        s.style.maxWidth = 'none';
+        s.style.width = Math.ceil(w * MIN / m) + 'px';
+      }
+    }
+  };
+  fit();
+  addEventListener('load', fit);  // после загрузки шрифтов и стилей раскладка бывает другой
+  addEventListener('resize', fit);
+})();</script>
 </body>
 </html>

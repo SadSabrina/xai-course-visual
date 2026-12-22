@@ -69,5 +69,43 @@
 </defs><line x1="243.2" y1="6.0" x2="243.2" y2="306.0" class="grid"/><text x="243.2" y="326.2" text-anchor="middle" class="tick">0.00</text><line x1="347.2" y1="6.0" x2="347.2" y2="306.0" class="grid"/><text x="347.2" y="326.2" text-anchor="middle" class="tick">0.02</text><line x1="451.2" y1="6.0" x2="451.2" y2="306.0" class="grid"/><text x="451.2" y="326.2" text-anchor="middle" class="tick">0.04</text><line x1="555.2" y1="6.0" x2="555.2" y2="306.0" class="grid"/><text x="555.2" y="326.2" text-anchor="middle" class="tick">0.06</text><line x1="659.2" y1="6.0" x2="659.2" y2="306.0" class="grid"/><text x="659.2" y="326.2" text-anchor="middle" class="tick">0.08</text><text x="150.0" y="25.9" text-anchor="end" class="txt">Glucose</text><rect x="243.2" y="11.0" width="421.2" height="20" rx="2" class="f-s2"/><text x="150.0" y="55.9" text-anchor="end" class="txt">BMI</text><rect x="243.2" y="41.0" width="223.6" height="20" rx="2" class="f-s2"/><text x="150.0" y="85.9" text-anchor="end" class="txt">Age</text><rect x="243.2" y="71.0" width="161.2" height="20" rx="2" class="f-s2"/><text x="150.0" y="115.9" text-anchor="end" class="txt">DiabetesPedigree</text><rect x="243.2" y="101.0" width="72.8" height="20" rx="2" class="f-s2"/><text x="150.0" y="145.9" text-anchor="end" class="txt">Pregnancies</text><rect x="243.2" y="131.0" width="46.8" height="20" rx="2" class="f-s2"/><text x="150.0" y="175.9" text-anchor="end" class="txt">BloodPressure</text><rect x="243.2" y="161.0" width="20.8" height="20" rx="2" class="f-s2"/><text x="150.0" y="205.9" text-anchor="end" class="txt">Insulin</text><rect x="243.2" y="191.0" width="5.2" height="20" rx="2" class="f-s2"/><text x="150.0" y="235.9" text-anchor="end" class="txt">SkinThickness</text><rect x="232.8" y="221.0" width="10.4" height="20" rx="2" class="f-s1"/><text x="150.0" y="265.9" text-anchor="end" class="txt">random_cat_2</text><rect x="212.0" y="251.0" width="31.2" height="20" rx="2" class="f-s1"/><text x="150.0" y="295.9" text-anchor="end" class="txt">random_num</text><rect x="175.6" y="281.0" width="67.6" height="20" rx="2" class="f-s1"/><line x1="243.2" y1="6" x2="243.2" y2="306" style="stroke:var(--ink);stroke-width:1.3"/><text x="295.2" y="263.4" text-anchor="start" class="txt">убрали признак —</text><text x="295.2" y="280.4" text-anchor="start" class="txt">и стало лучше</text><line x1="289.2" y1="267.0" x2="247.2" y2="291.0" class="arrow" marker-end="url(#ah)"/><text x="420.0" y="350.9" text-anchor="middle" class="lab">LossFunctionChange на тестовом Pool</text></svg>
 </div>
 <script src="/xai-course-visual/assets/viz.js"></script>
+<style>
+.viz-scroll{overflow-x:auto;overflow-y:hidden;max-width:100%;-webkit-overflow-scrolling:touch;
+  background:linear-gradient(to left,var(--surface) 30%,transparent) right/2.5em 100% no-repeat local,
+  radial-gradient(farthest-side at 100% 50%,color-mix(in srgb,var(--ink) 22%,transparent),transparent) right/.9em 100% no-repeat scroll}
+</style>
+<script>(() => {
+  const MIN = 9, fig = document.querySelector('.viz-fig') || document.body;
+  const low = s => {
+    let m = Infinity;
+    for (const t of s.querySelectorAll('text')) {
+      const c = t.getScreenCTM();
+      if (c && t.textContent.trim()) m = Math.min(m, parseFloat(getComputedStyle(t).fontSize) * Math.hypot(c.a, c.b));
+    }
+    return m;
+  };
+  const fit = () => {
+    const all = [...fig.querySelectorAll('svg[viewBox]')].filter(s => !s.parentElement.closest('svg'));
+    for (const s of all) s.style.width = s.style.maxWidth = '';
+    if (innerWidth >= 576) return;
+    for (let pass = 0; pass < 3; pass++) {  // несколько svg в одной сетке: после расширения раскладка сдвигается
+      for (const s of all) {
+        const w = s.getBoundingClientRect().width, m = low(s);
+        if (!(m < MIN) || !w) continue;
+        if (!s.parentElement.classList.contains('viz-scroll')) {
+          const box = document.createElement('div');
+          box.className = 'viz-scroll';
+          s.before(box);
+          box.append(s);
+        }
+        s.style.maxWidth = 'none';
+        s.style.width = Math.ceil(w * MIN / m) + 'px';
+      }
+    }
+  };
+  fit();
+  addEventListener('load', fit);  // после загрузки шрифтов и стилей раскладка бывает другой
+  addEventListener('resize', fit);
+})();</script>
 </body>
 </html>

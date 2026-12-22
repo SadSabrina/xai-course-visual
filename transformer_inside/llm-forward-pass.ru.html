@@ -56,5 +56,43 @@
 </defs><text x="11.8" y="19.2" text-anchor="start" class="big">&quot;Prove that pi&quot;</text><rect x="14.4" y="40.2" width="104.0" height="46.8" rx="8" class="box"/><text x="66.4" y="60.6" text-anchor="middle" class="bt">Токенизация</text><text x="66.4" y="76.6" text-anchor="middle" class="bt">текст → id токенов</text><line x1="66.4" y1="27.2" x2="66.4" y2="39.2" class="arrow" marker-end="url(#ah)"/><rect x="14.4" y="113.0" width="104.0" height="67.6" rx="8" class="box-mod"/><text x="66.4" y="135.8" text-anchor="middle" class="bt">Эмбеддинг</text><text x="66.4" y="151.8" text-anchor="middle" class="bt">+ позиционное</text><text x="66.4" y="167.8" text-anchor="middle" class="bt">кодирование</text><line x1="66.4" y1="88.0" x2="66.4" y2="112.0" class="arrow" marker-end="url(#ah)"/><rect x="139.2" y="11.6" width="364.0" height="231.4" rx="0" class="frame"/><text x="321.2" y="29.6" text-anchor="middle" class="sm">Слой трансформера, повторяется L раз</text><line x1="118.4" y1="146.8" x2="524.0" y2="146.8" class="ln-mod thick"/><line x1="503.2" y1="146.8" x2="525.6" y2="146.8" class="arrow-mod" marker-end="url(#ah-mod)"/><text x="147.0" y="168.4" text-anchor="start" class="sm">residual stream</text><line x1="175.6" y1="146.8" x2="175.6" y2="82.8" class="arrow-mod" marker-end="url(#ah-mod)"/><rect x="160.0" y="45.4" width="67.6" height="36.4" rx="8" class="box"/><text x="193.8" y="68.6" text-anchor="middle" class="bt">Norm</text><line x1="228.6" y1="63.6" x2="242.2" y2="63.6" class="arrow" marker-end="url(#ah)"/><rect x="243.2" y="45.4" width="93.6" height="36.4" rx="8" class="box-mod"/><text x="290.0" y="68.6" text-anchor="middle" class="bt">Self-attention</text><line x1="337.8" y1="63.6" x2="357.6" y2="63.6" class="ln-mod"/><line x1="357.6" y1="63.6" x2="357.6" y2="136.4" class="arrow-mod" marker-end="url(#ah-mod)"/><line x1="378.4" y1="146.8" x2="378.4" y2="192.6" class="arrow-mod" marker-end="url(#ah-mod)"/><rect x="344.6" y="193.6" width="67.6" height="36.4" rx="8" class="box"/><text x="378.4" y="216.8" text-anchor="middle" class="bt">Norm</text><line x1="413.2" y1="211.8" x2="419.0" y2="211.8" class="arrow" marker-end="url(#ah)"/><rect x="420.0" y="193.6" width="52.0" height="36.4" rx="8" class="box-mod"/><text x="446.0" y="216.8" text-anchor="middle" class="bt">MLP</text><line x1="473.0" y1="211.8" x2="485.0" y2="211.8" class="ln-mod"/><line x1="485.0" y1="211.8" x2="485.0" y2="157.2" class="arrow-mod" marker-end="url(#ah-mod)"/><circle cx="357.6" cy="146.8" r="9.4" class="plus"/><text x="357.6" y="151.8" text-anchor="middle" class="ttl">+</text><circle cx="485.0" cy="146.8" r="9.4" class="plus"/><text x="485.0" y="151.8" text-anchor="middle" class="ttl">+</text><rect x="526.6" y="115.6" width="88.4" height="62.4" rx="8" class="box-mod"/><text x="570.8" y="135.8" text-anchor="middle" class="bt">Выходная</text><text x="570.8" y="151.8" text-anchor="middle" class="bt">голова</text><text x="570.8" y="167.8" text-anchor="middle" class="bt">(unembedding)</text><line x1="616.0" y1="146.8" x2="625.4" y2="146.8" class="arrow" marker-end="url(#ah)"/><text x="628.0" y="123.2" text-anchor="start" class="txt">P(&quot; is&quot;) = 35%</text><text x="628.0" y="151.8" text-anchor="start" class="sm">P(&quot;&#x27;s&quot;) = 4%</text><text x="628.0" y="180.4" text-anchor="start" class="sm">P(&quot; has&quot;) = 4%</text><text x="628.0" y="211.6" text-anchor="start" class="ttl">выбор → &quot; is&quot;</text></svg>
 </div>
 <script src="/xai-course-visual/assets/viz.js"></script>
+<style>
+.viz-scroll{overflow-x:auto;overflow-y:hidden;max-width:100%;-webkit-overflow-scrolling:touch;
+  background:linear-gradient(to left,var(--surface) 30%,transparent) right/2.5em 100% no-repeat local,
+  radial-gradient(farthest-side at 100% 50%,color-mix(in srgb,var(--ink) 22%,transparent),transparent) right/.9em 100% no-repeat scroll}
+</style>
+<script>(() => {
+  const MIN = 9, fig = document.querySelector('.viz-fig') || document.body;
+  const low = s => {
+    let m = Infinity;
+    for (const t of s.querySelectorAll('text')) {
+      const c = t.getScreenCTM();
+      if (c && t.textContent.trim()) m = Math.min(m, parseFloat(getComputedStyle(t).fontSize) * Math.hypot(c.a, c.b));
+    }
+    return m;
+  };
+  const fit = () => {
+    const all = [...fig.querySelectorAll('svg[viewBox]')].filter(s => !s.parentElement.closest('svg'));
+    for (const s of all) s.style.width = s.style.maxWidth = '';
+    if (innerWidth >= 576) return;
+    for (let pass = 0; pass < 3; pass++) {  // несколько svg в одной сетке: после расширения раскладка сдвигается
+      for (const s of all) {
+        const w = s.getBoundingClientRect().width, m = low(s);
+        if (!(m < MIN) || !w) continue;
+        if (!s.parentElement.classList.contains('viz-scroll')) {
+          const box = document.createElement('div');
+          box.className = 'viz-scroll';
+          s.before(box);
+          box.append(s);
+        }
+        s.style.maxWidth = 'none';
+        s.style.width = Math.ceil(w * MIN / m) + 'px';
+      }
+    }
+  };
+  fit();
+  addEventListener('load', fit);  // после загрузки шрифтов и стилей раскладка бывает другой
+  addEventListener('resize', fit);
+})();</script>
 </body>
 </html>

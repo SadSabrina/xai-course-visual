@@ -53,5 +53,43 @@
 </defs><rect x="142.6" y="15.5" width="55.8" height="55.8" rx="2" class="box"/><text x="170.5" y="49.4" text-anchor="middle" class="mth">x<tspan dy="0.3em" style="font-size:var(--fs-small)">1</tspan><tspan dy="-0.3em">​</tspan></text><rect x="203.4" y="15.5" width="55.8" height="55.8" rx="2" class="box"/><text x="231.3" y="49.4" text-anchor="middle" class="mth">x<tspan dy="0.3em" style="font-size:var(--fs-small)">2</tspan><tspan dy="-0.3em">​</tspan></text><rect x="264.1" y="15.5" width="55.8" height="55.8" rx="2" class="box"/><text x="292.0" y="49.4" text-anchor="middle" class="mth">…</text><rect x="324.9" y="15.5" width="55.8" height="55.8" rx="2" class="box-s1"/><text x="352.8" y="49.4" text-anchor="middle" class="mth">x<tspan dy="0.3em" style="font-size:var(--fs-small)">i</tspan><tspan dy="-0.3em">​</tspan></text><rect x="385.6" y="15.5" width="55.8" height="55.8" rx="2" class="box"/><text x="413.5" y="49.4" text-anchor="middle" class="mth">…</text><rect x="446.4" y="15.5" width="55.8" height="55.8" rx="2" class="box"/><text x="474.3" y="49.4" text-anchor="middle" class="mth">x<tspan dy="0.3em" style="font-size:var(--fs-small)">d</tspan><tspan dy="-0.3em">​</tspan></text><text x="127.1" y="49.4" text-anchor="end" class="mth">x</text><line x1="510.3" y1="43.4" x2="569.2" y2="43.4" class="arrow" marker-end="url(#ah)"/><text x="575.4" y="49.4" text-anchor="start" class="mth">f(x)</text><rect x="142.6" y="133.3" width="55.8" height="55.8" rx="2" class="box"/><text x="170.5" y="167.2" text-anchor="middle" class="mth">x<tspan dy="0.3em" style="font-size:var(--fs-small)">1</tspan><tspan dy="-0.3em">​</tspan></text><rect x="203.4" y="133.3" width="55.8" height="55.8" rx="2" class="box"/><text x="231.3" y="167.2" text-anchor="middle" class="mth">x<tspan dy="0.3em" style="font-size:var(--fs-small)">2</tspan><tspan dy="-0.3em">​</tspan></text><rect x="264.1" y="133.3" width="55.8" height="55.8" rx="2" class="box"/><text x="292.0" y="167.2" text-anchor="middle" class="mth">…</text><rect x="324.9" y="133.3" width="55.8" height="55.8" rx="2" class="box-s2"/><text x="352.8" y="167.2" text-anchor="middle" class="mth">b</text><rect x="385.6" y="133.3" width="55.8" height="55.8" rx="2" class="box"/><text x="413.5" y="167.2" text-anchor="middle" class="mth">…</text><rect x="446.4" y="133.3" width="55.8" height="55.8" rx="2" class="box"/><text x="474.3" y="167.2" text-anchor="middle" class="mth">x<tspan dy="0.3em" style="font-size:var(--fs-small)">d</tspan><tspan dy="-0.3em">​</tspan></text><text x="127.1" y="167.2" text-anchor="end" class="mth">x<tspan dy="-0.45em" style="font-size:var(--fs-small)">(i→b)</tspan><tspan dy="0.45em">​</tspan></text><line x1="510.3" y1="161.2" x2="569.2" y2="161.2" class="arrow" marker-end="url(#ah)"/><text x="575.4" y="167.2" text-anchor="start" class="mth">f(x<tspan dy="-0.45em" style="font-size:var(--fs-small)">(i→b)</tspan><tspan dy="0.45em">​</tspan>)</text><line x1="352.8" y1="74.4" x2="352.8" y2="130.2" class="arrow-s2" marker-end="url(#ah-s2)"/><text x="368.3" y="107.3" text-anchor="start" class="txt">replaced by the baseline b</text><text x="285.8" y="99.3" text-anchor="end" class="sm">all other features</text><text x="285.8" y="114.3" text-anchor="end" class="sm">stay the same</text><text x="372.0" y="254.0" text-anchor="middle" class="mth">AblImp<tspan dy="0.3em" style="font-size:var(--fs-small)">i</tspan><tspan dy="-0.3em">​</tspan>(x) = f(x) − f(x<tspan dy="-0.45em" style="font-size:var(--fs-small)">(i→b)</tspan><tspan dy="0.45em">​</tspan>)</text></svg>
 </div>
 <script src="/xai-course-visual/assets/viz.js"></script>
+<style>
+.viz-scroll{overflow-x:auto;overflow-y:hidden;max-width:100%;-webkit-overflow-scrolling:touch;
+  background:linear-gradient(to left,var(--surface) 30%,transparent) right/2.5em 100% no-repeat local,
+  radial-gradient(farthest-side at 100% 50%,color-mix(in srgb,var(--ink) 22%,transparent),transparent) right/.9em 100% no-repeat scroll}
+</style>
+<script>(() => {
+  const MIN = 9, fig = document.querySelector('.viz-fig') || document.body;
+  const low = s => {
+    let m = Infinity;
+    for (const t of s.querySelectorAll('text')) {
+      const c = t.getScreenCTM();
+      if (c && t.textContent.trim()) m = Math.min(m, parseFloat(getComputedStyle(t).fontSize) * Math.hypot(c.a, c.b));
+    }
+    return m;
+  };
+  const fit = () => {
+    const all = [...fig.querySelectorAll('svg[viewBox]')].filter(s => !s.parentElement.closest('svg'));
+    for (const s of all) s.style.width = s.style.maxWidth = '';
+    if (innerWidth >= 576) return;
+    for (let pass = 0; pass < 3; pass++) {  // несколько svg в одной сетке: после расширения раскладка сдвигается
+      for (const s of all) {
+        const w = s.getBoundingClientRect().width, m = low(s);
+        if (!(m < MIN) || !w) continue;
+        if (!s.parentElement.classList.contains('viz-scroll')) {
+          const box = document.createElement('div');
+          box.className = 'viz-scroll';
+          s.before(box);
+          box.append(s);
+        }
+        s.style.maxWidth = 'none';
+        s.style.width = Math.ceil(w * MIN / m) + 'px';
+      }
+    }
+  };
+  fit();
+  addEventListener('load', fit);  // после загрузки шрифтов и стилей раскладка бывает другой
+  addEventListener('resize', fit);
+})();</script>
 </body>
 </html>

@@ -61,5 +61,43 @@
 </defs><ellipse cx="372.0" cy="230.0" rx="220.0" ry="110.0" transform="rotate(-35.00 372.0 230.0)" style="fill:var(--mod-soft);stroke:var(--mod-deep);stroke-width:1.4"/><line x1="52.0" y1="230.0" x2="692.0" y2="230.0" class="arrow" marker-end="url(#ah)"/><line x1="372.0" y1="430.0" x2="372.0" y2="30.0" class="arrow" marker-end="url(#ah)"/><text x="702.0" y="248.0" text-anchor="end" class="txt">x<tspan baseline-shift="-0.3em" style="font-size:var(--fs-small)">1</tspan></text><text x="382.0" y="31.0" text-anchor="start" class="txt">x<tspan baseline-shift="-0.3em" style="font-size:var(--fs-small)">2</tspan></text><line x1="183.7" y1="361.9" x2="552.1" y2="103.9" class="ln-s1" style="stroke-width:2.4"/><polygon points="560.3,98.1 554.7,107.6 549.6,100.2" class="f-s1"/><line x1="437.9" y1="324.2" x2="311.8" y2="144.0" class="ln-s2" style="stroke-width:2.4"/><polygon points="306.1,135.8 315.5,141.4 308.1,146.6" class="f-s2"/><text x="570.3" y="88.1" text-anchor="end" class="sm">l<tspan baseline-shift="-0.3em" style="font-size:var(--fs-small)">1</tspan> (1-я гл. компонента)</text><text x="294.1" y="129.8" text-anchor="end" class="sm">l<tspan baseline-shift="-0.3em" style="font-size:var(--fs-small)">2</tspan> (2-я гл. компонента)</text><circle cx="372.0" cy="230.0" r="5" class="f-ink"/><path d="M178.0,386.0 Q342.0,380.0 370.0,237.0" class="ln-ink"/><text x="82.0" y="390.0" text-anchor="start" class="sm">центр тяжести</text></svg>
 </div>
 <script src="/xai-course-visual/assets/viz.js"></script>
+<style>
+.viz-scroll{overflow-x:auto;overflow-y:hidden;max-width:100%;-webkit-overflow-scrolling:touch;
+  background:linear-gradient(to left,var(--surface) 30%,transparent) right/2.5em 100% no-repeat local,
+  radial-gradient(farthest-side at 100% 50%,color-mix(in srgb,var(--ink) 22%,transparent),transparent) right/.9em 100% no-repeat scroll}
+</style>
+<script>(() => {
+  const MIN = 9, fig = document.querySelector('.viz-fig') || document.body;
+  const low = s => {
+    let m = Infinity;
+    for (const t of s.querySelectorAll('text')) {
+      const c = t.getScreenCTM();
+      if (c && t.textContent.trim()) m = Math.min(m, parseFloat(getComputedStyle(t).fontSize) * Math.hypot(c.a, c.b));
+    }
+    return m;
+  };
+  const fit = () => {
+    const all = [...fig.querySelectorAll('svg[viewBox]')].filter(s => !s.parentElement.closest('svg'));
+    for (const s of all) s.style.width = s.style.maxWidth = '';
+    if (innerWidth >= 576) return;
+    for (let pass = 0; pass < 3; pass++) {  // несколько svg в одной сетке: после расширения раскладка сдвигается
+      for (const s of all) {
+        const w = s.getBoundingClientRect().width, m = low(s);
+        if (!(m < MIN) || !w) continue;
+        if (!s.parentElement.classList.contains('viz-scroll')) {
+          const box = document.createElement('div');
+          box.className = 'viz-scroll';
+          s.before(box);
+          box.append(s);
+        }
+        s.style.maxWidth = 'none';
+        s.style.width = Math.ceil(w * MIN / m) + 'px';
+      }
+    }
+  };
+  fit();
+  addEventListener('load', fit);  // после загрузки шрифтов и стилей раскладка бывает другой
+  addEventListener('resize', fit);
+})();</script>
 </body>
 </html>

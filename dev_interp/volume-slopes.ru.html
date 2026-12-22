@@ -68,5 +68,43 @@
 </defs><line x1="58.0" y1="284.0" x2="732.0" y2="284.0" class="ax"/><line x1="58.0" y1="8.0" x2="58.0" y2="284.0" class="ax"/><text x="395.0" y="322.0" text-anchor="middle" class="lab">ε</text><text transform="translate(14.0,146.0) rotate(-90)" text-anchor="middle" class="lab">V(ε), площадь {L ≤ ε} в [−1,1]²</text><line x1="103.4" y1="8.0" x2="103.4" y2="284.0" class="grid"/><text x="103.4" y="302.0" text-anchor="middle" class="tick">10⁻⁴</text><line x1="396.3" y1="8.0" x2="396.3" y2="284.0" class="grid"/><text x="396.3" y="302.0" text-anchor="middle" class="tick">10⁻³</text><line x1="689.2" y1="8.0" x2="689.2" y2="284.0" class="grid"/><text x="689.2" y="302.0" text-anchor="middle" class="tick">10⁻²</text><line x1="58.0" y1="284.0" x2="732.0" y2="284.0" class="grid"/><text x="51.0" y="288.0" text-anchor="end" class="tick">10⁻⁴</text><line x1="58.0" y1="228.8" x2="732.0" y2="228.8" class="grid"/><text x="51.0" y="232.8" text-anchor="end" class="tick">10⁻³</text><line x1="58.0" y1="173.6" x2="732.0" y2="173.6" class="grid"/><text x="51.0" y="177.6" text-anchor="end" class="tick">10⁻²</text><line x1="58.0" y1="118.4" x2="732.0" y2="118.4" class="grid"/><text x="51.0" y="122.4" text-anchor="end" class="tick">10⁻¹</text><line x1="58.0" y1="63.2" x2="732.0" y2="63.2" class="grid"/><text x="51.0" y="67.2" text-anchor="end" class="tick">10⁰</text><line x1="58.0" y1="8.0" x2="732.0" y2="8.0" class="grid"/><text x="51.0" y="12.0" text-anchor="end" class="tick">10¹</text><polyline points="689.2,146.3 536.0,175.1 396.3,201.5 243.1,230.6 103.4,256.6" class="ln-s1"/><circle cx="689.2" cy="146.3" r="4" class="f-s1 ring"/><circle cx="536.0" cy="175.1" r="4" class="f-s1 ring"/><circle cx="396.3" cy="201.5" r="4" class="f-s1 ring"/><circle cx="243.1" cy="230.6" r="4" class="f-s1 ring"/><circle cx="103.4" cy="256.6" r="4" class="f-s1 ring"/><polyline points="689.2,116.0 536.0,137.7 396.3,157.4 243.1,179.2 103.4,199.0" class="ln-s2"/><circle cx="689.2" cy="116.0" r="4" class="f-s2 ring"/><circle cx="536.0" cy="137.7" r="4" class="f-s2 ring"/><circle cx="396.3" cy="157.4" r="4" class="f-s2 ring"/><circle cx="243.1" cy="179.2" r="4" class="f-s2 ring"/><circle cx="103.4" cy="199.0" r="4" class="f-s2 ring"/><polyline points="689.2,45.1 536.0,51.1 396.3,57.0 243.1,63.6 103.4,69.8" class="ln-ink dash"/><circle cx="689.2" cy="45.1" r="4" class="f-ink ring"/><circle cx="536.0" cy="51.1" r="4" class="f-ink ring"/><circle cx="396.3" cy="57.0" r="4" class="f-ink ring"/><circle cx="243.1" cy="63.6" r="4" class="f-ink ring"/><circle cx="103.4" cy="69.8" r="4" class="f-ink ring"/></svg><div class="viz-legend"><span class="item"><span class="swatch s1"></span>w₁² + w₂²: наклон 1.001 (теория 1)</span><span class="item"><span class="swatch s2"></span>w₁² + w₂⁴: наклон 0.752 (теория 0.75)</span><span class="item"><span class="swatch ink"></span>w₁² w₂⁴: наклон 0.224 (теория 0.25)</span></div>
 </div>
 <script src="/xai-course-visual/assets/viz.js"></script>
+<style>
+.viz-scroll{overflow-x:auto;overflow-y:hidden;max-width:100%;-webkit-overflow-scrolling:touch;
+  background:linear-gradient(to left,var(--surface) 30%,transparent) right/2.5em 100% no-repeat local,
+  radial-gradient(farthest-side at 100% 50%,color-mix(in srgb,var(--ink) 22%,transparent),transparent) right/.9em 100% no-repeat scroll}
+</style>
+<script>(() => {
+  const MIN = 9, fig = document.querySelector('.viz-fig') || document.body;
+  const low = s => {
+    let m = Infinity;
+    for (const t of s.querySelectorAll('text')) {
+      const c = t.getScreenCTM();
+      if (c && t.textContent.trim()) m = Math.min(m, parseFloat(getComputedStyle(t).fontSize) * Math.hypot(c.a, c.b));
+    }
+    return m;
+  };
+  const fit = () => {
+    const all = [...fig.querySelectorAll('svg[viewBox]')].filter(s => !s.parentElement.closest('svg'));
+    for (const s of all) s.style.width = s.style.maxWidth = '';
+    if (innerWidth >= 576) return;
+    for (let pass = 0; pass < 3; pass++) {  // несколько svg в одной сетке: после расширения раскладка сдвигается
+      for (const s of all) {
+        const w = s.getBoundingClientRect().width, m = low(s);
+        if (!(m < MIN) || !w) continue;
+        if (!s.parentElement.classList.contains('viz-scroll')) {
+          const box = document.createElement('div');
+          box.className = 'viz-scroll';
+          s.before(box);
+          box.append(s);
+        }
+        s.style.maxWidth = 'none';
+        s.style.width = Math.ceil(w * MIN / m) + 'px';
+      }
+    }
+  };
+  fit();
+  addEventListener('load', fit);  // после загрузки шрифтов и стилей раскладка бывает другой
+  addEventListener('resize', fit);
+})();</script>
 </body>
 </html>
