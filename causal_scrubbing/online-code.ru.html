@@ -36,6 +36,7 @@
 .viz-fig .viz-legend .swatch.s1{background:var(--s1)} .viz-fig .viz-legend .swatch.s2{background:var(--s2)}
 .viz-fig .viz-legend .swatch.mod{background:var(--mod-deep)} .viz-fig .viz-legend .swatch.muted{background:var(--dot)}
 .viz-fig .viz-legend .swatch.ink{background:var(--s3)}
+.viz-fig .viz-scroll{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch}
 
 .viz-fig svg text{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
 .viz-fig svg .stream{stroke:var(--mod-deep);stroke-width:3.5;fill:none}
@@ -66,5 +67,38 @@
 </defs><rect x="11.5" y="120.0" width="62.8" height="52.0" rx="4" class="box"/><text x="42.9" y="151.0" text-anchor="middle" class="sm">блок 1</text><rect x="77.3" y="120.0" width="62.8" height="52.0" rx="4" class="box-mod"/><text x="108.7" y="151.0" text-anchor="middle" class="sm">блок 2</text><rect x="143.1" y="120.0" width="62.8" height="52.0" rx="4" class="box-mod"/><text x="174.5" y="151.0" text-anchor="middle" class="sm">блок 3</text><rect x="209.0" y="120.0" width="62.8" height="52.0" rx="4" class="box-mod"/><text x="240.4" y="151.0" text-anchor="middle" class="sm">блок 4</text><rect x="274.8" y="120.0" width="62.8" height="52.0" rx="4" class="box-mod"/><text x="306.2" y="151.0" text-anchor="middle" class="sm">блок 5</text><rect x="340.6" y="120.0" width="62.8" height="52.0" rx="4" class="box-mod"/><text x="372.0" y="151.0" text-anchor="middle" class="sm">блок 6</text><rect x="406.4" y="120.0" width="62.8" height="52.0" rx="4" class="box-mod"/><text x="437.8" y="151.0" text-anchor="middle" class="sm">блок 7</text><rect x="472.2" y="120.0" width="62.8" height="52.0" rx="4" class="box-mod"/><text x="503.6" y="151.0" text-anchor="middle" class="sm">блок 8</text><rect x="538.0" y="120.0" width="62.8" height="52.0" rx="4" class="box-mod"/><text x="569.5" y="151.0" text-anchor="middle" class="sm">блок 9</text><rect x="603.9" y="120.0" width="62.8" height="52.0" rx="4" class="box-mod"/><text x="635.3" y="151.0" text-anchor="middle" class="sm">блок 10</text><rect x="669.7" y="120.0" width="62.8" height="52.0" rx="4" class="box-mod"/><text x="701.1" y="151.0" text-anchor="middle" class="sm">блок 11</text><text x="10.0" y="190.0" text-anchor="middle" class="sm">0%</text><text x="75.8" y="190.0" text-anchor="middle" class="sm">0.1%</text><text x="141.6" y="190.0" text-anchor="middle" class="sm">0.2%</text><text x="207.5" y="190.0" text-anchor="middle" class="sm">0.4%</text><text x="273.3" y="190.0" text-anchor="middle" class="sm">0.8%</text><text x="339.1" y="190.0" text-anchor="middle" class="sm">1.6%</text><text x="404.9" y="190.0" text-anchor="middle" class="sm">3.2%</text><text x="470.7" y="190.0" text-anchor="middle" class="sm">6.25%</text><text x="536.5" y="190.0" text-anchor="middle" class="sm">12.5%</text><text x="602.4" y="190.0" text-anchor="middle" class="sm">25%</text><text x="668.2" y="190.0" text-anchor="middle" class="sm">50%</text><text x="734.0" y="190.0" text-anchor="middle" class="sm">100%</text><text x="10.0" y="218.0" text-anchor="start" class="sm">доля набора данных</text><text x="50.9" y="76.0" text-anchor="middle" class="sm">равномерный код:</text><text x="50.9" y="92.0" text-anchor="middle" class="sm">t<tspan baseline-shift="-0.3em" style="font-size:var(--fs-small)">1</tspan> log<tspan baseline-shift="-0.3em" style="font-size:var(--fs-small)">2</tspan> K бит</text><path d="M108.7,44 Q181.1,12 246.9,112" class="arrow-mod" marker-end="url(#ah-mod)"/><text x="279.9" y="22.0" text-anchor="start" class="sm">каждый следующий блок кодируется зондом,</text><text x="279.9" y="38.0" text-anchor="start" class="sm">обученным на всех уже переданных метках:</text><text x="279.9" y="54.0" text-anchor="start" class="sm">стоимость = его кросс-энтропия на блоке в битах</text><text x="372.0" y="256.0" text-anchor="middle" class="txt">L<tspan baseline-shift="-0.3em" style="font-size:var(--fs-small)">online</tspan> = t<tspan baseline-shift="-0.3em" style="font-size:var(--fs-small)">1</tspan> log<tspan baseline-shift="-0.3em" style="font-size:var(--fs-small)">2</tspan> K − Σ<tspan baseline-shift="-0.3em" style="font-size:var(--fs-small)">i</tspan> log<tspan baseline-shift="-0.3em" style="font-size:var(--fs-small)">2</tspan> p<tspan baseline-shift="-0.3em" style="font-size:var(--fs-small)">θᵢ</tspan>(y<tspan baseline-shift="-0.3em" style="font-size:var(--fs-small)">tᵢ+1:tᵢ₊₁</tspan> | x<tspan baseline-shift="-0.3em" style="font-size:var(--fs-small)">tᵢ+1:tᵢ₊₁</tspan>);</text><text x="372.0" y="284.0" text-anchor="middle" class="txt">сжатие = n log<tspan baseline-shift="-0.3em" style="font-size:var(--fs-small)">2</tspan> K / L<tspan baseline-shift="-0.3em" style="font-size:var(--fs-small)">online</tspan></text></svg>
 </div>
 <script src="/xai-course-visual/assets/viz.js"></script>
+<script>(() => {
+  const MIN = 9, fig = document.querySelector('.viz-fig');
+  const low = s => {
+    let m = Infinity;
+    for (const t of s.querySelectorAll('text')) {
+      const c = t.getScreenCTM();
+      if (c && t.textContent.trim()) m = Math.min(m, parseFloat(getComputedStyle(t).fontSize) * Math.hypot(c.a, c.b));
+    }
+    return m;
+  };
+  const fit = () => {
+    const all = [...fig.querySelectorAll('svg[viewBox]')].filter(s => !s.parentElement.closest('svg'));
+    for (const s of all) s.style.width = s.style.maxWidth = '';
+    if (innerWidth >= 576) return;
+    for (let pass = 0; pass < 3; pass++) {  // несколько svg в одной сетке: после расширения раскладка сдвигается
+      for (const s of all) {
+        const w = s.getBoundingClientRect().width, m = low(s);
+        if (!(m < MIN) || !w) continue;
+        if (!s.parentElement.classList.contains('viz-scroll')) {
+          const box = document.createElement('div');
+          box.className = 'viz-scroll';
+          s.before(box);
+          box.append(s);
+        }
+        s.style.maxWidth = 'none';
+        s.style.width = Math.ceil(w * MIN / m) + 'px';
+      }
+    }
+  };
+  fit();
+  addEventListener('load', fit);  // после загрузки шрифтов и стилей раскладка бывает другой
+  addEventListener('resize', fit);
+})();</script>
 </body>
 </html>

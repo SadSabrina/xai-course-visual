@@ -36,6 +36,7 @@
 .viz-fig .viz-legend .swatch.s1{background:var(--s1)} .viz-fig .viz-legend .swatch.s2{background:var(--s2)}
 .viz-fig .viz-legend .swatch.mod{background:var(--mod-deep)} .viz-fig .viz-legend .swatch.muted{background:var(--dot)}
 .viz-fig .viz-legend .swatch.ink{background:var(--s3)}
+.viz-fig .viz-scroll{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch}
 
 .viz-fig svg text{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
 .viz-fig svg .stream{stroke:var(--mod-deep);stroke-width:3.5;fill:none}
@@ -64,5 +65,38 @@
 </defs><rect x="301.0" y="32.0" width="22.0" height="22.0" rx="2" class="box"/><rect x="325.0" y="32.0" width="22.0" height="22.0" rx="2" class="box"/><rect x="349.0" y="32.0" width="22.0" height="22.0" rx="2" class="box"/><rect x="373.0" y="32.0" width="22.0" height="22.0" rx="2" class="box"/><rect x="397.0" y="32.0" width="22.0" height="22.0" rx="2" class="box"/><rect x="421.0" y="32.0" width="22.0" height="22.0" rx="2" class="box"/><rect x="445.0" y="32.0" width="22.0" height="22.0" rx="2" class="f-s1"/><rect x="469.0" y="32.0" width="22.0" height="22.0" rx="2" class="box"/><rect x="493.0" y="32.0" width="22.0" height="22.0" rx="2" class="box"/><rect x="517.0" y="32.0" width="22.0" height="22.0" rx="2" class="box"/><rect x="541.0" y="32.0" width="22.0" height="22.0" rx="2" class="box"/><rect x="565.0" y="32.0" width="22.0" height="22.0" rx="2" class="box"/><rect x="589.0" y="32.0" width="22.0" height="22.0" rx="2" class="box"/><rect x="613.0" y="32.0" width="22.0" height="22.0" rx="2" class="box"/><text x="290.0" y="48.0" text-anchor="end" class="sm">вероятности  softmax(z)</text><rect x="301.0" y="122.0" width="22.0" height="22.0" rx="2" class="box"/><rect x="325.0" y="122.0" width="22.0" height="22.0" rx="2" class="box"/><rect x="349.0" y="122.0" width="22.0" height="22.0" rx="2" class="box"/><rect x="373.0" y="122.0" width="22.0" height="22.0" rx="2" class="box"/><rect x="397.0" y="122.0" width="22.0" height="22.0" rx="2" class="box"/><rect x="421.0" y="122.0" width="22.0" height="22.0" rx="2" class="box"/><rect x="445.0" y="122.0" width="22.0" height="22.0" rx="2" class="box"/><rect x="469.0" y="122.0" width="22.0" height="22.0" rx="2" class="box"/><rect x="493.0" y="122.0" width="22.0" height="22.0" rx="2" class="box"/><rect x="517.0" y="122.0" width="22.0" height="22.0" rx="2" class="box"/><rect x="541.0" y="122.0" width="22.0" height="22.0" rx="2" class="box"/><rect x="565.0" y="122.0" width="22.0" height="22.0" rx="2" class="box"/><rect x="589.0" y="122.0" width="22.0" height="22.0" rx="2" class="box"/><rect x="613.0" y="122.0" width="22.0" height="22.0" rx="2" class="box"/><text x="290.0" y="138.0" text-anchor="end" class="sm">логиты  z = W<tspan baseline-shift="-0.3em" style="font-size:var(--fs-small)">U</tspan> h  (по одному на токен словаря)</text><rect x="301.0" y="204.0" width="22.0" height="22.0" rx="2" class="box"/><rect x="325.0" y="204.0" width="22.0" height="22.0" rx="2" class="box"/><rect x="349.0" y="204.0" width="22.0" height="22.0" rx="2" class="box"/><rect x="373.0" y="204.0" width="22.0" height="22.0" rx="2" class="box"/><text x="290.0" y="220.0" text-anchor="end" class="sm">выход декодера  h  (d чисел)</text><text x="456.0" y="22.0" text-anchor="middle" class="txt" style="font-weight:600">&quot;cat&quot;</text><rect x="372.0" y="70.0" width="192.0" height="32.0" rx="8" class="box-mod"/><text x="468.0" y="91.0" text-anchor="middle" class="sm">Softmax</text><rect x="372.0" y="160.0" width="192.0" height="32.0" rx="8" class="box-mod"/><text x="468.0" y="181.0" text-anchor="middle" class="sm">Linear (unembedding)</text><text x="644.0" y="138.0" text-anchor="start" class="sm">… размер словаря</text></svg>
 </div>
 <script src="/xai-course-visual/assets/viz.js"></script>
+<script>(() => {
+  const MIN = 9, fig = document.querySelector('.viz-fig');
+  const low = s => {
+    let m = Infinity;
+    for (const t of s.querySelectorAll('text')) {
+      const c = t.getScreenCTM();
+      if (c && t.textContent.trim()) m = Math.min(m, parseFloat(getComputedStyle(t).fontSize) * Math.hypot(c.a, c.b));
+    }
+    return m;
+  };
+  const fit = () => {
+    const all = [...fig.querySelectorAll('svg[viewBox]')].filter(s => !s.parentElement.closest('svg'));
+    for (const s of all) s.style.width = s.style.maxWidth = '';
+    if (innerWidth >= 576) return;
+    for (let pass = 0; pass < 3; pass++) {  // несколько svg в одной сетке: после расширения раскладка сдвигается
+      for (const s of all) {
+        const w = s.getBoundingClientRect().width, m = low(s);
+        if (!(m < MIN) || !w) continue;
+        if (!s.parentElement.classList.contains('viz-scroll')) {
+          const box = document.createElement('div');
+          box.className = 'viz-scroll';
+          s.before(box);
+          box.append(s);
+        }
+        s.style.maxWidth = 'none';
+        s.style.width = Math.ceil(w * MIN / m) + 'px';
+      }
+    }
+  };
+  fit();
+  addEventListener('load', fit);  // после загрузки шрифтов и стилей раскладка бывает другой
+  addEventListener('resize', fit);
+})();</script>
 </body>
 </html>

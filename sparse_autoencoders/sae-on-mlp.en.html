@@ -36,6 +36,7 @@
 .viz-fig .viz-legend .swatch.s1{background:var(--s1)} .viz-fig .viz-legend .swatch.s2{background:var(--s2)}
 .viz-fig .viz-legend .swatch.mod{background:var(--mod-deep)} .viz-fig .viz-legend .swatch.muted{background:var(--dot)}
 .viz-fig .viz-legend .swatch.ink{background:var(--s3)}
+.viz-fig .viz-scroll{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch}
 
 .viz-fig svg text{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
 .viz-fig svg .stream{stroke:var(--mod-deep);stroke-width:3.5;fill:none}
@@ -61,5 +62,38 @@
 </defs><line x1="80.0" y1="52.0" x2="80.0" y2="292.0" class="stream"/><rect x="30.0" y="20.0" width="100.0" height="34.0" rx="8" class="box-mod"/><text x="80.0" y="42.0" text-anchor="middle" class="txt">unembed</text><rect x="30.0" y="292.0" width="100.0" height="34.0" rx="8" class="box-mod"/><text x="80.0" y="314.0" text-anchor="middle" class="txt">embed</text><text x="8.0" y="160.0" text-anchor="start" class="sm">residual</text><text x="8.0" y="176.0" text-anchor="start" class="sm">stream</text><rect x="118.0" y="120.0" width="96.0" height="34.0" rx="8" class="box-mod"/><text x="166.0" y="142.0" text-anchor="middle" class="txt" style="font-weight:600;">MLP</text><rect x="118.0" y="210.0" width="96.0" height="34.0" rx="8" class="box-mod"/><text x="166.0" y="232.0" text-anchor="middle" class="txt">attention</text><line x1="82.0" y1="170.0" x2="116.0" y2="148.0" class="arrow" marker-end="url(#ah)"/><line x1="116.0" y1="126.0" x2="84.0" y2="106.0" class="arrow-mod" marker-end="url(#ah-mod)"/><line x1="82.0" y1="260.0" x2="116.0" y2="238.0" class="arrow" marker-end="url(#ah)"/><line x1="116.0" y1="216.0" x2="84.0" y2="196.0" class="arrow-mod" marker-end="url(#ah-mod)"/><line x1="216" y1="137" x2="236" y2="137" class="arrow-mod dash-mod" marker-end="url(#ah-mod)"/><rect x="240.0" y="24.0" width="500.0" height="300.0" rx="16" class="frame-mod"/><text x="490.0" y="50.0" text-anchor="middle" class="ttl">SAE</text><rect x="250.0" y="140.0" width="96.0" height="54.0" rx="8" class="box"/><text x="298.0" y="164.0" text-anchor="middle" class="sm">x</text><text x="298.0" y="180.0" text-anchor="middle" class="sm">MLP activation</text><line x1="348.0" y1="167.0" x2="358.0" y2="167.0" class="arrow" marker-end="url(#ah)"/><polygon points="360.0,77.0 360.0,257.0 450.0,222.0 450.0,112.0" class="box-mod"/><text x="405.0" y="162.0" text-anchor="middle" class="txt">W<tspan baseline-shift="-0.3em" style="font-size:var(--fs-small)">enc</tspan></text><text x="405.0" y="180.0" text-anchor="middle" class="txt">+ ReLU</text><circle cx="474.0" cy="75.0" r="9" class="box"/><circle cx="474.0" cy="101.0" r="9" class="f-s2 ring"/><circle cx="474.0" cy="127.0" r="9" class="box"/><circle cx="474.0" cy="153.0" r="9" class="box"/><circle cx="474.0" cy="179.0" r="9" class="box"/><circle cx="474.0" cy="205.0" r="9" class="f-s2 ring"/><circle cx="474.0" cy="231.0" r="9" class="box"/><circle cx="474.0" cy="257.0" r="9" class="box"/><text x="474.0" y="290.0" text-anchor="middle" class="sm">h: wide, sparse</text><text x="474.0" y="305.0" text-anchor="middle" class="sm">“features”</text><polygon points="498.0,112.0 498.0,222.0 588.0,257.0 588.0,77.0" class="box-mod"/><text x="543.0" y="172.0" text-anchor="middle" class="txt">W<tspan baseline-shift="-0.3em" style="font-size:var(--fs-small)">dec</tspan></text><line x1="590.0" y1="167.0" x2="600.0" y2="167.0" class="arrow" marker-end="url(#ah)"/><rect x="602.0" y="140.0" width="128.0" height="54.0" rx="8" class="box"/><text x="666.0" y="164.0" text-anchor="middle" class="sm"><tspan class="cmb">x̂</tspan></text><text x="666.0" y="180.0" text-anchor="middle" class="sm">reconstruction</text></svg>
 </div>
 <script src="/xai-course-visual/assets/viz.js"></script>
+<script>(() => {
+  const MIN = 9, fig = document.querySelector('.viz-fig');
+  const low = s => {
+    let m = Infinity;
+    for (const t of s.querySelectorAll('text')) {
+      const c = t.getScreenCTM();
+      if (c && t.textContent.trim()) m = Math.min(m, parseFloat(getComputedStyle(t).fontSize) * Math.hypot(c.a, c.b));
+    }
+    return m;
+  };
+  const fit = () => {
+    const all = [...fig.querySelectorAll('svg[viewBox]')].filter(s => !s.parentElement.closest('svg'));
+    for (const s of all) s.style.width = s.style.maxWidth = '';
+    if (innerWidth >= 576) return;
+    for (let pass = 0; pass < 3; pass++) {  // несколько svg в одной сетке: после расширения раскладка сдвигается
+      for (const s of all) {
+        const w = s.getBoundingClientRect().width, m = low(s);
+        if (!(m < MIN) || !w) continue;
+        if (!s.parentElement.classList.contains('viz-scroll')) {
+          const box = document.createElement('div');
+          box.className = 'viz-scroll';
+          s.before(box);
+          box.append(s);
+        }
+        s.style.maxWidth = 'none';
+        s.style.width = Math.ceil(w * MIN / m) + 'px';
+      }
+    }
+  };
+  fit();
+  addEventListener('load', fit);  // после загрузки шрифтов и стилей раскладка бывает другой
+  addEventListener('resize', fit);
+})();</script>
 </body>
 </html>

@@ -36,6 +36,7 @@
 .viz-fig .viz-legend .swatch.s1{background:var(--s1)} .viz-fig .viz-legend .swatch.s2{background:var(--s2)}
 .viz-fig .viz-legend .swatch.mod{background:var(--mod-deep)} .viz-fig .viz-legend .swatch.muted{background:var(--dot)}
 .viz-fig .viz-legend .swatch.ink{background:var(--s3)}
+.viz-fig .viz-scroll{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch}
 
 .viz-fig svg text{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
 .viz-fig svg .stream{stroke:var(--mod-deep);stroke-width:3.5;fill:none}
@@ -61,5 +62,38 @@
 </defs><rect x="10.0" y="106.0" width="280.0" height="240.0" rx="4" class="blk"/><line x1="200.0" y1="70.0" x2="200.0" y2="384.0" class="stream"/><text x="200.0" y="24.0" text-anchor="middle" class="txt">логиты</text><rect x="140.0" y="34.0" width="120.0" height="36.0" rx="8" class="box-mod"/><text x="200.0" y="57.0" text-anchor="middle" class="txt">unembed</text><text x="20.0" y="126.0" text-anchor="start" class="sm">один residual-блок</text><rect x="40.0" y="168.0" width="110.0" height="36.0" rx="8" class="box-mod"/><text x="95.0" y="191.0" text-anchor="middle" class="txt">MLP  m</text><line x1="198.0" y1="232.0" x2="152.0" y2="200.0" class="arrow" marker-end="url(#ah)"/><line x1="152.0" y1="176.0" x2="189.0" y2="155.0" class="arrow-mod" marker-end="url(#ah-mod)"/><circle cx="200.0" cy="150.0" r="11" class="box-mod" style="stroke:var(--mod-deep);stroke-width:1.4"/><text x="200.0" y="155.0" text-anchor="middle" class="ttl">+</text><rect x="24.0" y="290.0" width="46.0" height="34.0" rx="8" class="box-mod"/><text x="47.0" y="312.0" text-anchor="middle" class="txt">h<tspan baseline-shift="-0.3em" style="font-size:var(--fs-small)">0</tspan></text><line x1="198.0" y1="356.0" x2="47.0" y2="326.0" class="arrow" marker-end="url(#ah)"/><line x1="47.0" y1="290.0" x2="189.0" y2="266.0" class="arrow-mod" marker-end="url(#ah-mod)"/><rect x="84.0" y="290.0" width="46.0" height="34.0" rx="8" class="box-mod"/><text x="107.0" y="312.0" text-anchor="middle" class="txt">h<tspan baseline-shift="-0.3em" style="font-size:var(--fs-small)">1</tspan></text><line x1="198.0" y1="356.0" x2="107.0" y2="326.0" class="arrow" marker-end="url(#ah)"/><line x1="107.0" y1="290.0" x2="189.0" y2="266.0" class="arrow-mod" marker-end="url(#ah-mod)"/><circle cx="200.0" cy="262.0" r="11" class="box-mod" style="stroke:var(--mod-deep);stroke-width:1.4"/><text x="200.0" y="267.0" text-anchor="middle" class="ttl">+</text><text x="20.0" y="366.0" text-anchor="start" class="sm">головы внимания</text><text x="212.0" y="374.0" text-anchor="start" class="txt">x<tspan baseline-shift="-0.3em" style="font-size:var(--fs-small)">0</tspan> = W<tspan baseline-shift="-0.3em" style="font-size:var(--fs-small)">E</tspan> t</text><rect x="140.0" y="384.0" width="120.0" height="36.0" rx="8" class="box-mod"/><text x="200.0" y="407.0" text-anchor="middle" class="txt">embed</text><rect x="140.0" y="446.0" width="120.0" height="36.0" rx="8" class="box"/><text x="200.0" y="469.0" text-anchor="middle" class="txt">токены  t</text><text x="320.0" y="46.0" text-anchor="start" class="txt">Логиты дает unembedding:</text><text x="320.0" y="66.0" text-anchor="start" class="txt">T(t) = W<tspan baseline-shift="-0.3em" style="font-size:var(--fs-small)">U</tspan> x<tspan baseline-shift="-0.3em" style="font-size:var(--fs-small)">−1</tspan></text><text x="320.0" y="132.0" text-anchor="start" class="txt">Слой MLP читает поток</text><text x="320.0" y="152.0" text-anchor="start" class="txt">и прибавляет свой выход:</text><text x="320.0" y="172.0" text-anchor="start" class="txt">x<tspan baseline-shift="-0.3em" style="font-size:var(--fs-small)">i+2</tspan> = x<tspan baseline-shift="-0.3em" style="font-size:var(--fs-small)">i+1</tspan> + m(x<tspan baseline-shift="-0.3em" style="font-size:var(--fs-small)">i+1</tspan>)</text><text x="320.0" y="240.0" text-anchor="start" class="txt">Каждая голова внимания читает поток</text><text x="320.0" y="260.0" text-anchor="start" class="txt">и прибавляет свой выход:</text><text x="320.0" y="280.0" text-anchor="start" class="txt">x<tspan baseline-shift="-0.3em" style="font-size:var(--fs-small)">i+1</tspan> = x<tspan baseline-shift="-0.3em" style="font-size:var(--fs-small)">i</tspan> + Σ<tspan baseline-shift="-0.3em" style="font-size:var(--fs-small)">h∈Hᵢ</tspan> h(x<tspan baseline-shift="-0.3em" style="font-size:var(--fs-small)">i</tspan>)</text><text x="320.0" y="406.0" text-anchor="start" class="txt">Эмбеддинг токена:  x<tspan baseline-shift="-0.3em" style="font-size:var(--fs-small)">0</tspan> = W<tspan baseline-shift="-0.3em" style="font-size:var(--fs-small)">E</tspan> t</text></svg>
 </div>
 <script src="/xai-course-visual/assets/viz.js"></script>
+<script>(() => {
+  const MIN = 9, fig = document.querySelector('.viz-fig');
+  const low = s => {
+    let m = Infinity;
+    for (const t of s.querySelectorAll('text')) {
+      const c = t.getScreenCTM();
+      if (c && t.textContent.trim()) m = Math.min(m, parseFloat(getComputedStyle(t).fontSize) * Math.hypot(c.a, c.b));
+    }
+    return m;
+  };
+  const fit = () => {
+    const all = [...fig.querySelectorAll('svg[viewBox]')].filter(s => !s.parentElement.closest('svg'));
+    for (const s of all) s.style.width = s.style.maxWidth = '';
+    if (innerWidth >= 576) return;
+    for (let pass = 0; pass < 3; pass++) {  // несколько svg в одной сетке: после расширения раскладка сдвигается
+      for (const s of all) {
+        const w = s.getBoundingClientRect().width, m = low(s);
+        if (!(m < MIN) || !w) continue;
+        if (!s.parentElement.classList.contains('viz-scroll')) {
+          const box = document.createElement('div');
+          box.className = 'viz-scroll';
+          s.before(box);
+          box.append(s);
+        }
+        s.style.maxWidth = 'none';
+        s.style.width = Math.ceil(w * MIN / m) + 'px';
+      }
+    }
+  };
+  fit();
+  addEventListener('load', fit);  // после загрузки шрифтов и стилей раскладка бывает другой
+  addEventListener('resize', fit);
+})();</script>
 </body>
 </html>

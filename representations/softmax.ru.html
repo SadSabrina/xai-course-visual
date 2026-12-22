@@ -36,6 +36,7 @@
 .viz-fig .viz-legend .swatch.s1{background:var(--s1)} .viz-fig .viz-legend .swatch.s2{background:var(--s2)}
 .viz-fig .viz-legend .swatch.mod{background:var(--mod-deep)} .viz-fig .viz-legend .swatch.muted{background:var(--dot)}
 .viz-fig .viz-legend .swatch.ink{background:var(--s3)}
+.viz-fig .viz-scroll{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch}
 
 .viz-fig svg .mth{fill:var(--ink);font-size:var(--fs-body)}
 .viz-fig svg .halo{paint-order:stroke;stroke:var(--surface);stroke-width:3;stroke-linejoin:round}
@@ -55,5 +56,38 @@
 </defs><rect x="20.0" y="40.0" width="100.0" height="38.0" rx="8" class="box-s1"/><text x="70.0" y="65.0" text-anchor="middle" class="mth">2.0</text><rect x="624.0" y="40.0" width="100.0" height="38.0" rx="8" class="box-s2"/><text x="674.0" y="65.0" text-anchor="middle" class="mth">0.64</text><rect x="20.0" y="86.0" width="100.0" height="38.0" rx="8" class="box-s1"/><text x="70.0" y="111.0" text-anchor="middle" class="mth">1.0</text><rect x="624.0" y="86.0" width="100.0" height="38.0" rx="8" class="box-s2"/><text x="674.0" y="111.0" text-anchor="middle" class="mth">0.23</text><rect x="20.0" y="132.0" width="100.0" height="38.0" rx="8" class="box-s1"/><text x="70.0" y="157.0" text-anchor="middle" class="mth">0.1</text><rect x="624.0" y="132.0" width="100.0" height="38.0" rx="8" class="box-s2"/><text x="674.0" y="157.0" text-anchor="middle" class="mth">0.10</text><rect x="20.0" y="178.0" width="100.0" height="38.0" rx="8" class="box-s1"/><text x="70.0" y="203.0" text-anchor="middle" class="mth">−1.0</text><rect x="624.0" y="178.0" width="100.0" height="38.0" rx="8" class="box-s2"/><text x="674.0" y="203.0" text-anchor="middle" class="mth">0.03</text><text x="70.0" y="24.0" text-anchor="middle" class="txt">логиты z</text><text x="674.0" y="24.0" text-anchor="middle" class="txt">вероятности</text><line x1="132.0" y1="131.0" x2="206.0" y2="131.0" class="arrow" marker-end="url(#ah)"/><line x1="538.0" y1="131.0" x2="612.0" y2="131.0" class="arrow" marker-end="url(#ah)"/><rect x="214.0" y="68.0" width="316.0" height="126.0" rx="8" class="box-mod"/><text x="352.0" y="137.0" text-anchor="end" class="mth">softmax(z)<tspan dy="0.3em" style="font-size:var(--fs-small)">i</tspan><tspan dy="-0.3em">​</tspan> =</text><text x="410.0" y="120.0" text-anchor="middle" class="mth">e<tspan dy="-0.45em" style="font-size:var(--fs-small)">z<tspan dy="0.3em">i</tspan><tspan dy="-0.3em">​</tspan></tspan><tspan dy="0.45em">​</tspan></text><line x1="368.0" y1="131.0" x2="452.0" y2="131.0" class="ln-ink"/><text x="410.0" y="156.0" text-anchor="middle" class="mth">Σ<tspan dy="0.3em" style="font-size:var(--fs-small)">j</tspan><tspan dy="-0.3em">​</tspan> e<tspan dy="-0.45em" style="font-size:var(--fs-small)">z<tspan dy="0.3em">j</tspan><tspan dy="-0.3em">​</tspan></tspan><tspan dy="0.45em">​</tspan></text><text x="724.0" y="252.0" text-anchor="end" class="sm">сумма = 1.00</text></svg>
 </div>
 <script src="/xai-course-visual/assets/viz.js"></script>
+<script>(() => {
+  const MIN = 9, fig = document.querySelector('.viz-fig');
+  const low = s => {
+    let m = Infinity;
+    for (const t of s.querySelectorAll('text')) {
+      const c = t.getScreenCTM();
+      if (c && t.textContent.trim()) m = Math.min(m, parseFloat(getComputedStyle(t).fontSize) * Math.hypot(c.a, c.b));
+    }
+    return m;
+  };
+  const fit = () => {
+    const all = [...fig.querySelectorAll('svg[viewBox]')].filter(s => !s.parentElement.closest('svg'));
+    for (const s of all) s.style.width = s.style.maxWidth = '';
+    if (innerWidth >= 576) return;
+    for (let pass = 0; pass < 3; pass++) {  // несколько svg в одной сетке: после расширения раскладка сдвигается
+      for (const s of all) {
+        const w = s.getBoundingClientRect().width, m = low(s);
+        if (!(m < MIN) || !w) continue;
+        if (!s.parentElement.classList.contains('viz-scroll')) {
+          const box = document.createElement('div');
+          box.className = 'viz-scroll';
+          s.before(box);
+          box.append(s);
+        }
+        s.style.maxWidth = 'none';
+        s.style.width = Math.ceil(w * MIN / m) + 'px';
+      }
+    }
+  };
+  fit();
+  addEventListener('load', fit);  // после загрузки шрифтов и стилей раскладка бывает другой
+  addEventListener('resize', fit);
+})();</script>
 </body>
 </html>

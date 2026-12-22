@@ -36,6 +36,7 @@
 .viz-fig .viz-legend .swatch.s1{background:var(--s1)} .viz-fig .viz-legend .swatch.s2{background:var(--s2)}
 .viz-fig .viz-legend .swatch.mod{background:var(--mod-deep)} .viz-fig .viz-legend .swatch.muted{background:var(--dot)}
 .viz-fig .viz-legend .swatch.ink{background:var(--s3)}
+.viz-fig .viz-scroll{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch}
 
 .viz-fig svg text{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
 .viz-fig svg .stream{stroke:var(--mod-deep);stroke-width:3.5;fill:none}
@@ -61,5 +62,38 @@
 </defs><rect x="0.0" y="20.0" width="150.0" height="44.0" rx="8" class="box-s1"/><text x="75.0" y="47.0" text-anchor="middle" class="txt">original model</text><rect x="0.0" y="110.0" width="150.0" height="44.0" rx="8" class="box-s2"/><text x="75.0" y="137.0" text-anchor="middle" class="txt">fine-tuned model</text><rect x="176.0" y="52.0" width="130.0" height="70.0" rx="8" class="box-mod"/><text x="241.0" y="76.0" text-anchor="middle" class="sm">SAE of the</text><text x="241.0" y="92.0" text-anchor="middle" class="sm">original model</text><text x="241.0" y="108.0" text-anchor="middle" class="sm">(middle layer)</text><line x1="152.0" y1="44.0" x2="174.0" y2="70.0" class="arrow" marker-end="url(#ah)"/><line x1="152.0" y1="130.0" x2="174.0" y2="104.0" class="arrow" marker-end="url(#ah)"/><rect x="332.0" y="52.0" width="186.0" height="70.0" rx="8" class="box"/><text x="425.0" y="76.0" text-anchor="middle" class="sm">mean activation of each</text><text x="425.0" y="92.0" text-anchor="middle" class="sm">feature on eval prompts,</text><text x="425.0" y="108.0" text-anchor="middle" class="sm">before and after</text><line x1="308.0" y1="87.0" x2="330.0" y2="87.0" class="arrow" marker-end="url(#ah)"/><line x1="520.0" y1="87.0" x2="552.0" y2="87.0" class="arrow" marker-end="url(#ah)"/><text x="660.0" y="16.0" text-anchor="middle" class="txt">rank by increase</text><text x="600.0" y="44.0" text-anchor="end" class="txt">A</text><rect x="640.0" y="30.0" width="80.0" height="18.0" rx="2" class="f-s2"/><text x="600.0" y="70.0" text-anchor="end" class="txt">B</text><rect x="640.0" y="56.0" width="55.0" height="18.0" rx="2" class="f-s2"/><text x="600.0" y="96.0" text-anchor="end" class="txt">C</text><rect x="640.0" y="82.0" width="25.0" height="18.0" rx="2" class="f-s2"/><text x="600.0" y="122.0" text-anchor="end" class="txt">D</text><rect x="638.0" y="108.0" width="2.0" height="18.0" rx="2" class="f-s1"/><text x="600.0" y="148.0" text-anchor="end" class="txt">E</text><rect x="610.0" y="134.0" width="30.0" height="18.0" rx="2" class="f-s1"/><line x1="640.0" y1="26.0" x2="640.0" y2="160.0" class="ax"/><line x1="680.0" y1="166.0" x2="680.0" y2="190.0" class="arrow-mod" marker-end="url(#ah-mod)"/><rect x="170.0" y="194.0" width="574.0" height="56.0" rx="8" class="box-mod"/><text x="457.0" y="219.0" text-anchor="middle" class="sm">steering check: along the feature in the original model → misalignment appears?</text><text x="457.0" y="235.0" text-anchor="middle" class="sm">against it in the fine-tuned model → misalignment drops?</text></svg>
 </div>
 <script src="/xai-course-visual/assets/viz.js"></script>
+<script>(() => {
+  const MIN = 9, fig = document.querySelector('.viz-fig');
+  const low = s => {
+    let m = Infinity;
+    for (const t of s.querySelectorAll('text')) {
+      const c = t.getScreenCTM();
+      if (c && t.textContent.trim()) m = Math.min(m, parseFloat(getComputedStyle(t).fontSize) * Math.hypot(c.a, c.b));
+    }
+    return m;
+  };
+  const fit = () => {
+    const all = [...fig.querySelectorAll('svg[viewBox]')].filter(s => !s.parentElement.closest('svg'));
+    for (const s of all) s.style.width = s.style.maxWidth = '';
+    if (innerWidth >= 576) return;
+    for (let pass = 0; pass < 3; pass++) {  // несколько svg в одной сетке: после расширения раскладка сдвигается
+      for (const s of all) {
+        const w = s.getBoundingClientRect().width, m = low(s);
+        if (!(m < MIN) || !w) continue;
+        if (!s.parentElement.classList.contains('viz-scroll')) {
+          const box = document.createElement('div');
+          box.className = 'viz-scroll';
+          s.before(box);
+          box.append(s);
+        }
+        s.style.maxWidth = 'none';
+        s.style.width = Math.ceil(w * MIN / m) + 'px';
+      }
+    }
+  };
+  fit();
+  addEventListener('load', fit);  // после загрузки шрифтов и стилей раскладка бывает другой
+  addEventListener('resize', fit);
+})();</script>
 </body>
 </html>

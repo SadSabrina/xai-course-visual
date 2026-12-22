@@ -36,6 +36,7 @@
 .viz-fig .viz-legend .swatch.s1{background:var(--s1)} .viz-fig .viz-legend .swatch.s2{background:var(--s2)}
 .viz-fig .viz-legend .swatch.mod{background:var(--mod-deep)} .viz-fig .viz-legend .swatch.muted{background:var(--dot)}
 .viz-fig .viz-legend .swatch.ink{background:var(--s3)}
+.viz-fig .viz-scroll{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch}
 
 .viz-fig svg text{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
 .viz-fig svg .stream{stroke:var(--mod-deep);stroke-width:3.5;fill:none}
@@ -66,5 +67,38 @@
 </defs><text x="150.0" y="20.0" text-anchor="middle" class="ttl">model graph G</text><text x="630.0" y="20.0" text-anchor="middle" class="ttl">interpretation graph I</text><path d="M168,152 Q390,95 606,163" class="arrow-mod dash-mod"/><path d="M74,190 Q340,245 606,177" class="arrow-mod dash-mod"/><text x="390.0" y="104.0" text-anchor="middle" class="sm">correspondence: nodes a and b implement F</text><line x1="150.0" y1="270.0" x2="60.0" y2="170.0" class="ln-ink"/><line x1="150.0" y1="270.0" x2="150.0" y2="170.0" class="ln-ink"/><line x1="150.0" y1="270.0" x2="240.0" y2="170.0" class="ln-ink"/><line x1="60.0" y1="170.0" x2="150.0" y2="70.0" class="ln-ink"/><line x1="150.0" y1="170.0" x2="150.0" y2="70.0" class="ln-ink"/><line x1="240.0" y1="170.0" x2="150.0" y2="70.0" class="ln-ink"/><line x1="630.0" y1="270.0" x2="630.0" y2="70.0" class="ln-ink"/><circle cx="150.0" cy="270.0" r="24" class="f-surface"/><circle cx="150.0" cy="270.0" r="24" class="node"/><text x="150.0" y="275.0" text-anchor="middle" class="txt">in</text><circle cx="60.0" cy="170.0" r="24" class="f-surface"/><circle cx="60.0" cy="170.0" r="24" class="node-s2"/><text x="60.0" y="175.0" text-anchor="middle" class="txt">a</text><circle cx="150.0" cy="170.0" r="24" class="f-surface"/><circle cx="150.0" cy="170.0" r="24" class="node-s2"/><text x="150.0" y="175.0" text-anchor="middle" class="txt">b</text><circle cx="240.0" cy="170.0" r="24" class="f-surface"/><circle cx="240.0" cy="170.0" r="24" class="node-muted"/><text x="240.0" y="175.0" text-anchor="middle" class="txt">c</text><circle cx="150.0" cy="70.0" r="24" class="f-surface"/><circle cx="150.0" cy="70.0" r="24" class="node"/><text x="150.0" y="75.0" text-anchor="middle" class="txt">out</text><circle cx="630.0" cy="270.0" r="24" class="f-surface"/><circle cx="630.0" cy="270.0" r="24" class="node-mod"/><text x="630.0" y="275.0" text-anchor="middle" class="txt">X</text><circle cx="630.0" cy="170.0" r="24" class="f-surface"/><circle cx="630.0" cy="170.0" r="24" class="node-mod"/><text x="630.0" y="175.0" text-anchor="middle" class="txt">F</text><circle cx="630.0" cy="70.0" r="24" class="f-surface"/><circle cx="630.0" cy="70.0" r="24" class="node-mod"/><text x="630.0" y="75.0" text-anchor="middle" class="txt">Y</text><rect x="92.0" y="304.0" width="560.0" height="50.0" rx="8" class="box-mod"/><text x="372.0" y="326.0" text-anchor="middle" class="sm">important node (a, b) ← its activation on another input with the same value of F</text><text x="372.0" y="342.0" text-anchor="middle" class="sm">unimportant node (c) ← its activation on any other input from D</text><text x="372.0" y="386.0" text-anchor="middle" class="txt">all allowed replacements at once;  R(H) = (L<tspan baseline-shift="-0.3em" style="font-size:var(--fs-small)">base</tspan> − L<tspan baseline-shift="-0.3em" style="font-size:var(--fs-small)">scrub</tspan>) / (L<tspan baseline-shift="-0.3em" style="font-size:var(--fs-small)">base</tspan> − L<tspan baseline-shift="-0.3em" style="font-size:var(--fs-small)">orig</tspan>)</text></svg>
 </div>
 <script src="/xai-course-visual/assets/viz.js"></script>
+<script>(() => {
+  const MIN = 9, fig = document.querySelector('.viz-fig');
+  const low = s => {
+    let m = Infinity;
+    for (const t of s.querySelectorAll('text')) {
+      const c = t.getScreenCTM();
+      if (c && t.textContent.trim()) m = Math.min(m, parseFloat(getComputedStyle(t).fontSize) * Math.hypot(c.a, c.b));
+    }
+    return m;
+  };
+  const fit = () => {
+    const all = [...fig.querySelectorAll('svg[viewBox]')].filter(s => !s.parentElement.closest('svg'));
+    for (const s of all) s.style.width = s.style.maxWidth = '';
+    if (innerWidth >= 576) return;
+    for (let pass = 0; pass < 3; pass++) {  // несколько svg в одной сетке: после расширения раскладка сдвигается
+      for (const s of all) {
+        const w = s.getBoundingClientRect().width, m = low(s);
+        if (!(m < MIN) || !w) continue;
+        if (!s.parentElement.classList.contains('viz-scroll')) {
+          const box = document.createElement('div');
+          box.className = 'viz-scroll';
+          s.before(box);
+          box.append(s);
+        }
+        s.style.maxWidth = 'none';
+        s.style.width = Math.ceil(w * MIN / m) + 'px';
+      }
+    }
+  };
+  fit();
+  addEventListener('load', fit);  // после загрузки шрифтов и стилей раскладка бывает другой
+  addEventListener('resize', fit);
+})();</script>
 </body>
 </html>
