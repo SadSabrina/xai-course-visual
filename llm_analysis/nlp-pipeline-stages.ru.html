@@ -36,6 +36,7 @@
 .viz-fig .viz-legend .swatch.s1{background:var(--s1)} .viz-fig .viz-legend .swatch.s2{background:var(--s2)}
 .viz-fig .viz-legend .swatch.mod{background:var(--mod-deep)} .viz-fig .viz-legend .swatch.muted{background:var(--dot)}
 .viz-fig .viz-legend .swatch.ink{background:var(--s3)}
+.viz-fig .viz-scroll{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch}
 
 .viz-fig svg .sb{font-size:var(--fs-small);font-style:normal}
 .viz-fig svg .it{font-style:italic}
@@ -75,5 +76,38 @@
 </defs><defs><marker id="ah-s1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--s1)"/></marker></defs><circle cx="372.0" cy="177.2" r="90.0" class="node-mod"/><text x="372.0" y="167.8" text-anchor="middle" class="huge b">NLP</text><text x="372.0" y="211.0" text-anchor="middle" class="big">в работе</text><line x1="246.0" y1="47.6" x2="284.2" y2="118.9" class="grid"/><rect x="19.2" y="17.4" width="223.2" height="60.5" rx="14" class="box-mod"/><text x="51.6" y="52.6" text-anchor="middle" class="big t-mod b">01</text><text x="152.4" y="44.1" text-anchor="middle" class="txt">Ввод текста</text><text x="152.4" y="61.1" text-anchor="middle" class="txt">и сбор данных</text><line x1="246.0" y1="130.4" x2="284.2" y2="156.1" class="grid"/><rect x="19.2" y="100.2" width="223.2" height="60.5" rx="14" class="box-mod"/><text x="51.6" y="135.4" text-anchor="middle" class="big t-mod b">02</text><text x="152.4" y="126.9" text-anchor="middle" class="txt">Предобработка</text><text x="152.4" y="143.9" text-anchor="middle" class="txt">текста</text><line x1="246.0" y1="213.2" x2="284.2" y2="193.4" class="grid"/><rect x="19.2" y="183.0" width="223.2" height="60.5" rx="14" class="box-mod"/><text x="51.6" y="218.2" text-anchor="middle" class="big t-mod b">03</text><text x="152.4" y="209.7" text-anchor="middle" class="txt">Представление</text><text x="152.4" y="226.7" text-anchor="middle" class="txt">текста</text><line x1="246.0" y1="296.0" x2="284.2" y2="230.7" class="grid"/><rect x="19.2" y="265.8" width="223.2" height="60.5" rx="14" class="box-mod"/><text x="51.6" y="301.0" text-anchor="middle" class="big t-mod b">04</text><text x="152.4" y="292.5" text-anchor="middle" class="txt">Отбор</text><text x="152.4" y="309.5" text-anchor="middle" class="txt">признаков</text><line x1="498.0" y1="47.6" x2="459.8" y2="118.9" class="grid"/><rect x="501.6" y="17.4" width="223.2" height="60.5" rx="14" class="box-mod"/><text x="692.4" y="52.6" text-anchor="middle" class="big t-mod b">08</text><text x="591.6" y="44.1" text-anchor="middle" class="txt">Итерации</text><text x="591.6" y="61.1" text-anchor="middle" class="txt">и улучшения</text><line x1="498.0" y1="130.4" x2="459.8" y2="156.1" class="grid"/><rect x="501.6" y="100.2" width="223.2" height="60.5" rx="14" class="box-mod"/><text x="692.4" y="135.4" text-anchor="middle" class="big t-mod b">07</text><text x="591.6" y="126.9" text-anchor="middle" class="txt">Оценка</text><text x="591.6" y="143.9" text-anchor="middle" class="txt">и оптимизация</text><line x1="498.0" y1="213.2" x2="459.8" y2="193.4" class="grid"/><rect x="501.6" y="183.0" width="223.2" height="60.5" rx="14" class="box-mod"/><text x="692.4" y="218.2" text-anchor="middle" class="big t-mod b">06</text><text x="591.6" y="209.7" text-anchor="middle" class="txt">Развертывание</text><text x="591.6" y="226.7" text-anchor="middle" class="txt">и применение модели</text><line x1="498.0" y1="296.0" x2="459.8" y2="230.7" class="grid"/><rect x="501.6" y="265.8" width="223.2" height="60.5" rx="14" class="box-mod"/><text x="692.4" y="301.0" text-anchor="middle" class="big t-mod b">05</text><text x="591.6" y="292.5" text-anchor="middle" class="txt">Выбор</text><text x="591.6" y="309.5" text-anchor="middle" class="txt">и обучение модели</text></svg>
 </div>
 <script src="/xai-course-visual/assets/viz.js"></script>
+<script>(() => {
+  const MIN = 9, fig = document.querySelector('.viz-fig');
+  const low = s => {
+    let m = Infinity;
+    for (const t of s.querySelectorAll('text')) {
+      const c = t.getScreenCTM();
+      if (c && t.textContent.trim()) m = Math.min(m, parseFloat(getComputedStyle(t).fontSize) * Math.hypot(c.a, c.b));
+    }
+    return m;
+  };
+  const fit = () => {
+    const all = [...fig.querySelectorAll('svg[viewBox]')].filter(s => !s.parentElement.closest('svg'));
+    for (const s of all) s.style.width = s.style.maxWidth = '';
+    if (innerWidth >= 576) return;
+    for (let pass = 0; pass < 3; pass++) {  // несколько svg в одной сетке: после расширения раскладка сдвигается
+      for (const s of all) {
+        const w = s.getBoundingClientRect().width, m = low(s);
+        if (!(m < MIN) || !w) continue;
+        if (!s.parentElement.classList.contains('viz-scroll')) {
+          const box = document.createElement('div');
+          box.className = 'viz-scroll';
+          s.before(box);
+          box.append(s);
+        }
+        s.style.maxWidth = 'none';
+        s.style.width = Math.ceil(w * MIN / m) + 'px';
+      }
+    }
+  };
+  fit();
+  addEventListener('load', fit);  // после загрузки шрифтов и стилей раскладка бывает другой
+  addEventListener('resize', fit);
+})();</script>
 </body>
 </html>

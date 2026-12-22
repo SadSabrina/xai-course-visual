@@ -36,6 +36,7 @@
 .viz-fig .viz-legend .swatch.s1{background:var(--s1)} .viz-fig .viz-legend .swatch.s2{background:var(--s2)}
 .viz-fig .viz-legend .swatch.mod{background:var(--mod-deep)} .viz-fig .viz-legend .swatch.muted{background:var(--dot)}
 .viz-fig .viz-legend .swatch.ink{background:var(--s3)}
+.viz-fig .viz-scroll{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch}
 
 .viz-fig svg .cell{stroke:var(--frame);stroke-width:1.2;fill:var(--surface)}
 .viz-fig svg .m-act{fill:var(--s1);fill-opacity:.28}
@@ -64,5 +65,38 @@
 </defs><text x="8.0" y="98.0" text-anchor="start" class="txt big">Backward pass:</text><text x="8.0" y="124.0" text-anchor="start" class="txt big">Guided Backpropagation</text><rect x="300.0" y="50.0" width="44.0" height="44.0" rx="0" class="cell"/><rect x="300.0" y="50.0" width="44.0" height="44.0" rx="0" class="m-grad"/><text x="322.0" y="78.0" text-anchor="middle" class="txt big">0</text><rect x="344.0" y="50.0" width="44.0" height="44.0" rx="0" class="cell"/><rect x="344.0" y="50.0" width="44.0" height="44.0" rx="0" class="m-act"/><text x="366.0" y="78.0" text-anchor="middle" class="txt big">0</text><rect x="388.0" y="50.0" width="44.0" height="44.0" rx="0" class="cell"/><rect x="388.0" y="50.0" width="44.0" height="44.0" rx="0" class="m-grad"/><text x="410.0" y="78.0" text-anchor="middle" class="txt big">0</text><rect x="300.0" y="94.0" width="44.0" height="44.0" rx="0" class="cell"/><text x="322.0" y="122.0" text-anchor="middle" class="txt big">6</text><rect x="344.0" y="94.0" width="44.0" height="44.0" rx="0" class="cell"/><rect x="344.0" y="94.0" width="44.0" height="44.0" rx="0" class="m-act"/><rect x="344.0" y="94.0" width="44.0" height="44.0" rx="0" class="m-grad"/><text x="366.0" y="122.0" text-anchor="middle" class="txt big">0</text><rect x="388.0" y="94.0" width="44.0" height="44.0" rx="0" class="cell"/><rect x="388.0" y="94.0" width="44.0" height="44.0" rx="0" class="m-act"/><text x="410.0" y="122.0" text-anchor="middle" class="txt big">0</text><rect x="300.0" y="138.0" width="44.0" height="44.0" rx="0" class="cell"/><rect x="300.0" y="138.0" width="44.0" height="44.0" rx="0" class="m-act"/><text x="322.0" y="166.0" text-anchor="middle" class="txt big">0</text><rect x="344.0" y="138.0" width="44.0" height="44.0" rx="0" class="cell"/><rect x="344.0" y="138.0" width="44.0" height="44.0" rx="0" class="m-grad"/><text x="366.0" y="166.0" text-anchor="middle" class="txt big">0</text><rect x="388.0" y="138.0" width="44.0" height="44.0" rx="0" class="cell"/><text x="410.0" y="166.0" text-anchor="middle" class="txt big">3</text><rect x="556.0" y="50.0" width="44.0" height="44.0" rx="0" class="cell"/><rect x="556.0" y="50.0" width="44.0" height="44.0" rx="0" class="m-grad"/><text x="578.0" y="78.0" text-anchor="middle" class="txt big">−2</text><rect x="600.0" y="50.0" width="44.0" height="44.0" rx="0" class="cell"/><text x="622.0" y="78.0" text-anchor="middle" class="txt big">3</text><rect x="644.0" y="50.0" width="44.0" height="44.0" rx="0" class="cell"/><rect x="644.0" y="50.0" width="44.0" height="44.0" rx="0" class="m-grad"/><text x="666.0" y="78.0" text-anchor="middle" class="txt big">−1</text><rect x="556.0" y="94.0" width="44.0" height="44.0" rx="0" class="cell"/><text x="578.0" y="122.0" text-anchor="middle" class="txt big">6</text><rect x="600.0" y="94.0" width="44.0" height="44.0" rx="0" class="cell"/><rect x="600.0" y="94.0" width="44.0" height="44.0" rx="0" class="m-grad"/><text x="622.0" y="122.0" text-anchor="middle" class="txt big">−3</text><rect x="644.0" y="94.0" width="44.0" height="44.0" rx="0" class="cell"/><text x="666.0" y="122.0" text-anchor="middle" class="txt big">1</text><rect x="556.0" y="138.0" width="44.0" height="44.0" rx="0" class="cell"/><text x="578.0" y="166.0" text-anchor="middle" class="txt big">2</text><rect x="600.0" y="138.0" width="44.0" height="44.0" rx="0" class="cell"/><rect x="600.0" y="138.0" width="44.0" height="44.0" rx="0" class="m-grad"/><text x="622.0" y="166.0" text-anchor="middle" class="txt big">−1</text><rect x="644.0" y="138.0" width="44.0" height="44.0" rx="0" class="cell"/><text x="666.0" y="166.0" text-anchor="middle" class="txt big">3</text><text x="366.0" y="34.0" text-anchor="middle" class="txt">gradients for layer f<tspan dy="-0.45em" style="font-size:.86em">l</tspan><tspan dy="0.45em"></tspan></text><text x="622.0" y="34.0" text-anchor="middle" class="txt">gradients for layer f<tspan dy="-0.45em" style="font-size:.86em">l+1</tspan><tspan dy="0.45em"></tspan></text><line x1="540.0" y1="116.0" x2="444.0" y2="116.0" class="arrow-mod" marker-end="url(#ah-mod)"/><rect x="300.0" y="210.0" width="18.0" height="18.0" rx="0" class="cell"/><rect x="300.0" y="210.0" width="18.0" height="18.0" rx="0" class="m-act"/><text x="328.0" y="224.0" text-anchor="start" class="txt">negative activation in f<tspan dy="-0.45em" style="font-size:.86em">l</tspan><tspan dy="0.45em"></tspan></text><rect x="300.0" y="236.0" width="18.0" height="18.0" rx="0" class="cell"/><rect x="300.0" y="236.0" width="18.0" height="18.0" rx="0" class="m-grad"/><text x="328.0" y="250.0" text-anchor="start" class="txt">negative gradient arriving from f<tspan dy="-0.45em" style="font-size:.86em">l+1</tspan><tspan dy="0.45em"></tspan></text><rect x="300.0" y="262.0" width="18.0" height="18.0" rx="0" class="cell"/><rect x="300.0" y="262.0" width="18.0" height="18.0" rx="0" class="m-act"/><rect x="300.0" y="262.0" width="18.0" height="18.0" rx="0" class="m-grad"/><text x="328.0" y="276.0" text-anchor="start" class="txt">both</text><text x="300.0" y="304.0" text-anchor="start" class="txt">these positions are reset to zero</text></svg>
 </div>
 <script src="/xai-course-visual/assets/viz.js"></script>
+<script>(() => {
+  const MIN = 9, fig = document.querySelector('.viz-fig');
+  const low = s => {
+    let m = Infinity;
+    for (const t of s.querySelectorAll('text')) {
+      const c = t.getScreenCTM();
+      if (c && t.textContent.trim()) m = Math.min(m, parseFloat(getComputedStyle(t).fontSize) * Math.hypot(c.a, c.b));
+    }
+    return m;
+  };
+  const fit = () => {
+    const all = [...fig.querySelectorAll('svg[viewBox]')].filter(s => !s.parentElement.closest('svg'));
+    for (const s of all) s.style.width = s.style.maxWidth = '';
+    if (innerWidth >= 576) return;
+    for (let pass = 0; pass < 3; pass++) {  // несколько svg в одной сетке: после расширения раскладка сдвигается
+      for (const s of all) {
+        const w = s.getBoundingClientRect().width, m = low(s);
+        if (!(m < MIN) || !w) continue;
+        if (!s.parentElement.classList.contains('viz-scroll')) {
+          const box = document.createElement('div');
+          box.className = 'viz-scroll';
+          s.before(box);
+          box.append(s);
+        }
+        s.style.maxWidth = 'none';
+        s.style.width = Math.ceil(w * MIN / m) + 'px';
+      }
+    }
+  };
+  fit();
+  addEventListener('load', fit);  // после загрузки шрифтов и стилей раскладка бывает другой
+  addEventListener('resize', fit);
+})();</script>
 </body>
 </html>

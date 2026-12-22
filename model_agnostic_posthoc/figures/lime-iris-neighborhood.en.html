@@ -55,30 +55,35 @@
 <script src="/xai-course-visual/assets/viz.js"></script>
 <script>(() => {
   const MIN = 9, fig = document.querySelector('.viz-fig');
+  const low = s => {
+    let m = Infinity;
+    for (const t of s.querySelectorAll('text')) {
+      const c = t.getScreenCTM();
+      if (c && t.textContent.trim()) m = Math.min(m, parseFloat(getComputedStyle(t).fontSize) * Math.hypot(c.a, c.b));
+    }
+    return m;
+  };
   const fit = () => {
-    for (const s of fig.querySelectorAll('svg[viewBox]')) {
-      if (s.parentElement.closest('svg')) continue;
-      s.style.width = s.style.maxWidth = '';
-      if (innerWidth >= 576) continue;
-      const w = s.getBoundingClientRect().width;
-      let low = Infinity;
-      for (const t of s.querySelectorAll('text')) {
-        const m = t.getScreenCTM();
-        if (!m || !t.textContent.trim()) continue;
-        low = Math.min(low, parseFloat(getComputedStyle(t).fontSize) * Math.hypot(m.a, m.b));
+    const all = [...fig.querySelectorAll('svg[viewBox]')].filter(s => !s.parentElement.closest('svg'));
+    for (const s of all) s.style.width = s.style.maxWidth = '';
+    if (innerWidth >= 576) return;
+    for (let pass = 0; pass < 3; pass++) {  // несколько svg в одной сетке: после расширения раскладка сдвигается
+      for (const s of all) {
+        const w = s.getBoundingClientRect().width, m = low(s);
+        if (!(m < MIN) || !w) continue;
+        if (!s.parentElement.classList.contains('viz-scroll')) {
+          const box = document.createElement('div');
+          box.className = 'viz-scroll';
+          s.before(box);
+          box.append(s);
+        }
+        s.style.maxWidth = 'none';
+        s.style.width = Math.ceil(w * MIN / m) + 'px';
       }
-      if (!(low < MIN) || !w) continue;
-      if (!s.parentElement.classList.contains('viz-scroll')) {
-        const box = document.createElement('div');
-        box.className = 'viz-scroll';
-        s.before(box);
-        box.append(s);
-      }
-      s.style.maxWidth = 'none';
-      s.style.width = Math.ceil(w * MIN / low) + 'px';
     }
   };
   fit();
+  addEventListener('load', fit);  // после загрузки шрифтов и стилей раскладка бывает другой
   addEventListener('resize', fit);
 })();</script>
 </body>

@@ -36,6 +36,7 @@
 .viz-fig .viz-legend .swatch.s1{background:var(--s1)} .viz-fig .viz-legend .swatch.s2{background:var(--s2)}
 .viz-fig .viz-legend .swatch.mod{background:var(--mod-deep)} .viz-fig .viz-legend .swatch.muted{background:var(--dot)}
 .viz-fig .viz-legend .swatch.ink{background:var(--s3)}
+.viz-fig .viz-scroll{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch}
 
 .viz-fig svg .mth{fill:var(--ink);font-size:var(--fs-body)}
 .viz-fig svg .fr{fill:none;stroke:var(--ink-2);stroke-width:1}
@@ -53,5 +54,38 @@
 </defs><rect x="0.0" y="8.0" width="130.0" height="52.0" rx="8" class="box"/><text x="65.0" y="39.0" text-anchor="middle" class="txt">изображение x</text><rect x="0.0" y="200.0" width="140.0" height="76.0" rx="8" class="box-mod"/><text x="70.0" y="225.0" text-anchor="middle" class="txt">маска m</text><text x="70.0" y="243.0" text-anchor="middle" class="txt">на грубой сетке</text><text x="70.0" y="261.0" text-anchor="middle" class="txt">(обучаемая)</text><rect x="168.0" y="206.0" width="120.0" height="64.0" rx="8" class="box-mod"/><text x="228.0" y="234.0" text-anchor="middle" class="txt">растянуть</text><text x="228.0" y="252.0" text-anchor="middle" class="txt">и сгладить</text><rect x="232.0" y="110.0" width="136.0" height="64.0" rx="8" class="box"/><text x="300.0" y="138.0" text-anchor="middle" class="txt">испорченный вход</text><text x="300.0" y="156.0" text-anchor="middle" class="txt">Φ(x, m)</text><rect x="388.0" y="110.0" width="104.0" height="64.0" rx="8" class="box"/><text x="440.0" y="138.0" text-anchor="middle" class="txt">модель f</text><text x="440.0" y="156.0" text-anchor="middle" class="txt">(заморожена)</text><rect x="512.0" y="110.0" width="232.0" height="64.0" rx="8" class="box"/><text x="628.0" y="138.0" text-anchor="middle" class="txt">f<tspan dy="0.3em" style="font-size:var(--fs-small)">c</tspan><tspan dy="-0.3em">​</tspan>(Φ(x, m)) + λ‖1 − m‖<tspan dy="0.3em" style="font-size:var(--fs-small)">1</tspan><tspan dy="-0.3em">​</tspan></text><text x="628.0" y="156.0" text-anchor="middle" class="txt">оценка класса + штраф за площадь</text><line x1="130.0" y1="40.0" x2="232.0" y2="116.0" class="arrow" marker-end="url(#ah)"/><line x1="140.0" y1="238.0" x2="168.0" y2="238.0" class="arrow" marker-end="url(#ah)"/><line x1="262.0" y1="206.0" x2="286.0" y2="174.0" class="arrow" marker-end="url(#ah)"/><line x1="368.0" y1="142.0" x2="388.0" y2="142.0" class="arrow" marker-end="url(#ah)"/><line x1="492.0" y1="142.0" x2="512.0" y2="142.0" class="arrow" marker-end="url(#ah)"/><text x="316.0" y="62.0" text-anchor="start" class="sm">где m ≈ 0, содержимое заменяется</text><text x="316.0" y="77.0" text-anchor="start" class="sm">на baseline (размытие, шум или константа)</text><path d="M628,178 Q520,330 70,276" class="arrow-mod dash" marker-end="url(#ah-mod)"/><text x="372.0" y="340.0" text-anchor="middle" class="txt">градиент по m: шаг градиентного спуска обновляет маску, а не веса</text></svg>
 </div>
 <script src="/xai-course-visual/assets/viz.js"></script>
+<script>(() => {
+  const MIN = 9, fig = document.querySelector('.viz-fig');
+  const low = s => {
+    let m = Infinity;
+    for (const t of s.querySelectorAll('text')) {
+      const c = t.getScreenCTM();
+      if (c && t.textContent.trim()) m = Math.min(m, parseFloat(getComputedStyle(t).fontSize) * Math.hypot(c.a, c.b));
+    }
+    return m;
+  };
+  const fit = () => {
+    const all = [...fig.querySelectorAll('svg[viewBox]')].filter(s => !s.parentElement.closest('svg'));
+    for (const s of all) s.style.width = s.style.maxWidth = '';
+    if (innerWidth >= 576) return;
+    for (let pass = 0; pass < 3; pass++) {  // несколько svg в одной сетке: после расширения раскладка сдвигается
+      for (const s of all) {
+        const w = s.getBoundingClientRect().width, m = low(s);
+        if (!(m < MIN) || !w) continue;
+        if (!s.parentElement.classList.contains('viz-scroll')) {
+          const box = document.createElement('div');
+          box.className = 'viz-scroll';
+          s.before(box);
+          box.append(s);
+        }
+        s.style.maxWidth = 'none';
+        s.style.width = Math.ceil(w * MIN / m) + 'px';
+      }
+    }
+  };
+  fit();
+  addEventListener('load', fit);  // после загрузки шрифтов и стилей раскладка бывает другой
+  addEventListener('resize', fit);
+})();</script>
 </body>
 </html>

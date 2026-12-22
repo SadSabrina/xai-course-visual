@@ -36,6 +36,7 @@
 .viz-fig .viz-legend .swatch.s1{background:var(--s1)} .viz-fig .viz-legend .swatch.s2{background:var(--s2)}
 .viz-fig .viz-legend .swatch.mod{background:var(--mod-deep)} .viz-fig .viz-legend .swatch.muted{background:var(--dot)}
 .viz-fig .viz-legend .swatch.ink{background:var(--s3)}
+.viz-fig .viz-scroll{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch}
 
 .viz-fig svg .win{fill:none;stroke:var(--s1);stroke-width:3.2}
 .viz-fig svg .box-hi{fill:var(--mod-soft);stroke:var(--mod-deep);stroke-width:2.2}
@@ -64,5 +65,38 @@
 </defs><rect x="10.0" y="196.0" width="78.0" height="64.0" rx="8" class="box-mod"/><text x="49.0" y="233.0" text-anchor="middle" class="txt">Data</text><rect x="124.0" y="196.0" width="104.0" height="64.0" rx="8" class="box-hi"/><text x="176.0" y="224.0" text-anchor="middle" class="txt">ML / DL</text><text x="176.0" y="242.0" text-anchor="middle" class="txt">model</text><rect x="264.0" y="196.0" width="158.0" height="64.0" rx="8" class="box-mod"/><text x="343.0" y="224.0" text-anchor="middle" class="txt">Integrate</text><text x="343.0" y="242.0" text-anchor="middle" class="txt">explanation methods</text><rect x="458.0" y="196.0" width="84.0" height="64.0" rx="8" class="box-mod"/><text x="500.0" y="233.0" text-anchor="middle" class="txt">Predict</text><rect x="578.0" y="196.0" width="156.0" height="64.0" rx="8" class="box-mod"/><text x="656.0" y="224.0" text-anchor="middle" class="txt">Monitor and</text><text x="656.0" y="242.0" text-anchor="middle" class="txt">explain the model</text><rect x="96.0" y="20.0" width="160.0" height="76.0" rx="8" class="box-mod"/><text x="176.0" y="54.0" text-anchor="middle" class="txt">Gather explainability</text><text x="176.0" y="72.0" text-anchor="middle" class="txt">requirements</text><rect x="566.0" y="20.0" width="170.0" height="76.0" rx="8" class="box-mod"/><text x="651.0" y="54.0" text-anchor="middle" class="txt">Feedback from users</text><text x="651.0" y="72.0" text-anchor="middle" class="txt">on explanations</text><line x1="92.0" y1="228.0" x2="120.0" y2="228.0" class="arrow" marker-end="url(#ah)"/><line x1="232.0" y1="228.0" x2="260.0" y2="228.0" class="arrow" marker-end="url(#ah)"/><line x1="426.0" y1="228.0" x2="454.0" y2="228.0" class="arrow" marker-end="url(#ah)"/><line x1="546.0" y1="228.0" x2="574.0" y2="228.0" class="arrow" marker-end="url(#ah)"/><line x1="176.0" y1="100.0" x2="176.0" y2="192.0" class="arrow" marker-end="url(#ah)"/><line x1="632.0" y1="100.0" x2="632.0" y2="192.0" class="arrow" marker-end="url(#ah)"/><line x1="686.0" y1="192.0" x2="686.0" y2="100.0" class="arrow" marker-end="url(#ah)"/><path d="M500,192 C510,140 530,80 560,62" class="arrow" marker-end="url(#ah)"/></svg>
 </div>
 <script src="/xai-course-visual/assets/viz.js"></script>
+<script>(() => {
+  const MIN = 9, fig = document.querySelector('.viz-fig');
+  const low = s => {
+    let m = Infinity;
+    for (const t of s.querySelectorAll('text')) {
+      const c = t.getScreenCTM();
+      if (c && t.textContent.trim()) m = Math.min(m, parseFloat(getComputedStyle(t).fontSize) * Math.hypot(c.a, c.b));
+    }
+    return m;
+  };
+  const fit = () => {
+    const all = [...fig.querySelectorAll('svg[viewBox]')].filter(s => !s.parentElement.closest('svg'));
+    for (const s of all) s.style.width = s.style.maxWidth = '';
+    if (innerWidth >= 576) return;
+    for (let pass = 0; pass < 3; pass++) {  // несколько svg в одной сетке: после расширения раскладка сдвигается
+      for (const s of all) {
+        const w = s.getBoundingClientRect().width, m = low(s);
+        if (!(m < MIN) || !w) continue;
+        if (!s.parentElement.classList.contains('viz-scroll')) {
+          const box = document.createElement('div');
+          box.className = 'viz-scroll';
+          s.before(box);
+          box.append(s);
+        }
+        s.style.maxWidth = 'none';
+        s.style.width = Math.ceil(w * MIN / m) + 'px';
+      }
+    }
+  };
+  fit();
+  addEventListener('load', fit);  // после загрузки шрифтов и стилей раскладка бывает другой
+  addEventListener('resize', fit);
+})();</script>
 </body>
 </html>
