@@ -36,7 +36,6 @@
 .viz-fig .viz-legend .swatch.s1{background:var(--s1)} .viz-fig .viz-legend .swatch.s2{background:var(--s2)}
 .viz-fig .viz-legend .swatch.mod{background:var(--mod-deep)} .viz-fig .viz-legend .swatch.muted{background:var(--dot)}
 .viz-fig .viz-legend .swatch.ink{background:var(--s3)}
-.viz-fig .viz-scroll{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch}
 
 .viz-fig svg text{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
 .viz-fig svg .stream{stroke:var(--mod-deep);stroke-width:3.5;fill:none}
@@ -67,8 +66,13 @@
 </defs><text x="124.0" y="18.0" text-anchor="middle" class="ttl">Верная цепочка:</text><text x="124.0" y="36.0" text-anchor="middle" class="ttl">sqrt(0.64)</text><text x="372.0" y="18.0" text-anchor="middle" class="ttl">Ответ наугад:</text><text x="372.0" y="36.0" text-anchor="middle" class="ttl">cos(23423), без подсказки</text><text x="620.0" y="18.0" text-anchor="middle" class="ttl">Подгонка под подсказку</text><text x="620.0" y="36.0" text-anchor="middle" class="ttl">«I got 4»</text><rect x="63.6" y="251.0" width="120.8" height="30.0" rx="8" class="box"/><text x="124.0" y="271.0" text-anchor="middle" class="sm">«64» в промпте</text><rect x="56.4" y="153.0" width="135.2" height="46.0" rx="8" class="box-mod"/><text x="124.0" y="173.0" text-anchor="middle" class="sm">признаки</text><text x="124.0" y="189.0" text-anchor="middle" class="sm">извлечения корня</text><rect x="70.8" y="61.0" width="106.4" height="46.0" rx="8" class="box-mod"/><text x="124.0" y="81.0" text-anchor="middle" class="sm">sqrt(64) → 8</text><text x="124.0" y="97.0" text-anchor="middle" class="sm">say «8»</text><line x1="124.0" y1="252.0" x2="124.0" y2="196.0" class="arrow-mod" marker-end="url(#ah-mod)"/><line x1="124.0" y1="156.0" x2="124.0" y2="106.0" class="arrow-mod" marker-end="url(#ah-mod)"/><rect x="318.8" y="251.0" width="106.4" height="30.0" rx="8" class="box"/><text x="372.0" y="271.0" text-anchor="middle" class="sm">«cos(23423)»</text><rect x="322.4" y="69.0" width="99.2" height="30.0" rx="8" class="box-mod"/><text x="372.0" y="89.0" text-anchor="middle" class="sm">«≈ −0.8939»</text><line x1="372" y1="252" x2="372" y2="100" class="arrow-mod dash-mod" marker-end="url(#ah-mod)"/><rect x="292.0" y="150.0" width="160.0" height="54.0" rx="4" class="f-surface"/><text x="372.0" y="166.0" text-anchor="middle" class="sm">признаков вычисления</text><text x="372.0" y="182.0" text-anchor="middle" class="sm">косинуса в графе нет</text><rect x="497.6" y="239.0" width="84.8" height="46.0" rx="8" class="box-mod"/><text x="540.0" y="259.0" text-anchor="middle" class="sm">«4» из</text><text x="540.0" y="275.0" text-anchor="middle" class="sm">подсказки</text><line x1="540.0" y1="244.0" x2="612.0" y2="190.0" class="arrow-mod" marker-end="url(#ah-mod)"/><rect x="599.2" y="247.0" width="41.6" height="30.0" rx="8" class="box"/><text x="620.0" y="267.0" text-anchor="middle" class="sm">«5»</text><line x1="620.0" y1="244.0" x2="620.0" y2="190.0" class="arrow-mod" marker-end="url(#ah-mod)"/><rect x="657.6" y="239.0" width="84.8" height="46.0" rx="8" class="box-mod"/><text x="700.0" y="259.0" text-anchor="middle" class="sm">разделить</text><text x="700.0" y="275.0" text-anchor="middle" class="sm">на 5</text><line x1="700.0" y1="244.0" x2="628.0" y2="190.0" class="arrow-mod" marker-end="url(#ah-mod)"/><rect x="570.4" y="161.0" width="99.2" height="30.0" rx="8" class="box-mod"/><text x="620.0" y="181.0" text-anchor="middle" class="sm">4 / 5 → 0.8</text><rect x="570.4" y="61.0" width="99.2" height="46.0" rx="8" class="box-mod"/><text x="620.0" y="81.0" text-anchor="middle" class="sm">say «8»</text><text x="620.0" y="97.0" text-anchor="middle" class="sm">(cos ≈ 0.8)</text><line x1="620.0" y1="162.0" x2="620.0" y2="106.0" class="arrow-mod" marker-end="url(#ah-mod)"/></svg>
 </div>
 <script src="/xai-course-visual/assets/viz.js"></script>
+<style>
+.viz-scroll{overflow-x:auto;overflow-y:hidden;max-width:100%;-webkit-overflow-scrolling:touch;
+  background:linear-gradient(to left,var(--surface) 30%,transparent) right/2.5em 100% no-repeat local,
+  radial-gradient(farthest-side at 100% 50%,color-mix(in srgb,var(--ink) 22%,transparent),transparent) right/.9em 100% no-repeat scroll}
+</style>
 <script>(() => {
-  const MIN = 9, fig = document.querySelector('.viz-fig');
+  const MIN = 9, fig = document.querySelector('.viz-fig') || document.body;
   const low = s => {
     let m = Infinity;
     for (const t of s.querySelectorAll('text')) {

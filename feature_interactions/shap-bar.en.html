@@ -36,7 +36,6 @@
 .viz-fig .viz-legend .swatch.s1{background:var(--s1)} .viz-fig .viz-legend .swatch.s2{background:var(--s2)}
 .viz-fig .viz-legend .swatch.mod{background:var(--mod-deep)} .viz-fig .viz-legend .swatch.muted{background:var(--dot)}
 .viz-fig .viz-legend .swatch.ink{background:var(--s3)}
-.viz-fig .viz-scroll{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch}
 
 .viz-fig svg .pt{stroke:var(--ink-2);stroke-width:.6}
 .viz-fig svg .cl{stroke:var(--surface);stroke-width:1.1;fill:none}
@@ -55,8 +54,13 @@
 </defs><line x1="132.0" y1="354.0" x2="732.0" y2="354.0" class="ax"/><line x1="132.0" y1="8.0" x2="132.0" y2="354.0" class="ax"/><text x="132.0" y="371.0" text-anchor="middle" class="tick">0</text><text x="282.0" y="371.0" text-anchor="middle" class="tick">0.2</text><text x="432.0" y="371.0" text-anchor="middle" class="tick">0.4</text><text x="582.0" y="371.0" text-anchor="middle" class="tick">0.6</text><text x="432.0" y="392.0" text-anchor="middle" class="lab">mean absolute Shapley value, in units of Quality</text><line x1="282.0" y1="8.0" x2="282.0" y2="354.0" class="grid"/><line x1="432.0" y1="8.0" x2="432.0" y2="354.0" class="grid"/><line x1="582.0" y1="8.0" x2="582.0" y2="354.0" class="grid"/><text x="124.0" y="27.4" text-anchor="end" class="txt">Brix</text><rect x="132.0" y="13.4" width="508.5" height="18" rx="2" class="f-s1"/><text x="646.5" y="26.4" text-anchor="start" class="sm">0.678</text><text x="124.0" y="56.2" text-anchor="end" class="txt">Softness</text><rect x="132.0" y="42.2" width="146.4" height="18" rx="2" class="f-s1"/><text x="284.4" y="55.2" text-anchor="start" class="sm">0.195</text><text x="124.0" y="85.1" text-anchor="end" class="txt">Color_Light Orange</text><rect x="132.0" y="71.1" width="70.3" height="18" rx="2" class="f-s1"/><text x="208.3" y="84.1" text-anchor="start" class="sm">0.094</text><text x="124.0" y="113.9" text-anchor="end" class="txt">Ripeness</text><rect x="132.0" y="99.9" width="64.2" height="18" rx="2" class="f-s1"/><text x="202.2" y="112.9" text-anchor="start" class="sm">0.086</text><text x="124.0" y="142.8" text-anchor="end" class="txt">Blemishes</text><rect x="132.0" y="128.8" width="60.9" height="18" rx="2" class="f-s1"/><text x="198.9" y="141.8" text-anchor="start" class="sm">0.081</text><text x="124.0" y="171.6" text-anchor="end" class="txt">Weight</text><rect x="132.0" y="157.6" width="31.6" height="18" rx="2" class="f-s1"/><text x="169.6" y="170.6" text-anchor="start" class="sm">0.042</text><text x="124.0" y="200.4" text-anchor="end" class="txt">Color_Orange-Red</text><rect x="132.0" y="186.4" width="23.3" height="18" rx="2" class="f-s1"/><text x="161.3" y="199.4" text-anchor="start" class="sm">0.031</text><text x="124.0" y="229.2" text-anchor="end" class="txt">Size</text><rect x="132.0" y="215.2" width="2.5" height="18" rx="2" class="f-s1"/><text x="140.5" y="228.2" text-anchor="start" class="sm">0.003</text><text x="124.0" y="258.1" text-anchor="end" class="txt">Color_Yellow-Orange</text><rect x="132.0" y="244.1" width="0.5" height="18" rx="2" class="f-s1"/><text x="138.0" y="257.1" text-anchor="start" class="sm">0.000</text><text x="124.0" y="286.9" text-anchor="end" class="txt">Color_Orange</text><rect x="132.0" y="272.9" width="0.5" height="18" rx="2" class="f-s1"/><text x="138.0" y="285.9" text-anchor="start" class="sm">0.000</text><text x="124.0" y="315.8" text-anchor="end" class="txt">HarvestTime</text><rect x="132.0" y="301.8" width="0.5" height="18" rx="2" class="f-s1"/><text x="138.0" y="314.8" text-anchor="start" class="sm">0.000</text><text x="124.0" y="344.6" text-anchor="end" class="txt">pH</text><rect x="132.0" y="330.6" width="0.5" height="18" rx="2" class="f-s1"/><text x="138.0" y="343.6" text-anchor="start" class="sm">0.000</text></svg>
 </div>
 <script src="/xai-course-visual/assets/viz.js"></script>
+<style>
+.viz-scroll{overflow-x:auto;overflow-y:hidden;max-width:100%;-webkit-overflow-scrolling:touch;
+  background:linear-gradient(to left,var(--surface) 30%,transparent) right/2.5em 100% no-repeat local,
+  radial-gradient(farthest-side at 100% 50%,color-mix(in srgb,var(--ink) 22%,transparent),transparent) right/.9em 100% no-repeat scroll}
+</style>
 <script>(() => {
-  const MIN = 9, fig = document.querySelector('.viz-fig');
+  const MIN = 9, fig = document.querySelector('.viz-fig') || document.body;
   const low = s => {
     let m = Infinity;
     for (const t of s.querySelectorAll('text')) {

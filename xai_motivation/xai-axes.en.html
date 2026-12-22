@@ -36,7 +36,6 @@
 .viz-fig .viz-legend .swatch.s1{background:var(--s1)} .viz-fig .viz-legend .swatch.s2{background:var(--s2)}
 .viz-fig .viz-legend .swatch.mod{background:var(--mod-deep)} .viz-fig .viz-legend .swatch.muted{background:var(--dot)}
 .viz-fig .viz-legend .swatch.ink{background:var(--s3)}
-.viz-fig .viz-scroll{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch}
 
 .tx-root{justify-self:center;font-weight:600;padding:0.571em 1.286em;border:0.071em solid var(--frame);border-radius:var(--radius)}
 .tx{display:grid;gap:1.286em;justify-items:stretch}
@@ -74,8 +73,13 @@
 <div class="ax"><div class="ax-name">Stage</div><div class="ax-line"><div class="ax-pole l"><i></i><span>ante-hoc<small>a property of the model</small></span></div><hr><div class="ax-pole r"><i></i><span>post-hoc<small>on top of a trained one</small></span></div></div><div class="ax-name">Applicability</div><div class="ax-line"><div class="ax-pole l"><i></i><span>model-specific<small>its own class only</small></span></div><hr><div class="ax-pole r"><i></i><span>model-agnostic<small>any model</small></span></div></div><div class="ax-name">Output</div><div class="ax-line"><div class="ax-pole l"><i></i><span>number · plot<small>surrogate model</small></span></div><hr><div class="ax-pole r"><i></i><span>data point</span></div></div><div class="ax-name">Scope of data</div><div class="ax-line"><div class="ax-pole l"><i></i><span>local<small>a single object</small></span></div><hr><div class="ax-pole r"><i></i><span>global<small>the whole sample</small></span></div></div><div class="ax-name">Purpose</div><div class="ax-line"><div class="ax-pole l"><i></i><span>justify · control</span></div><hr><div class="ax-pole r"><i></i><span>discover · improve</span></div></div><div class="ax-name">Data type</div><div class="ax-line"><div class="ax-pole l"><i></i><span>tables · text</span></div><hr><div class="ax-pole r"><i></i><span>images · graphs</span></div></div></div>
 </div>
 <script src="/xai-course-visual/assets/viz.js"></script>
+<style>
+.viz-scroll{overflow-x:auto;overflow-y:hidden;max-width:100%;-webkit-overflow-scrolling:touch;
+  background:linear-gradient(to left,var(--surface) 30%,transparent) right/2.5em 100% no-repeat local,
+  radial-gradient(farthest-side at 100% 50%,color-mix(in srgb,var(--ink) 22%,transparent),transparent) right/.9em 100% no-repeat scroll}
+</style>
 <script>(() => {
-  const MIN = 9, fig = document.querySelector('.viz-fig');
+  const MIN = 9, fig = document.querySelector('.viz-fig') || document.body;
   const low = s => {
     let m = Infinity;
     for (const t of s.querySelectorAll('text')) {

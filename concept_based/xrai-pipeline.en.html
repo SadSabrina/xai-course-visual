@@ -36,7 +36,6 @@
 .viz-fig .viz-legend .swatch.s1{background:var(--s1)} .viz-fig .viz-legend .swatch.s2{background:var(--s2)}
 .viz-fig .viz-legend .swatch.mod{background:var(--mod-deep)} .viz-fig .viz-legend .swatch.muted{background:var(--dot)}
 .viz-fig .viz-legend .swatch.ink{background:var(--s3)}
-.viz-fig .viz-scroll{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch}
 
 .viz-fig svg .big{font-size:var(--fs-body)}
 .viz-fig svg .val{font-size:var(--fs-value)}
@@ -80,8 +79,13 @@
 </defs><rect x="15.6" y="89.1" width="145.2" height="85.8" rx="8" class="box"/><text x="88.2" y="112.6" text-anchor="middle" class="ttl">Original image</text><text x="88.2" y="150.2" text-anchor="middle" class="txt">the input I</text><rect x="220.2" y="16.5" width="191.4" height="85.8" rx="8" class="box-mod"/><text x="315.9" y="40.0" text-anchor="middle" class="ttl">Over-segmentation</text><text x="315.9" y="69.1" text-anchor="middle" class="txt">the image split into</text><text x="315.9" y="86.1" text-anchor="middle" class="txt">many small segments s<tspan dy="0.32em" style="font-size:.86em">i</tspan></text><rect x="220.2" y="161.7" width="191.4" height="85.8" rx="8" class="box-mod"/><text x="315.9" y="185.2" text-anchor="middle" class="ttl">Integrated Gradients</text><text x="315.9" y="214.3" text-anchor="middle" class="txt">the attribution map A</text><text x="315.9" y="231.3" text-anchor="middle" class="txt">of the same image</text><rect x="471.0" y="89.1" width="257.4" height="85.8" rx="8" class="box-mod"/><text x="599.7" y="112.6" text-anchor="middle" class="ttl">Most salient regions</text><text x="599.7" y="133.2" text-anchor="middle" class="txt">each segment scored by the</text><text x="599.7" y="150.2" text-anchor="middle" class="txt">attribution inside it, ranked,</text><text x="599.7" y="167.2" text-anchor="middle" class="txt">turned into a heat map</text><line x1="164.8" y1="118.8" x2="216.2" y2="59.4" class="arrow" marker-end="url(#ah)"/><line x1="164.8" y1="145.2" x2="216.2" y2="204.6" class="arrow" marker-end="url(#ah)"/><line x1="415.6" y1="59.4" x2="467.0" y2="118.8" class="arrow" marker-end="url(#ah)"/><line x1="415.6" y1="204.6" x2="467.0" y2="145.2" class="arrow" marker-end="url(#ah)"/></svg>
 </div>
 <script src="/xai-course-visual/assets/viz.js"></script>
+<style>
+.viz-scroll{overflow-x:auto;overflow-y:hidden;max-width:100%;-webkit-overflow-scrolling:touch;
+  background:linear-gradient(to left,var(--surface) 30%,transparent) right/2.5em 100% no-repeat local,
+  radial-gradient(farthest-side at 100% 50%,color-mix(in srgb,var(--ink) 22%,transparent),transparent) right/.9em 100% no-repeat scroll}
+</style>
 <script>(() => {
-  const MIN = 9, fig = document.querySelector('.viz-fig');
+  const MIN = 9, fig = document.querySelector('.viz-fig') || document.body;
   const low = s => {
     let m = Infinity;
     for (const t of s.querySelectorAll('text')) {

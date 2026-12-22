@@ -36,7 +36,6 @@
 .viz-fig .viz-legend .swatch.s1{background:var(--s1)} .viz-fig .viz-legend .swatch.s2{background:var(--s2)}
 .viz-fig .viz-legend .swatch.mod{background:var(--mod-deep)} .viz-fig .viz-legend .swatch.muted{background:var(--dot)}
 .viz-fig .viz-legend .swatch.ink{background:var(--s3)}
-.viz-fig .viz-scroll{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch}
 
 .viz-fig svg text{font-variant-ligatures:none;white-space:pre}
 .viz-fig svg.ch text.sm,.viz-fig svg.ch text.txt{paint-order:stroke;stroke:var(--surface);stroke-width:3;stroke-linejoin:round}
@@ -64,8 +63,13 @@
 <div class="ld" role="img" aria-label="Условная граница между интерпретируемыми и объяснимыми моделями: черной полоской отмечено, докуда доходят модули курса про линейные и нелинейные модели"><div class="viz-card"><h4>Интерпретируемы по постановке</h4><p class="note">процесс принятия решения восстанавливается из самой модели</p><div class="ld-list"><div class=viz-chip>Линейная и логистическая регрессия</div><div class=viz-chip>Дерево решений</div><div class=viz-chip>Метод ближайших соседей</div><div class=viz-chip>Наивный Байес</div><div class=viz-chip>GLM и GAM</div><div class=viz-chip>EBM, NAM, GAMI-Net</div></div></div><div class="ld-bar"></div><div class="viz-card"><h4>Нужно объяснение снаружи</h4><p class="note">процесс не восстановить, объяснение строится post-hoc</p><div class="ld-list"><div class=viz-chip>Случайный лес и бустинги</div><div class=viz-chip>SVM с ядром</div><div class=viz-chip>Сверточные сети</div><div class=viz-chip>Трансформеры и LLM</div></div></div><div class="ld-cap">докуда доходят модули курса про линейные и нелинейные модели</div></div>
 </div>
 <script src="/xai-course-visual/assets/viz.js"></script>
+<style>
+.viz-scroll{overflow-x:auto;overflow-y:hidden;max-width:100%;-webkit-overflow-scrolling:touch;
+  background:linear-gradient(to left,var(--surface) 30%,transparent) right/2.5em 100% no-repeat local,
+  radial-gradient(farthest-side at 100% 50%,color-mix(in srgb,var(--ink) 22%,transparent),transparent) right/.9em 100% no-repeat scroll}
+</style>
 <script>(() => {
-  const MIN = 9, fig = document.querySelector('.viz-fig');
+  const MIN = 9, fig = document.querySelector('.viz-fig') || document.body;
   const low = s => {
     let m = Infinity;
     for (const t of s.querySelectorAll('text')) {

@@ -36,7 +36,6 @@
 .viz-fig .viz-legend .swatch.s1{background:var(--s1)} .viz-fig .viz-legend .swatch.s2{background:var(--s2)}
 .viz-fig .viz-legend .swatch.mod{background:var(--mod-deep)} .viz-fig .viz-legend .swatch.muted{background:var(--dot)}
 .viz-fig .viz-legend .swatch.ink{background:var(--s3)}
-.viz-fig .viz-scroll{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch}
 
 .viz-fig svg .ice{stroke-width:.8}
 .viz-fig svg .halo{paint-order:stroke;stroke:var(--surface);stroke-width:3}
@@ -55,8 +54,13 @@
 </defs><line x1="118.0" y1="222.7" x2="608.0" y2="222.7" class="grid"/><line x1="118.0" y1="146.0" x2="608.0" y2="146.0" class="grid"/><line x1="118.0" y1="69.3" x2="608.0" y2="69.3" class="grid"/><line x1="118.0" y1="284.0" x2="608.0" y2="284.0" class="ax"/><line x1="118.0" y1="8.0" x2="118.0" y2="284.0" class="ax"/><text x="140.3" y="301.0" text-anchor="middle" class="tick">25</text><text x="265.6" y="301.0" text-anchor="middle" class="tick">34</text><text x="585.7" y="301.0" text-anchor="middle" class="tick">57</text><text x="111.0" y="226.7" text-anchor="end" class="tick">−5</text><text x="111.0" y="150.0" text-anchor="end" class="tick">0</text><text x="111.0" y="73.3" text-anchor="end" class="tick">5</text><text x="363.0" y="322.0" text-anchor="middle" class="lab">interval midpoint (age)</text><text transform="translate(74.0,146.0) rotate(-90)" text-anchor="middle" class="lab">centered ALE</text><line x1="118.0" y1="146.0" x2="608.0" y2="146.0" class="ln-muted"/><polyline points="140.3,240.1 265.6,156.9 585.7,39.3" class="ln-s1"/><circle cx="140.3" cy="240.1" r="4.5" class="f-s1 ring"/><circle cx="265.6" cy="156.9" r="4.5" class="f-s1 ring"/><circle cx="585.7" cy="39.3" r="4.5" class="f-s1 ring"/><text x="140.3" y="228.1" text-anchor="middle" class="sm">−6.14</text><text x="265.6" y="144.9" text-anchor="middle" class="sm">−0.71</text><text x="585.7" y="27.3" text-anchor="middle" class="sm">+6.96</text></svg>
 </div>
 <script src="/xai-course-visual/assets/viz.js"></script>
+<style>
+.viz-scroll{overflow-x:auto;overflow-y:hidden;max-width:100%;-webkit-overflow-scrolling:touch;
+  background:linear-gradient(to left,var(--surface) 30%,transparent) right/2.5em 100% no-repeat local,
+  radial-gradient(farthest-side at 100% 50%,color-mix(in srgb,var(--ink) 22%,transparent),transparent) right/.9em 100% no-repeat scroll}
+</style>
 <script>(() => {
-  const MIN = 9, fig = document.querySelector('.viz-fig');
+  const MIN = 9, fig = document.querySelector('.viz-fig') || document.body;
   const low = s => {
     let m = Infinity;
     for (const t of s.querySelectorAll('text')) {

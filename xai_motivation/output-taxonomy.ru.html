@@ -36,7 +36,6 @@
 .viz-fig .viz-legend .swatch.s1{background:var(--s1)} .viz-fig .viz-legend .swatch.s2{background:var(--s2)}
 .viz-fig .viz-legend .swatch.mod{background:var(--mod-deep)} .viz-fig .viz-legend .swatch.muted{background:var(--dot)}
 .viz-fig .viz-legend .swatch.ink{background:var(--s3)}
-.viz-fig .viz-scroll{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch}
 
 .tx-root{justify-self:center;font-weight:600;padding:0.571em 1.286em;border:0.071em solid var(--frame);border-radius:var(--radius)}
 .tx{display:grid;gap:1.286em;justify-items:stretch}
@@ -74,8 +73,13 @@
 <table class="ot"><thead><tr><th>Выход метода</th><th>Локально<small>про один объект</small></th><th>Глобально<small>про модель целиком</small></th></tr></thead><tbody><tr><th>Число<small>суммарная статистика признака</small></th><td data-col="Локально">значения SHAP для одного объекта; веса LIME</td><td data-col="Глобально">Permutation Importance; H-статистика Фридмана</td></tr><tr><th>Визуализация<small>график отклика на изменение признака</small></th><td data-col="Локально">ICE-кривая; saliency map; Grad-CAM</td><td data-col="Глобально">PDP; ALE</td></tr><tr><th>Суррогатная модель<small>простая модель поверх черного ящика</small></th><td data-col="Локально">локальный суррогат LIME в окрестности объекта</td><td data-col="Глобально">дерево, обученное на прогнозах модели</td></tr><tr><th>Точка данных<small>пример, а не число</small></th><td data-col="Локально">контрфактический пример: что изменить, чтобы отказ стал одобрением</td><td data-col="Глобально">прототипы и критики набора; ProtoPNet</td></tr></tbody></table>
 </div>
 <script src="/xai-course-visual/assets/viz.js"></script>
+<style>
+.viz-scroll{overflow-x:auto;overflow-y:hidden;max-width:100%;-webkit-overflow-scrolling:touch;
+  background:linear-gradient(to left,var(--surface) 30%,transparent) right/2.5em 100% no-repeat local,
+  radial-gradient(farthest-side at 100% 50%,color-mix(in srgb,var(--ink) 22%,transparent),transparent) right/.9em 100% no-repeat scroll}
+</style>
 <script>(() => {
-  const MIN = 9, fig = document.querySelector('.viz-fig');
+  const MIN = 9, fig = document.querySelector('.viz-fig') || document.body;
   const low = s => {
     let m = Infinity;
     for (const t of s.querySelectorAll('text')) {

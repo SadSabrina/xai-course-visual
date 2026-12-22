@@ -36,7 +36,6 @@
 .viz-fig .viz-legend .swatch.s1{background:var(--s1)} .viz-fig .viz-legend .swatch.s2{background:var(--s2)}
 .viz-fig .viz-legend .swatch.mod{background:var(--mod-deep)} .viz-fig .viz-legend .swatch.muted{background:var(--dot)}
 .viz-fig .viz-legend .swatch.ink{background:var(--s3)}
-.viz-fig .viz-scroll{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch}
 
 .tx-root{justify-self:center;font-weight:600;padding:0.571em 1.286em;border:0.071em solid var(--frame);border-radius:var(--radius)}
 .tx{display:grid;gap:1.286em;justify-items:stretch}
@@ -74,8 +73,13 @@
 <div class="viz-cards"><div class="viz-card"><h4>In production</h4><ul><li>Debugging: the metrics are good, the behavior is strange</li><li>Validating features: a pattern or an artifact</li><li>Extracting hypotheses about the domain</li></ul></div><div class="viz-card"><h4>In research</h4><ul><li>What the model has learned — large language models above all</li><li>Checking generalization: a stable pattern or overfitting to the sample</li></ul></div><div class="viz-card"><h4>For business</h4><ul><li>Legal protection: regulators demand explanations</li><li>A way to stand out among those who do not use XAI yet</li></ul></div></div>
 </div>
 <script src="/xai-course-visual/assets/viz.js"></script>
+<style>
+.viz-scroll{overflow-x:auto;overflow-y:hidden;max-width:100%;-webkit-overflow-scrolling:touch;
+  background:linear-gradient(to left,var(--surface) 30%,transparent) right/2.5em 100% no-repeat local,
+  radial-gradient(farthest-side at 100% 50%,color-mix(in srgb,var(--ink) 22%,transparent),transparent) right/.9em 100% no-repeat scroll}
+</style>
 <script>(() => {
-  const MIN = 9, fig = document.querySelector('.viz-fig');
+  const MIN = 9, fig = document.querySelector('.viz-fig') || document.body;
   const low = s => {
     let m = Infinity;
     for (const t of s.querySelectorAll('text')) {

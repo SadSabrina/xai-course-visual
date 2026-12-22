@@ -36,7 +36,6 @@
 .viz-fig .viz-legend .swatch.s1{background:var(--s1)} .viz-fig .viz-legend .swatch.s2{background:var(--s2)}
 .viz-fig .viz-legend .swatch.mod{background:var(--mod-deep)} .viz-fig .viz-legend .swatch.muted{background:var(--dot)}
 .viz-fig .viz-legend .swatch.ink{background:var(--s3)}
-.viz-fig .viz-scroll{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch}
 
 .viz-fig svg .sb{font-size:var(--fs-small);font-style:normal}
 .viz-fig svg .it{font-style:italic}
@@ -76,8 +75,13 @@
 </defs><defs><marker id="ah-s1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--s1)"/></marker></defs><rect x="37.6" y="19.4" width="668.8" height="56.3" rx="10" class="box-mod"/><text x="372.0" y="52.6" text-anchor="middle" class="big num pre">[ 0.254  −0.163  −0.912  0.336  0.421  ...  −0.503 ]</text><rect x="37.6" y="98.6" width="668.8" height="56.3" rx="10" class="box-mod"/><text x="372.0" y="131.8" text-anchor="middle" class="big num pre">[ −0.013  0.992  0.725  −0.425  −0.532  ...  0.667 ]</text><line x1="37.6" y1="179.6" x2="706.4" y2="179.6" class="ln-ink"/><line x1="37.6" y1="188.4" x2="37.6" y2="170.8" class="ln-ink"/><line x1="706.4" y1="188.4" x2="706.4" y2="170.8" class="ln-ink"/><rect x="354.4" y="166.4" width="35.2" height="26.4" rx="2" class="f-surface"/><text x="372.0" y="184.6" text-anchor="middle" class="big it">d</text></svg>
 </div>
 <script src="/xai-course-visual/assets/viz.js"></script>
+<style>
+.viz-scroll{overflow-x:auto;overflow-y:hidden;max-width:100%;-webkit-overflow-scrolling:touch;
+  background:linear-gradient(to left,var(--surface) 30%,transparent) right/2.5em 100% no-repeat local,
+  radial-gradient(farthest-side at 100% 50%,color-mix(in srgb,var(--ink) 22%,transparent),transparent) right/.9em 100% no-repeat scroll}
+</style>
 <script>(() => {
-  const MIN = 9, fig = document.querySelector('.viz-fig');
+  const MIN = 9, fig = document.querySelector('.viz-fig') || document.body;
   const low = s => {
     let m = Infinity;
     for (const t of s.querySelectorAll('text')) {
