@@ -124,5 +124,15 @@ T(lx+194,ly+4,'меньше',{'font-size':'12','font-weight':600,fill:'var(--ink
   addEventListener('load', fit);  // после загрузки шрифтов и стилей раскладка бывает другой
   addEventListener('resize', fit);
 })();</script>
+<script>/* ДОБАВЛЕНО 22.12.2026 (helper, просьба Елены 22.12, как у vit-architecture): у страницы без .viz-fig
+   viz.js сообщает сайту высоту окна, и под рисунком оставалось пустое поле до стартовой высоты iframe (420 px).
+   Здесь сайт получает высоту самого рисунка. Рисунок не меняется. */
+(() => {
+  if (new URLSearchParams(location.search).get('embed') !== 'site') return;
+  document.documentElement.style.height = document.body.style.height = 'auto';
+  const tell = () => parent.postMessage({ type: 'xai-viz-height', height: Math.ceil(document.body.getBoundingClientRect().height) }, '*');
+  new ResizeObserver(tell).observe(document.body);
+  tell();
+})();</script>
 </body>
 </html>
