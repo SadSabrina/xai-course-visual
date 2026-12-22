@@ -47,6 +47,8 @@
 .tx-levels{padding:0 1em 1em;color:var(--ink-2);font-size:var(--fs-label)}
 .ax{display:grid;grid-template-columns:max-content 1fr;column-gap:1.429em;row-gap:1em;align-items:center}
 .ax-name{font-weight:600;color:var(--mod-ink)}
+/* ИЗМЕНЕНО 22.12.2026 (helper, находка manual_tester): на узком экране полюса оси сжимаются и переносятся, а не
+   вылезают за рамку на 320 px (было max-content у полюсов и в @media) */
 .ax-line{display:grid;grid-template-columns:max-content 1fr max-content;align-items:center;gap:0.857em}
 .ax-line hr{border:0;border-top:0.071em solid var(--line);margin:0}
 .ax-pole{display:flex;align-items:center;gap:0.571em}
@@ -59,7 +61,7 @@
 .ot tbody th{font-weight:600;white-space:nowrap}
 .ot small{display:block;font-weight:400;color:var(--ink-2);font-size:var(--fs-small)}
 .viz-fig svg.venn-narrow{display:none}  /* ДОБАВЛЕНО 22.12.2026 (helper): узкая диаграмма Венна, см. venn() */
-@media (max-width:35em){.tx-cols,.tx-sub{grid-template-columns:1fr}.ax{grid-template-columns:1fr}.ot tbody th{white-space:normal}
+@media (max-width:35em){.tx-cols,.tx-sub{grid-template-columns:1fr}.ax{grid-template-columns:1fr}.ax-line{grid-template-columns:auto minmax(.5em,1fr) auto}.ot tbody th{white-space:normal}
 .viz-fig svg.venn-wide{display:none}.viz-fig svg.venn-narrow{display:block;max-width:24em;margin:0 auto}
 /* ИЗМЕНЕНО 21.12.2026 (helper): на телефоне три столбца не помещались — строка таблицы становится блоком, а
    «Локально» и «Глобально» стоят над своей ячейкой */
@@ -90,7 +92,10 @@
   };
   const fit = () => {
     const all = [...fig.querySelectorAll('svg[viewBox]')].filter(s => !s.parentElement.closest('svg'));
-    for (const s of all) s.style.width = s.style.maxWidth = '';
+    for (const s of all) {  // ИЗМЕНЕНО 22.12.2026: возвращаем свои width и max-width svg (panel() ставит max-width), а не стираем их
+      if (!('w0' in s.dataset)) { s.dataset.w0 = s.style.width; s.dataset.mw0 = s.style.maxWidth; }
+      s.style.width = s.dataset.w0; s.style.maxWidth = s.dataset.mw0;
+    }
     if (innerWidth >= 576) return;
     for (let pass = 0; pass < 3; pass++) {  // несколько svg в одной сетке: после расширения раскладка сдвигается
       for (const s of all) {

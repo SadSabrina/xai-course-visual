@@ -47,7 +47,10 @@
 .words span{padding:0.15em 0.3em;color:var(--ink);font-size:var(--fs-body)}
 .st{display:grid;grid-template-columns:max-content 1fr;gap:0.9em 1em;align-items:center}
 .st .cls{color:var(--ink-2);font-size:var(--fs-label);white-space:nowrap}
-.ft-wrap{overflow-x:auto}
+/* ИЗМЕНЕНО 22.12.2026 (helper, находка manual_tester): тень у правого края, пока таблица не прокручена до конца, как у .viz-scroll */
+.ft-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;
+  background:linear-gradient(to left,var(--surface) 30%,transparent) right/2.5em 100% no-repeat local,
+  radial-gradient(farthest-side at 100% 50%,color-mix(in srgb,var(--ink) 22%,transparent),transparent) right/.9em 100% no-repeat scroll}
 .ft{width:100%;border-collapse:collapse;font-size:var(--fs-label);font-variant-numeric:tabular-nums;margin-bottom:1.4em}
 .ft th,.ft td{padding:0.45em 0.6em;text-align:center}
 .ft thead th{background:var(--mod-soft);color:var(--mod-ink);font-weight:600;border-top:0.143em solid var(--mod-deep);
@@ -65,5 +68,46 @@
 <div class="ft-wrap"><table class="ft"><thead><tr><th>Метод</th><th>Локализация (↑)</th><th>Достоверность (↑)</th><th>Устойчивость (↓)</th><th>Разреженность (↑)</th></tr></thead><tbody><tr><th>Baseline</th><td>0.7315 ± 0.0505</td><td>0.3413 ± 0.1549</td><td>0.0763 ± 0.0265</td><td class=best>0.6272 ± 0.0475</td></tr><tr><th>SG</th><td>0.8263 ± 0.0483</td><td>0.3465 ± 0.1601</td><td>0.0590 ± 0.0235</td><td>0.5310 ± 0.0635</td></tr><tr><th>NG</th><td>0.8349 ± 0.0367</td><td class=best>0.3635 ± 0.1536</td><td>0.0224 ± 0.0080</td><td>0.5794 ± 0.0533</td></tr><tr><th>FG</th><td class=best>0.8435 ± 0.0358</td><td class=best>0.3697 ± 0.1465</td><td class=best>0.0153 ± 0.0058</td><td>0.5721 ± 0.0532</td></tr></tbody></table></div><div class="ft-wrap"><table class="ft"><thead><tr><th>Метод</th><th>LeNet</th><th>VGG11</th><th>VGG16</th><th>RN9</th><th>RN18</th><th>RN50</th></tr></thead><tbody><tr><th>Baseline</th><td>0.922 ± 0.033</td><td>0.961 ± 0.017</td><td>0.967 ± 0.015</td><td>0.926 ± 0.026</td><td>0.913 ± 0.04</td><td>0.912 ± 0.035</td></tr><tr><th>SG</th><td>0.940 ± 0.048</td><td>0.971 ± 0.025</td><td>0.963 ± 0.034</td><td>0.975 ± 0.015</td><td>0.962 ± 0.026</td><td>0.967 ± 0.022</td></tr><tr><th>NG</th><td>0.949 ± 0.029</td><td>0.982 ± 0.011</td><td class=best>0.985 ± 0.011</td><td>0.978 ± 0.012</td><td>0.963 ± 0.023</td><td class=best>0.973 ± 0.017</td></tr><tr><th>FG</th><td class=best>0.961 ± 0.025</td><td class=best>0.984 ± 0.011</td><td>0.982 ± 0.013</td><td class=best>0.982 ± 0.011</td><td class=best>0.975 ± 0.016</td><td>0.969 ± 0.019</td></tr></tbody></table></div>
 </div>
 <script src="/xai-course-visual/assets/viz.js"></script>
+<style>
+.viz-scroll{overflow-x:auto;overflow-y:hidden;max-width:100%;-webkit-overflow-scrolling:touch;
+  background:linear-gradient(to left,var(--surface) 30%,transparent) right/2.5em 100% no-repeat local,
+  radial-gradient(farthest-side at 100% 50%,color-mix(in srgb,var(--ink) 22%,transparent),transparent) right/.9em 100% no-repeat scroll}
+</style>
+<script>(() => {
+  const MIN = 9, fig = document.querySelector('.viz-fig') || document.body;
+  const low = s => {
+    let m = Infinity;
+    for (const t of s.querySelectorAll('text')) {
+      const c = t.getScreenCTM();
+      if (c && t.textContent.trim()) m = Math.min(m, parseFloat(getComputedStyle(t).fontSize) * Math.hypot(c.a, c.b));
+    }
+    return m;
+  };
+  const fit = () => {
+    const all = [...fig.querySelectorAll('svg[viewBox]')].filter(s => !s.parentElement.closest('svg'));
+    for (const s of all) {  // ИЗМЕНЕНО 22.12.2026: возвращаем свои width и max-width svg (panel() ставит max-width), а не стираем их
+      if (!('w0' in s.dataset)) { s.dataset.w0 = s.style.width; s.dataset.mw0 = s.style.maxWidth; }
+      s.style.width = s.dataset.w0; s.style.maxWidth = s.dataset.mw0;
+    }
+    if (innerWidth >= 576) return;
+    for (let pass = 0; pass < 3; pass++) {  // несколько svg в одной сетке: после расширения раскладка сдвигается
+      for (const s of all) {
+        const w = s.getBoundingClientRect().width, m = low(s);
+        if (!(m < MIN) || !w) continue;
+        if (!s.parentElement.classList.contains('viz-scroll')) {
+          const box = document.createElement('div');
+          box.className = 'viz-scroll';
+          s.before(box);
+          box.append(s);
+        }
+        s.style.maxWidth = 'none';
+        s.style.width = Math.ceil(w * MIN / m) + 'px';
+      }
+    }
+  };
+  fit();
+  addEventListener('load', fit);  // после загрузки шрифтов и стилей раскладка бывает другой
+  addEventListener('resize', fit);
+})();</script>
 </body>
 </html>
