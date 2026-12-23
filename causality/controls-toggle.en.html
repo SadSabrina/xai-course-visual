@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Interactive: the course coefficient without and with tenure</title>
+  <link rel="stylesheet" href="/xai-course-visual/assets/viz.css">
+  <style>
+.viz-fig svg .ax{stroke:var(--ink-2);stroke-width:1}
+.viz-fig svg .grid{stroke:var(--line);stroke-width:1}
+.viz-fig svg .tick{fill:var(--ink-2);font-size:var(--fs-small)}
+.viz-fig svg .lab{fill:var(--ink-2);font-size:var(--fs-label)}
+.viz-fig svg .ttl{fill:var(--ink);font-size:var(--fs-label);font-weight:600}
+.viz-fig svg .txt{fill:var(--ink);font-size:var(--fs-label)}
+.viz-fig svg .sm{fill:var(--ink-2);font-size:var(--fs-small)}
+.viz-fig svg .ln-s1{stroke:var(--s1);fill:none;stroke-width:2}
+.viz-fig svg .ln-s2{stroke:var(--s2);fill:none;stroke-width:2}
+.viz-fig svg .ln-mod{stroke:var(--mod-deep);fill:none;stroke-width:2}
+.viz-fig svg .ln-muted{stroke:var(--dot);fill:none;stroke-width:1.5}
+.viz-fig svg .ln-ink{stroke:var(--s3);fill:none;stroke-width:1.5}
+.viz-fig svg .dash{stroke-dasharray:6 5}
+.viz-fig svg .f-s1{fill:var(--s1)} .viz-fig svg .f-s2{fill:var(--s2)} .viz-fig svg .f-mod{fill:var(--mod-deep)}
+.viz-fig svg .f-muted{fill:var(--dot)} .viz-fig svg .f-ink{fill:var(--s3)}
+.viz-fig svg .f-s1-soft{fill:var(--s1);fill-opacity:.14} .viz-fig svg .f-s2-soft{fill:var(--s2);fill-opacity:.16}
+.viz-fig svg .f-mod-soft{fill:var(--mod-soft)} .viz-fig svg .f-surface{fill:var(--surface)}
+.viz-fig svg .ring{stroke:var(--surface);stroke-width:1.5}
+.viz-fig svg .box{fill:var(--surface);stroke:var(--frame);stroke-width:1}
+.viz-fig svg .box-mod{fill:var(--mod-soft);stroke:var(--mod-line);stroke-width:1}
+:root[data-theme="dark"] .viz-fig svg .box-mod{stroke:var(--mod-deep)}  /* в темной теме --mod-line почти не видна на темной карточке */
+.viz-fig svg .box-s1{fill:var(--s1);fill-opacity:.12;stroke:var(--s1);stroke-width:1.2}
+.viz-fig svg .box-s2{fill:var(--s2);fill-opacity:.14;stroke:var(--s2);stroke-width:1.2}
+.viz-fig svg .arrow{stroke:var(--ink-2);stroke-width:1.4;fill:none}
+.viz-fig svg .arrow-mod{stroke:var(--mod-deep);stroke-width:1.6;fill:none}
+.viz-fig svg .arrow-s2{stroke:var(--s2);stroke-width:1.6;fill:none}
+.viz-fig .viz-legend{margin-top:.6em}
+.viz-fig .viz-legend .swatch.s1{background:var(--s1)} .viz-fig .viz-legend .swatch.s2{background:var(--s2)}
+.viz-fig .viz-legend .swatch.mod{background:var(--mod-deep)} .viz-fig .viz-legend .swatch.muted{background:var(--dot)}
+.viz-fig .viz-legend .swatch.ink{background:var(--s3)}
+
+.viz-fig .panels{display:grid;gap:1.6em;grid-template-columns:repeat(auto-fit,minmax(min(100%,var(--col,19em)),1fr))}
+.viz-fig .panel{min-width:0}
+.viz-fig .panel h4{margin:0 0 .5em;font-size:var(--fs-body);font-weight:600;color:var(--ink)}
+.viz-fig .panel svg{margin:0 auto}
+.viz-fig .panel p,.viz-fig .foot{margin:.6em 0 0;color:var(--ink);line-height:1.45}
+.viz-fig .foot{color:var(--ink-2)}
+.viz-fig sub{font-size:.75em;line-height:0}
+.viz-fig svg .e{fill:none;stroke-width:1.6;stroke:var(--ink-2)}
+.viz-fig svg .e-s1{stroke:var(--s1);stroke-width:2.4} .viz-fig svg .e-s2{stroke:var(--s2);stroke-width:2.4}
+.viz-fig svg .e-off{stroke:var(--ink-2);stroke-opacity:.5;stroke-dasharray:4 4}
+.viz-fig svg .node{fill:var(--mod-soft);stroke:var(--mod-deep);stroke-width:1.2}
+.viz-fig svg .node-hid{fill:var(--surface);stroke:var(--ink-2);stroke-width:1.2;stroke-dasharray:4 3}
+.viz-fig svg .node-ctl{fill:var(--mod-soft);stroke:var(--mod-deep);stroke-width:2.6}
+.viz-fig svg .cross{stroke:var(--ink);stroke-width:2.4;stroke-linecap:round}
+.viz-fig svg .halo{paint-order:stroke;stroke:var(--surface);stroke-width:4;stroke-linejoin:round}
+.viz-fig .viz-legend .line{width:1.6em;height:0;border-top:2.4px solid var(--ink-2)}
+.viz-fig .viz-legend .line.s1{border-color:var(--s1)} .viz-fig .viz-legend .line.s2{border-color:var(--s2)}
+.viz-fig .viz-legend .line.off{border-top-style:dashed;border-top-width:1.6px;opacity:.6}
+.viz-fig .viz-legend .line.dash{border-top-style:dashed}
+.viz-fig .viz-legend .line.ink{border-top-style:dashed;border-color:var(--s3)}
+.viz-fig .viz-legend .mark{width:.95em;height:.95em;border-radius:50%;border:1.2px dashed var(--ink-2)}
+.viz-fig .viz-legend .mark.ctl{border:2.6px solid var(--mod-deep);background:var(--mod-soft);border-radius:.2em}
+@media (max-width:30em){  /* телефон: поля уже, мелкий текст холста крупнее, чтобы после сжатия он остался около 12 px */
+  .viz-fig{padding:1em}
+  .viz-fig svg .sm,.viz-fig svg .tick{font-size:var(--fs-label)}
+}
+
+.viz-fig svg .pt1{fill:var(--s1);fill-opacity:.55} .viz-fig svg .pt2{fill:var(--s2);fill-opacity:.7}
+.viz-fig svg .pt0{fill:var(--dot);fill-opacity:.9}
+.viz-fig svg .win{fill:var(--mod-soft)}
+.viz-fig svg .q{fill:none;stroke:var(--s1);stroke-width:1.4;stroke-dasharray:5 4}
+.viz-fig svg .fade{fill-opacity:.45}
+.viz-fig .rung{display:grid;grid-template-columns:2.2em 1fr;gap:.2em .8em;border:1px solid var(--mod-line);border-radius:var(--radius);
+  background:var(--mod-soft);padding:.9em 1em}
+.viz-fig .rung + .rung{margin-top:.5em}
+.viz-fig .rung .n{font-size:var(--fs-title);font-weight:600;color:var(--mod-ink);line-height:1.2}
+.viz-fig .rung b{font-weight:600;font-size:var(--fs-body)} .viz-fig .rung .f{color:var(--ink-2);margin-left:.6em;white-space:nowrap}
+.viz-fig .rung p{margin:.2em 0 0;grid-column:2}
+.viz-fig .r3{margin-left:12%} .viz-fig .r2{margin-left:6%}
+.viz-fig .formula{display:flex;flex-wrap:wrap;gap:.5em;align-items:center;justify-content:center;font-size:var(--fs-body);margin-top:1em}
+.viz-fig .chip1,.viz-fig .chip2{border-radius:6px;padding:.35em .6em;border:1.6px solid var(--s1)}
+.viz-fig .chip2{border-color:var(--s2)}
+.viz-fig .viz-tabs{margin:0 0 .8em;align-items:center}
+.viz-fig .viz-tab.active{background:var(--mod-deep);border-color:var(--mod-deep);color:var(--surface)}
+.viz-fig svg text{pointer-events:none} .viz-fig svg .pick{cursor:pointer}
+.viz-fig table.paths{border-collapse:collapse;width:100%;margin-top:.4em}
+.viz-fig table.paths td{padding:.4em .5em .4em 0;border-top:1px solid var(--line);vertical-align:top}
+.viz-fig .verdict{margin:.8em 0 0;padding:.6em .8em;border-radius:6px;background:var(--mod-soft);color:var(--ink)}
+
+.viz-fig .viz-row{flex-wrap:wrap;gap:.3em .8em;margin:0 0 .6em;color:var(--ink);font-size:var(--fs-body)}
+.viz-fig .viz-row input[type=range]{accent-color:var(--mod-ink);flex:1 1 7em;min-width:7em;max-width:24em}
+.viz-fig .viz-row output{font-weight:600;min-width:2.5em;font-variant-numeric:tabular-nums}
+.viz-fig .verdict{margin:.8em 0 0;padding:.6em .8em;border-radius:6px;background:var(--mod-soft);color:var(--ink);line-height:1.45}
+.viz-fig svg .out{opacity:.28}
+.viz-fig .duo .viz-row span{flex:0 1 19em}
+.viz-fig .viz-legend .line.muted{border-color:var(--dot)}
+
+.viz-fig svg .fit{stroke-width:3}
+.viz-fig .viz-legend .mark.dotk{background:var(--s1);border:0}
+
+.viz-fig svg .near{fill:var(--s2);fill-opacity:.9} .viz-fig svg .far{fill:var(--dot);fill-opacity:.55}
+.viz-fig svg .cell{stroke:var(--surface);stroke-width:2}
+.viz-fig svg .thick{stroke-width:3.4}
+.viz-fig .viz-tab.wide{margin-bottom:.6em}
+/* подпись в панели из трех колонок: на ширине 744 холст сжат до 0.85, на экране остается не меньше 12 px */
+.viz-fig svg .cap{fill:var(--ink-2);font-size:calc(var(--fs-label)*1.1)}
+.viz-fig svg .sm,.viz-fig svg .tick{font-size:var(--fs-label)}  /* на ширине 744 холсты этих страниц сжаты до 0.83–0.96: 12 px холста были бы 10–11.5 на экране */
+.viz-fig .panels:is([style*="14em"],[style*="15em"]) svg .ttl{font-size:calc(var(--fs-label)*1.1)}  /* буквы вершин в трех колонках */
+.viz-fig [data-g] svg .sm,.viz-fig [data-g] svg .tick{font-size:calc(var(--fs-label)*1.06)}
+.viz-fig svg .under{stroke:var(--surface);stroke-width:7}
+.viz-fig svg .med{stroke:var(--s3);stroke-width:3}
+.viz-fig .viz-legend .line.solid{border-color:var(--s3);border-top-width:3px}
+.viz-fig svg .cellt{fill:var(--ink);font-size:var(--fs-small)}
+.viz-fig .viz-legend .line.muted{border-color:var(--dot)}
+.viz-fig .viz-legend .mark.plain{border:1.2px solid var(--ink-2)}
+.viz-fig svg .empty{fill:var(--surface);stroke:var(--ink-2);stroke-width:1.2} .viz-fig .viz-legend .mark.sq{border:0;border-radius:.15em;background:var(--s2)}
+.viz-fig .say{margin:.4em 0 0;line-height:1.45}
+.viz-fig .way{border:1px solid var(--mod-line);border-radius:var(--radius);padding:.9em 1em;min-width:0}
+.viz-fig .way h4{margin:0 0 .5em;font-size:var(--fs-body);font-weight:600}
+.viz-fig .way p{margin:.5em 0 0;line-height:1.45}
+.viz-fig .way .chip1{display:inline-block;border-color:var(--mod-line);background:var(--mod-soft);font-weight:600}
+</style>
+</head>
+<!-- Сгенерировано scripts/figures/viz_03_causality.py платформы open-xai; правки — там. -->
+<body class="viz" data-palette="site">
+<div class="viz-fig">
+<div class="viz-tabs"><span>Regression:</span><button type="button" class="viz-tab" data-pick="raw" aria-pressed="false">Without tenure</button><button type="button" class="viz-tab" data-pick="ctl" aria-pressed="false">Control for tenure</button></div><div class="panels" style="--col:19em"><section class="panel"><h4>Salary and tenure</h4><svg style="max-width:30.4em" viewBox="0 0 340 320" role="img" aria-label="Salaries of employees by tenure: those who took the course are more experienced on average"><defs>
+  <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--ink-2)"/></marker>
+  <marker id="ah-mod" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--mod-deep)"/></marker>
+  <marker id="ah-s2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--s2)"/></marker>
+</defs><line x1="58.0" y1="274.0" x2="328.0" y2="274.0" class="grid"/><line x1="58.0" y1="214.9" x2="328.0" y2="214.9" class="grid"/><line x1="58.0" y1="155.8" x2="328.0" y2="155.8" class="grid"/><line x1="58.0" y1="96.7" x2="328.0" y2="96.7" class="grid"/><line x1="58.0" y1="37.6" x2="328.0" y2="37.6" class="grid"/><line x1="58.0" y1="274.0" x2="328.0" y2="274.0" class="ax"/><line x1="58.0" y1="8.0" x2="58.0" y2="274.0" class="ax"/><text x="58.0" y="291.0" text-anchor="middle" class="tick">0</text><text x="148.0" y="291.0" text-anchor="middle" class="tick">5</text><text x="238.0" y="291.0" text-anchor="middle" class="tick">10</text><text x="328.0" y="291.0" text-anchor="middle" class="tick">15</text><text x="51.0" y="278.0" text-anchor="end" class="tick">40</text><text x="51.0" y="218.9" text-anchor="end" class="tick">60</text><text x="51.0" y="159.8" text-anchor="end" class="tick">80</text><text x="51.0" y="100.7" text-anchor="end" class="tick">100</text><text x="51.0" y="41.6" text-anchor="end" class="tick">120</text><text x="193.0" y="312.0" text-anchor="middle" class="lab">Tenure, years</text><text transform="translate(14.0,141.0) rotate(-90)" text-anchor="middle" class="lab">Salary, thousand ₽ a month</text><circle cx="300.2" cy="99.7" r="3.2" class="pt1"/><circle cx="267.4" cy="126.9" r="3.2" class="pt1"/><circle cx="118.8" cy="169.2" r="3.2" class="pt1"/><circle cx="139.0" cy="188.6" r="3.2" class="pt1"/><circle cx="59.4" cy="187.2" r="3.2" class="pt1"/><circle cx="139.8" cy="174.6" r="3.2" class="pt1"/><circle cx="133.2" cy="195.5" r="3.2" class="pt1"/><circle cx="126.8" cy="172.8" r="3.2" class="pt1"/><circle cx="178.2" cy="120.0" r="3.2" class="pt1"/><circle cx="272.0" cy="103.8" r="3.2" class="pt1"/><circle cx="226.0" cy="154.3" r="3.2" class="pt1"/><circle cx="101.3" cy="209.6" r="3.2" class="pt1"/><circle cx="223.4" cy="114.2" r="3.2" class="pt1"/><circle cx="69.9" cy="182.0" r="3.2" class="pt1"/><circle cx="183.9" cy="118.3" r="3.2" class="pt1"/><circle cx="124.8" cy="155.7" r="3.2" class="pt1"/><circle cx="61.2" cy="196.3" r="3.2" class="pt1"/><circle cx="109.9" cy="206.0" r="3.2" class="pt1"/><circle cx="112.2" cy="197.1" r="3.2" class="pt1"/><circle cx="157.8" cy="160.6" r="3.2" class="pt1"/><circle cx="59.0" cy="218.0" r="3.2" class="pt1"/><circle cx="282.1" cy="100.7" r="3.2" class="pt1"/><circle cx="99.7" cy="189.1" r="3.2" class="pt1"/><circle cx="195.6" cy="143.4" r="3.2" class="pt1"/><circle cx="82.7" cy="192.2" r="3.2" class="pt1"/><circle cx="204.1" cy="141.9" r="3.2" class="pt1"/><circle cx="195.1" cy="177.3" r="3.2" class="pt1"/><circle cx="155.5" cy="201.4" r="3.2" class="pt1"/><circle cx="74.0" cy="191.9" r="3.2" class="pt1"/><circle cx="98.6" cy="225.2" r="3.2" class="pt1"/><circle cx="278.4" cy="112.9" r="3.2" class="pt1"/><circle cx="217.3" cy="96.4" r="3.2" class="pt1"/><circle cx="221.4" cy="130.6" r="3.2" class="pt1"/><circle cx="98.7" cy="195.8" r="3.2" class="pt1"/><circle cx="122.7" cy="203.4" r="3.2" class="pt1"/><circle cx="84.1" cy="222.4" r="3.2" class="pt1"/><circle cx="294.0" cy="89.5" r="3.2" class="pt1"/><circle cx="236.8" cy="129.2" r="3.2" class="pt1"/><circle cx="93.5" cy="204.3" r="3.2" class="pt1"/><circle cx="110.0" cy="185.5" r="3.2" class="pt1"/><circle cx="106.7" cy="204.8" r="3.2" class="pt1"/><circle cx="122.7" cy="204.6" r="3.2" class="pt1"/><circle cx="68.3" cy="226.3" r="3.2" class="pt1"/><circle cx="184.3" cy="144.5" r="3.2" class="pt1"/><circle cx="145.0" cy="148.1" r="3.2" class="pt1"/><circle cx="64.8" cy="187.7" r="3.2" class="pt1"/><circle cx="66.2" cy="216.1" r="3.2" class="pt1"/><circle cx="91.2" cy="218.5" r="3.2" class="pt1"/><circle cx="235.6" cy="130.5" r="3.2" class="pt1"/><circle cx="173.6" cy="129.8" r="3.2" class="pt1"/><circle cx="150.9" cy="198.7" r="3.2" class="pt1"/><circle cx="217.4" cy="143.2" r="3.2" class="pt1"/><circle cx="154.0" cy="189.8" r="3.2" class="pt1"/><circle cx="198.2" cy="126.8" r="3.2" class="pt1"/><circle cx="98.8" cy="203.7" r="3.2" class="pt1"/><circle cx="310.0" cy="98.9" r="3.2" class="pt1"/><circle cx="59.4" cy="215.1" r="3.2" class="pt1"/><circle cx="94.9" cy="202.1" r="3.2" class="pt1"/><circle cx="278.1" cy="129.3" r="3.2" class="pt1"/><circle cx="61.9" cy="213.8" r="3.2" class="pt1"/><circle cx="254.0" cy="129.9" r="3.2" class="pt1"/><circle cx="119.1" cy="202.1" r="3.2" class="pt1"/><circle cx="111.6" cy="173.4" r="3.2" class="pt1"/><circle cx="156.0" cy="175.8" r="3.2" class="pt1"/><circle cx="106.4" cy="164.5" r="3.2" class="pt1"/><circle cx="131.3" cy="168.4" r="3.2" class="pt1"/><circle cx="322.7" cy="85.3" r="3.2" class="pt1"/><circle cx="197.2" cy="165.6" r="3.2" class="pt1"/><circle cx="198.7" cy="147.4" r="3.2" class="pt1"/><circle cx="76.6" cy="237.8" r="3.2" class="pt1"/><circle cx="174.1" cy="158.7" r="3.2" class="pt1"/><circle cx="125.8" cy="200.8" r="3.2" class="pt1"/><circle cx="165.5" cy="175.3" r="3.2" class="pt1"/><circle cx="112.8" cy="180.2" r="3.2" class="pt1"/><circle cx="71.7" cy="225.4" r="3.2" class="pt1"/><circle cx="226.8" cy="136.4" r="3.2" class="pt2"/><circle cx="293.9" cy="64.8" r="3.2" class="pt2"/><circle cx="279.7" cy="87.6" r="3.2" class="pt2"/><circle cx="273.2" cy="95.9" r="3.2" class="pt2"/><circle cx="184.3" cy="125.6" r="3.2" class="pt2"/><circle cx="194.2" cy="128.7" r="3.2" class="pt2"/><circle cx="207.4" cy="121.2" r="3.2" class="pt2"/><circle cx="326.8" cy="77.4" r="3.2" class="pt2"/><circle cx="325.0" cy="79.3" r="3.2" class="pt2"/><circle cx="116.1" cy="139.9" r="3.2" class="pt2"/><circle cx="67.6" cy="181.9" r="3.2" class="pt2"/><circle cx="197.0" cy="113.0" r="3.2" class="pt2"/><circle cx="305.6" cy="72.7" r="3.2" class="pt2"/><circle cx="227.9" cy="118.1" r="3.2" class="pt2"/><circle cx="196.8" cy="146.9" r="3.2" class="pt2"/><circle cx="192.2" cy="124.4" r="3.2" class="pt2"/><circle cx="244.8" cy="114.4" r="3.2" class="pt2"/><circle cx="130.3" cy="161.0" r="3.2" class="pt2"/><circle cx="295.7" cy="74.9" r="3.2" class="pt2"/><circle cx="286.7" cy="80.1" r="3.2" class="pt2"/><circle cx="230.7" cy="97.2" r="3.2" class="pt2"/><circle cx="258.3" cy="59.4" r="3.2" class="pt2"/><circle cx="293.3" cy="68.5" r="3.2" class="pt2"/><circle cx="219.5" cy="136.7" r="3.2" class="pt2"/><circle cx="162.7" cy="127.2" r="3.2" class="pt2"/><circle cx="145.2" cy="150.9" r="3.2" class="pt2"/><circle cx="160.5" cy="152.8" r="3.2" class="pt2"/><circle cx="322.3" cy="49.8" r="3.2" class="pt2"/><circle cx="230.3" cy="120.2" r="3.2" class="pt2"/><circle cx="240.6" cy="122.0" r="3.2" class="pt2"/><circle cx="176.9" cy="135.8" r="3.2" class="pt2"/><circle cx="166.7" cy="135.6" r="3.2" class="pt2"/><circle cx="319.3" cy="42.8" r="3.2" class="pt2"/><circle cx="116.1" cy="143.8" r="3.2" class="pt2"/><circle cx="239.4" cy="82.7" r="3.2" class="pt2"/><circle cx="139.1" cy="159.7" r="3.2" class="pt2"/><circle cx="286.2" cy="84.9" r="3.2" class="pt2"/><circle cx="313.1" cy="88.6" r="3.2" class="pt2"/><circle cx="302.1" cy="96.6" r="3.2" class="pt2"/><circle cx="211.8" cy="101.4" r="3.2" class="pt2"/><circle cx="97.3" cy="175.3" r="3.2" class="pt2"/><circle cx="308.5" cy="50.1" r="3.2" class="pt2"/><circle cx="207.1" cy="148.5" r="3.2" class="pt2"/><circle cx="296.7" cy="70.6" r="3.2" class="pt2"/><circle cx="231.2" cy="99.0" r="3.2" class="pt2"/><circle cx="211.8" cy="122.2" r="3.2" class="pt2"/><circle cx="159.6" cy="122.9" r="3.2" class="pt2"/><circle cx="169.0" cy="132.9" r="3.2" class="pt2"/><circle cx="294.6" cy="60.4" r="3.2" class="pt2"/><circle cx="205.9" cy="152.1" r="3.2" class="pt2"/><circle cx="260.9" cy="80.7" r="3.2" class="pt2"/><circle cx="158.5" cy="148.5" r="3.2" class="pt2"/><circle cx="319.1" cy="17.6" r="3.2" class="pt2"/><circle cx="199.4" cy="133.1" r="3.2" class="pt2"/><circle cx="293.7" cy="72.3" r="3.2" class="pt2"/><circle cx="242.6" cy="82.9" r="3.2" class="pt2"/><circle cx="264.6" cy="83.5" r="3.2" class="pt2"/><circle cx="303.5" cy="88.8" r="3.2" class="pt2"/><circle cx="261.3" cy="100.6" r="3.2" class="pt2"/><circle cx="276.8" cy="98.1" r="3.2" class="pt2"/><circle cx="171.1" cy="153.7" r="3.2" class="pt2"/><circle cx="227.7" cy="92.0" r="3.2" class="pt2"/><circle cx="272.1" cy="112.9" r="3.2" class="pt2"/><circle cx="196.5" cy="123.0" r="3.2" class="pt2"/><circle cx="151.4" cy="159.0" r="3.2" class="pt2"/><circle cx="314.0" cy="58.3" r="3.2" class="pt2"/><circle cx="212.8" cy="119.0" r="3.2" class="pt2"/><circle cx="149.8" cy="159.4" r="3.2" class="pt2"/><circle cx="315.1" cy="67.4" r="3.2" class="pt2"/><circle cx="178.0" cy="121.4" r="3.2" class="pt2"/><circle cx="300.1" cy="71.1" r="3.2" class="pt2"/><circle cx="258.5" cy="75.5" r="3.2" class="pt2"/><circle cx="214.8" cy="130.1" r="3.2" class="pt2"/><circle cx="173.2" cy="135.2" r="3.2" class="pt2"/><circle cx="295.1" cy="105.0" r="3.2" class="pt2"/><circle cx="169.1" cy="124.9" r="3.2" class="pt2"/><circle cx="307.1" cy="87.7" r="3.2" class="pt2"/><circle cx="198.3" cy="102.5" r="3.2" class="pt2"/><circle cx="314.8" cy="91.8" r="3.2" class="pt2"/><circle cx="275.6" cy="97.2" r="3.2" class="pt2"/><circle cx="240.6" cy="121.3" r="3.2" class="pt2"/><circle cx="251.6" cy="89.1" r="3.2" class="pt2"/><circle cx="228.0" cy="121.8" r="3.2" class="pt2"/><circle cx="320.3" cy="74.8" r="3.2" class="pt2"/><circle cx="147.8" cy="136.7" r="3.2" class="pt2"/><g data-m="raw"><polyline points="58.0,169.4 328.0,169.4" class="ln-s1"/><polyline points="58.0,107.9 328.0,107.9" class="ln-s2"/><line x1="310.0" y1="169.4" x2="310.0" y2="107.9" class="ln-ink"/><text x="304.6" y="143.7" text-anchor="end" class="ttl halo">20.8</text></g><g data-m="ctl"><polyline points="58.0,215.4 328.0,85.5" class="ln-s1"/><polyline points="58.0,191.8 328.0,61.9" class="ln-s2"/><line x1="310.0" y1="94.1" x2="310.0" y2="70.5" class="ln-ink"/><text x="304.6" y="87.3" text-anchor="end" class="ttl halo">8.0</text></g></svg><p>The bar on the right is the coefficient of the course.</p></section><section class="panel"><h4>What the difference is made of</h4><svg style="max-width:26.8em" viewBox="0 0 300 200" role="img" aria-label="The difference of means splits into the course effect estimate and the contribution of the tenure gap"><defs>
+  <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--ink-2)"/></marker>
+  <marker id="ah-mod" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--mod-deep)"/></marker>
+  <marker id="ah-s2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--s2)"/></marker>
+</defs><text x="112.0" y="36.0" text-anchor="end" class="txt">difference of means</text><rect data-bar="raw" x="120.0" y="18" width="133.2" height="26" rx="3" class="f-s1"/><text x="259.2" y="36.0" text-anchor="start" class="sm">20.8</text><text x="112.0" y="88.0" text-anchor="end" class="txt">course effect</text><rect data-bar="tau" x="120.0" y="70" width="51.1" height="26" rx="3" class="f-s2"/><text x="177.1" y="88.0" text-anchor="start" class="sm">8.0</text><text x="112.0" y="140.0" text-anchor="end" class="txt">tenure part</text><rect data-bar="gap" x="171.1" y="122" width="82.2" height="26" rx="3" class="f-ink"/><text x="259.2" y="140.0" text-anchor="start" class="sm">12.8</text></svg></section></div><p class="verdict" aria-live="polite"></p><div class="viz-legend"><span class="item"><span class="swatch s2"></span>took the course</span><span class="item"><span class="swatch s1"></span>did not take it</span></div><p class="foot">Synthetic data: 160 employees, experienced ones take the course more often, the true course effect is 8 thousand ₽. The course effect and the tenure part add up to the difference of means exactly; this is a property of OLS.</p>
+<script>
+const D = {"raw": 20.81410656077385, "tau": 7.976927566885357, "g": 2.930401885166664, "dx": 4.38068889419868}, TXT = {"raw": "Salary regressed on the course alone: the coefficient equals the difference of the group means, {d} thousand ₽. It also contains the tenure gap: those who took the course are more experienced on average.", "ctl": "With tenure in the regression the lines are parallel, and the gap between them is the course effect estimate at equal tenure, {t} thousand ₽. The rest of the difference of means is the tenure part: the slope of {g} thousand ₽ per year times the gap in mean tenure of {dx} years gives {gap}, and {t} + {gap} = {d}."}, root = document.querySelector('.viz-fig');
+const num = v => v.toFixed(1).replace('-', '−');
+function pick(k){
+  root.querySelectorAll('[data-pick]').forEach(b => { b.classList.toggle('active', b.dataset.pick === k); b.setAttribute('aria-pressed', b.dataset.pick === k); });
+  root.querySelectorAll('[data-m]').forEach(e => e.style.display = e.dataset.m === k ? '' : 'none');
+  root.querySelectorAll('rect[data-bar]').forEach(r => r.classList.toggle('out', r.dataset.bar !== (k === 'raw' ? 'raw' : 'tau') && r.dataset.bar !== (k === 'raw' ? '' : 'gap')));
+  root.querySelector('.verdict').innerHTML = k === 'raw'
+    ? TXT.raw.replace('{d}', '<b>' + num(D.raw) + '</b>')
+    : TXT.ctl.replace('{t}', '<b>' + num(D.tau) + '</b>').replaceAll('{t}', num(D.tau)).replace('{g}', num(D.g)).replace('{dx}', num(D.dx)).replaceAll('{gap}', num(D.g * D.dx)).replace('{d}', num(D.raw));
+}
+root.querySelectorAll('[data-pick]').forEach(b => b.addEventListener('click', () => pick(b.dataset.pick)));
+pick('raw');
+</script>
+</div>
+<script src="/xai-course-visual/assets/viz.js"></script>
+<style>
+.viz-scroll{overflow-x:auto;overflow-y:hidden;max-width:100%;-webkit-overflow-scrolling:touch;
+  background:linear-gradient(to left,var(--surface) 30%,transparent) right/2.5em 100% no-repeat local,
+  radial-gradient(farthest-side at 100% 50%,color-mix(in srgb,var(--ink) 22%,transparent),transparent) right/.9em 100% no-repeat scroll}
+</style>
+<script>(() => {
+  const MIN = 9, fig = document.querySelector('.viz-fig') || document.body;
+  const low = s => {
+    let m = Infinity;
+    for (const t of s.querySelectorAll('text')) {
+      const c = t.getScreenCTM();
+      if (c && t.textContent.trim()) m = Math.min(m, parseFloat(getComputedStyle(t).fontSize) * Math.hypot(c.a, c.b));
+    }
+    return m;
+  };
+  const fit = () => {
+    const all = [...fig.querySelectorAll('svg[viewBox]')].filter(s => !s.parentElement.closest('svg'));
+    for (const s of all) {  // ИЗМЕНЕНО 22.12.2026: возвращаем свои width и max-width svg (panel() ставит max-width), а не стираем их
+      if (!('w0' in s.dataset)) { s.dataset.w0 = s.style.width; s.dataset.mw0 = s.style.maxWidth; }
+      s.style.width = s.dataset.w0; s.style.maxWidth = s.dataset.mw0;
+    }
+    if (innerWidth >= 576) return;
+    for (let pass = 0; pass < 3; pass++) {  // несколько svg в одной сетке: после расширения раскладка сдвигается
+      for (const s of all) {
+        const w = s.getBoundingClientRect().width, m = low(s);
+        if (!(m < MIN) || !w) continue;
+        if (!s.parentElement.classList.contains('viz-scroll')) {
+          const box = document.createElement('div');
+          box.className = 'viz-scroll';
+          s.before(box);
+          box.append(s);
+        }
+        s.style.maxWidth = 'none';
+        s.style.width = Math.ceil(w * MIN / m) + 'px';
+      }
+    }
+  };
+  fit();
+  addEventListener('load', fit);  // после загрузки шрифтов и стилей раскладка бывает другой
+  addEventListener('resize', fit);
+})();</script>
+</body>
+</html>
