@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Interactive: the same order, different calibration</title>
+  <link rel="stylesheet" href="/xai-course-visual/assets/viz.css">
+  <style>
+.viz-fig svg .ax{stroke:var(--ink-2);stroke-width:1}
+.viz-fig svg .grid{stroke:var(--line);stroke-width:1}
+.viz-fig svg .tick{fill:var(--ink-2);font-size:var(--fs-small)}
+.viz-fig svg .lab{fill:var(--ink-2);font-size:var(--fs-label)}
+.viz-fig svg .ttl{fill:var(--ink);font-size:var(--fs-label);font-weight:600}
+.viz-fig svg .txt{fill:var(--ink);font-size:var(--fs-label)}
+.viz-fig svg .sm{fill:var(--ink-2);font-size:var(--fs-small)}
+.viz-fig svg .ln-s1{stroke:var(--s1);fill:none;stroke-width:2}
+.viz-fig svg .ln-s2{stroke:var(--s2);fill:none;stroke-width:2}
+.viz-fig svg .ln-mod{stroke:var(--mod-deep);fill:none;stroke-width:2}
+.viz-fig svg .ln-muted{stroke:var(--dot);fill:none;stroke-width:1.5}
+.viz-fig svg .ln-ink{stroke:var(--s3);fill:none;stroke-width:1.5}
+.viz-fig svg .dash{stroke-dasharray:6 5}
+.viz-fig svg .f-s1{fill:var(--s1)} .viz-fig svg .f-s2{fill:var(--s2)} .viz-fig svg .f-mod{fill:var(--mod-deep)}
+.viz-fig svg .f-muted{fill:var(--dot)} .viz-fig svg .f-ink{fill:var(--s3)}
+.viz-fig svg .f-s1-soft{fill:var(--s1);fill-opacity:.14} .viz-fig svg .f-s2-soft{fill:var(--s2);fill-opacity:.16}
+.viz-fig svg .f-mod-soft{fill:var(--mod-soft)} .viz-fig svg .f-surface{fill:var(--surface)}
+.viz-fig svg .ring{stroke:var(--surface);stroke-width:1.5}
+.viz-fig svg .box{fill:var(--surface);stroke:var(--frame);stroke-width:1}
+.viz-fig svg .box-mod{fill:var(--mod-soft);stroke:var(--mod-line);stroke-width:1}
+:root[data-theme="dark"] .viz-fig svg .box-mod{stroke:var(--mod-deep)}  /* в темной теме --mod-line почти не видна на темной карточке */
+.viz-fig svg .box-s1{fill:var(--s1);fill-opacity:.12;stroke:var(--s1);stroke-width:1.2}
+.viz-fig svg .box-s2{fill:var(--s2);fill-opacity:.14;stroke:var(--s2);stroke-width:1.2}
+.viz-fig svg .arrow{stroke:var(--ink-2);stroke-width:1.4;fill:none}
+.viz-fig svg .arrow-mod{stroke:var(--mod-deep);stroke-width:1.6;fill:none}
+.viz-fig svg .arrow-s2{stroke:var(--s2);stroke-width:1.6;fill:none}
+.viz-fig .viz-legend{margin-top:.6em}
+.viz-fig .viz-legend .swatch.s1{background:var(--s1)} .viz-fig .viz-legend .swatch.s2{background:var(--s2)}
+.viz-fig .viz-legend .swatch.mod{background:var(--mod-deep)} .viz-fig .viz-legend .swatch.muted{background:var(--dot)}
+.viz-fig .viz-legend .swatch.ink{background:var(--s3)}
+
+.viz-fig .panels{display:grid;gap:1.6em;grid-template-columns:repeat(auto-fit,minmax(min(100%,var(--col,19em)),1fr))}
+.viz-fig .panel{min-width:0}
+.viz-fig .panel h4{margin:0 0 .5em;font-size:var(--fs-body);font-weight:600;color:var(--ink)}
+.viz-fig .panel svg{margin:0 auto}
+.viz-fig .panel p,.viz-fig .foot{margin:.6em 0 0;color:var(--ink);line-height:1.45}
+.viz-fig .foot{color:var(--ink-2)}
+.viz-fig sub{font-size:.75em;line-height:0}
+.viz-fig svg .e{fill:none;stroke-width:1.6;stroke:var(--ink-2)}
+.viz-fig svg .e-s1{stroke:var(--s1);stroke-width:2.4} .viz-fig svg .e-s2{stroke:var(--s2);stroke-width:2.4}
+.viz-fig svg .e-off{stroke:var(--ink-2);stroke-opacity:.5;stroke-dasharray:4 4}
+.viz-fig svg .node{fill:var(--mod-soft);stroke:var(--mod-deep);stroke-width:1.2}
+.viz-fig svg .node-hid{fill:var(--surface);stroke:var(--ink-2);stroke-width:1.2;stroke-dasharray:4 3}
+.viz-fig svg .node-ctl{fill:var(--mod-soft);stroke:var(--mod-deep);stroke-width:2.6}
+.viz-fig svg .cross{stroke:var(--ink);stroke-width:2.4;stroke-linecap:round}
+.viz-fig svg .halo{paint-order:stroke;stroke:var(--surface);stroke-width:4;stroke-linejoin:round}
+.viz-fig .viz-legend .line{width:1.6em;height:0;border-top:2.4px solid var(--ink-2)}
+.viz-fig .viz-legend .line.s1{border-color:var(--s1)} .viz-fig .viz-legend .line.s2{border-color:var(--s2)}
+.viz-fig .viz-legend .line.off{border-top-style:dashed;border-top-width:1.6px;opacity:.6}
+.viz-fig .viz-legend .line.dash{border-top-style:dashed}
+.viz-fig .viz-legend .line.ink{border-top-style:dashed;border-color:var(--s3)}
+.viz-fig .viz-legend .mark{width:.95em;height:.95em;border-radius:50%;border:1.2px dashed var(--ink-2)}
+.viz-fig .viz-legend .mark.ctl{border:2.6px solid var(--mod-deep);background:var(--mod-soft);border-radius:.2em}
+@media (max-width:30em){  /* телефон: поля уже, мелкий текст холста крупнее, чтобы после сжатия он остался около 12 px */
+  .viz-fig{padding:1em}
+  .viz-fig svg .sm,.viz-fig svg .tick{font-size:var(--fs-label)}
+}
+
+.viz-fig svg .pt1{fill:var(--s1);fill-opacity:.6} .viz-fig svg .pt2{fill:var(--s2);fill-opacity:.75}
+.viz-fig svg .cut{stroke:var(--ink);stroke-width:2.4}
+.viz-fig svg .err{stroke:var(--s1);stroke-width:2.4;stroke-linecap:round} .viz-fig svg .err2{stroke:var(--s2);stroke-width:2.4;stroke-linecap:round}
+.viz-fig svg .shot{stroke:var(--line);stroke-width:.8}
+
+.viz-fig .viz-row{flex-wrap:wrap;gap:.3em .8em;margin:0 0 .6em;color:var(--ink);font-size:var(--fs-body)}
+.viz-fig .viz-row input[type=range]{accent-color:var(--mod-ink);flex:1 1 7em;min-width:7em;max-width:24em}
+.viz-fig .viz-row output{font-weight:600;min-width:2.5em;font-variant-numeric:tabular-nums}
+.viz-fig .verdict{margin:.8em 0 0;padding:.6em .8em;border-radius:6px;background:var(--mod-soft);color:var(--ink);line-height:1.45}
+.viz-fig svg .out{opacity:.28}
+.viz-fig .duo .viz-row span{flex:0 1 19em}
+.viz-fig .viz-legend .line.muted{border-color:var(--dot)}
+
+.viz-fig svg .ite{fill:var(--surface);stroke:var(--ink-2);stroke-width:1.4;stroke-dasharray:3 2.4}
+.viz-fig svg .gap1{stroke:var(--s1);stroke-width:1.4;stroke-opacity:.7} .viz-fig svg .gap2{stroke:var(--s2);stroke-width:1.2;stroke-opacity:.6}
+.viz-fig svg .thick-s1{stroke:var(--s1);stroke-width:3.4;stroke-linecap:round} .viz-fig svg .thick-s2{stroke:var(--s2);stroke-width:2.6}
+.viz-fig svg .o1{fill:var(--s1);fill-opacity:.35;stroke:var(--s1);stroke-width:1.4} .viz-fig svg .o2{fill:var(--s2);fill-opacity:.4;stroke:var(--s2);stroke-width:1.4}
+.viz-fig svg .twig{stroke:var(--ink-2);stroke-width:1.2;fill:none}
+.viz-fig .hat{position:relative} .viz-fig .hat::before{content:"ˆ";position:absolute;left:0;right:0;top:-.08em;text-align:center;line-height:1.45} .viz-fig .hat.til::before{content:"˜"}
+.viz-fig .viz-legend .line.ink.solid{border-top-style:solid}
+.viz-fig svg .cut{fill:none} .viz-fig svg .note{font-size:12.5px}
+.viz-fig svg .under{fill:var(--surface)}
+.viz-fig .map{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr) minmax(0,1.2fr);gap:.5em .9em;line-height:1.4;color:var(--ink)}
+.viz-fig .map>*{margin:0} .viz-fig .map .head{color:var(--ink-2);font-size:var(--fs-label)}
+.viz-fig .map .sit{background:var(--mod-soft);border-radius:.4em;padding:.55em .8em}
+.viz-fig .map .met{padding:.55em 0;font-weight:600} .viz-fig .map .met::before{content:"→";font-weight:400;color:var(--ink-2);margin-right:.5em}
+.viz-fig .map .bad{padding:.55em 0;color:var(--ink-2);font-size:var(--fs-label)}
+@media (max-width:40em){.viz-fig .map{display:block} .viz-fig .map .head{display:none} .viz-fig .map .met{padding:.5em .8em 0} .viz-fig .map .bad{padding:.15em .8em 1em}}
+
+.viz-fig .viz-tabs{margin:0 0 .8em;align-items:center}
+.viz-fig .viz-tab.active{background:var(--mod-deep);border-color:var(--mod-deep);color:var(--surface)}
+.viz-fig svg .out{opacity:.28}
+@media (max-width:30em){.viz-fig .viz-row{gap:.3em .6em} .viz-fig .viz-row input[type=range]{min-width:4em;flex-basis:4em}}
+</style>
+</head>
+<!-- Сгенерировано scripts/figures/viz_05_heterogeneous.py платформы open-xai; правки — там. -->
+<body class="viz" data-palette="site">
+<div class="viz-fig">
+<label class="viz-row"><span>Places on the course</span><input type="range" min="0" max="20" step="1" value="16" data-r="k" aria-label="Places on the course"><output data-o="k"></output></label><div class="panels" style="--col:19em"><section class="panel"><h4>Who is taken</h4><svg style="max-width:29.5em" viewBox="0 0 330 300" role="img" aria-label="Predicted raise of twenty employees by two models: the same order, but model A gives numbers twice as large"><defs>
+  <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--ink-2)"/></marker>
+  <marker id="ah-mod" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--mod-deep)"/></marker>
+  <marker id="ah-s2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--s2)"/></marker>
+</defs><line x1="58.0" y1="226.7" x2="318.0" y2="226.7" class="grid"/><line x1="58.0" y1="172.0" x2="318.0" y2="172.0" class="grid"/><line x1="58.0" y1="117.3" x2="318.0" y2="117.3" class="grid"/><line x1="58.0" y1="62.7" x2="318.0" y2="62.7" class="grid"/><line x1="58.0" y1="8.0" x2="318.0" y2="8.0" class="grid"/><line x1="58.0" y1="254.0" x2="318.0" y2="254.0" class="ax"/><line x1="58.0" y1="8.0" x2="58.0" y2="254.0" class="ax"/><text x="51.0" y="230.7" text-anchor="end" class="tick">0</text><text x="51.0" y="176.0" text-anchor="end" class="tick">4</text><text x="51.0" y="121.3" text-anchor="end" class="tick">8</text><text x="51.0" y="66.7" text-anchor="end" class="tick">12</text><text x="51.0" y="12.0" text-anchor="end" class="tick">16</text><text x="188.0" y="292.0" text-anchor="middle" class="lab"> </text><text transform="translate(14.0,131.0) rotate(-90)" text-anchor="middle" class="lab">Raise, thousand ₽ a year</text><text x="188.0" y="274.0" text-anchor="middle" class="lab">Employees in the order of both models</text><rect data-i="0" x="59.0" y="43.5" width="5.5" height="183.1" rx="1" class="f-s2"/><rect data-i="0" x="64.5" y="135.1" width="5.5" height="91.6" rx="1" class="f-s1"/><line data-i="0" x1="59.0" x2="70.0" y1="139.2" y2="139.2" class="cut"/><rect data-i="1" x="72.0" y="59.9" width="5.5" height="166.7" rx="1" class="f-s2"/><rect data-i="1" x="77.5" y="143.3" width="5.5" height="83.4" rx="1" class="f-s1"/><line data-i="1" x1="72.0" x2="83.0" y1="137.8" y2="137.8" class="cut"/><rect data-i="2" x="85.0" y="79.1" width="5.5" height="147.6" rx="1" class="f-s2"/><rect data-i="2" x="90.5" y="152.9" width="5.5" height="73.8" rx="1" class="f-s1"/><line data-i="2" x1="85.0" x2="96.0" y1="151.5" y2="151.5" class="cut"/><rect data-i="3" x="98.0" y="106.4" width="5.5" height="120.3" rx="1" class="f-s2"/><rect data-i="3" x="103.5" y="166.5" width="5.5" height="60.1" rx="1" class="f-s1"/><line data-i="3" x1="98.0" x2="109.0" y1="162.4" y2="162.4" class="cut"/><rect data-i="4" x="111.0" y="111.9" width="5.5" height="114.8" rx="1" class="f-s2"/><rect data-i="4" x="116.5" y="169.3" width="5.5" height="57.4" rx="1" class="f-s1"/><line data-i="4" x1="111.0" x2="122.0" y1="172.0" y2="172.0" class="cut"/><rect data-i="5" x="124.0" y="111.9" width="5.5" height="114.8" rx="1" class="f-s2"/><rect data-i="5" x="129.5" y="169.3" width="5.5" height="57.4" rx="1" class="f-s1"/><line data-i="5" x1="124.0" x2="135.0" y1="176.1" y2="176.1" class="cut"/><rect data-i="6" x="137.0" y="136.5" width="5.5" height="90.2" rx="1" class="f-s2"/><rect data-i="6" x="142.5" y="181.6" width="5.5" height="45.1" rx="1" class="f-s1"/><line data-i="6" x1="137.0" x2="148.0" y1="180.2" y2="180.2" class="cut"/><rect data-i="7" x="150.0" y="150.1" width="5.5" height="76.5" rx="1" class="f-s2"/><rect data-i="7" x="155.5" y="188.4" width="5.5" height="38.3" rx="1" class="f-s1"/><line data-i="7" x1="150.0" x2="161.0" y1="177.5" y2="177.5" class="cut"/><rect data-i="8" x="163.0" y="155.6" width="5.5" height="71.1" rx="1" class="f-s2"/><rect data-i="8" x="168.5" y="191.1" width="5.5" height="35.5" rx="1" class="f-s1"/><line data-i="8" x1="163.0" x2="174.0" y1="189.8" y2="189.8" class="cut"/><rect data-i="9" x="176.0" y="158.3" width="5.5" height="68.3" rx="1" class="f-s2"/><rect data-i="9" x="181.5" y="192.5" width="5.5" height="34.2" rx="1" class="f-s1"/><line data-i="9" x1="176.0" x2="187.0" y1="185.7" y2="185.7" class="cut"/><rect data-i="10" x="189.0" y="169.3" width="5.5" height="57.4" rx="1" class="f-s2"/><rect data-i="10" x="194.5" y="198.0" width="5.5" height="28.7" rx="1" class="f-s1"/><line data-i="10" x1="189.0" x2="200.0" y1="198.0" y2="198.0" class="cut"/><rect data-i="11" x="202.0" y="174.7" width="5.5" height="51.9" rx="1" class="f-s2"/><rect data-i="11" x="207.5" y="200.7" width="5.5" height="26.0" rx="1" class="f-s1"/><line data-i="11" x1="202.0" x2="213.0" y1="200.7" y2="200.7" class="cut"/><rect data-i="12" x="215.0" y="182.9" width="5.5" height="43.7" rx="1" class="f-s2"/><rect data-i="12" x="220.5" y="204.8" width="5.5" height="21.9" rx="1" class="f-s1"/><line data-i="12" x1="215.0" x2="226.0" y1="196.6" y2="196.6" class="cut"/><rect data-i="13" x="228.0" y="185.7" width="5.5" height="41.0" rx="1" class="f-s2"/><rect data-i="13" x="233.5" y="206.2" width="5.5" height="20.5" rx="1" class="f-s1"/><line data-i="13" x1="228.0" x2="239.0" y1="204.8" y2="204.8" class="cut"/><rect data-i="14" x="241.0" y="196.6" width="5.5" height="30.1" rx="1" class="f-s2"/><rect data-i="14" x="246.5" y="211.6" width="5.5" height="15.0" rx="1" class="f-s1"/><line data-i="14" x1="241.0" x2="252.0" y1="204.8" y2="204.8" class="cut"/><rect data-i="15" x="254.0" y="196.6" width="5.5" height="30.1" rx="1" class="f-s2"/><rect data-i="15" x="259.5" y="211.6" width="5.5" height="15.0" rx="1" class="f-s1"/><line data-i="15" x1="254.0" x2="265.0" y1="208.9" y2="208.9" class="cut"/><rect data-i="16" x="267.0" y="207.5" width="5.5" height="19.1" rx="1" class="f-s2"/><rect data-i="16" x="272.5" y="217.1" width="5.5" height="9.6" rx="1" class="f-s1"/><line data-i="16" x1="267.0" x2="278.0" y1="218.5" y2="218.5" class="cut"/><rect data-i="17" x="280.0" y="218.5" width="5.5" height="8.2" rx="1" class="f-s2"/><rect data-i="17" x="285.5" y="222.6" width="5.5" height="4.1" rx="1" class="f-s1"/><line data-i="17" x1="280.0" x2="291.0" y1="214.4" y2="214.4" class="cut"/><rect data-i="18" x="293.0" y="223.9" width="5.5" height="2.7" rx="1" class="f-s2"/><rect data-i="18" x="298.5" y="225.3" width="5.5" height="1.5" rx="1" class="f-s1"/><line data-i="18" x1="293.0" x2="304.0" y1="217.1" y2="217.1" class="cut"/><rect data-i="19" x="306.0" y="226.7" width="5.5" height="21.9" rx="1" class="f-s2"/><rect data-i="19" x="311.5" y="226.7" width="5.5" height="10.9" rx="1" class="f-s1"/><line data-i="19" x1="306.0" x2="317.0" y1="230.8" y2="230.8" class="cut"/><line x1="58.0" y1="178.8" x2="318.0" y2="178.8" class="ln-ink dash"/><text x="318.0" y="171.8" text-anchor="end" class="sm halo">a place costs 3.5</text></svg><p>The line over each pair of bars is the employee's true raise.</p></section><section class="panel"><h4>Does it pay off</h4><svg style="max-width:29.5em" viewBox="0 0 330 300" role="img" aria-label="Net gain at each number of places by model A, by model B, and in reality"><defs>
+  <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--ink-2)"/></marker>
+  <marker id="ah-mod" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--mod-deep)"/></marker>
+  <marker id="ah-s2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--s2)"/></marker>
+</defs><line x1="58.0" y1="254.0" x2="318.0" y2="254.0" class="grid"/><line x1="58.0" y1="192.5" x2="318.0" y2="192.5" class="grid"/><line x1="58.0" y1="131.0" x2="318.0" y2="131.0" class="grid"/><line x1="58.0" y1="69.5" x2="318.0" y2="69.5" class="grid"/><line x1="58.0" y1="8.0" x2="318.0" y2="8.0" class="grid"/><line x1="58.0" y1="254.0" x2="318.0" y2="254.0" class="ax"/><line x1="58.0" y1="8.0" x2="58.0" y2="254.0" class="ax"/><text x="58.0" y="271.0" text-anchor="middle" class="tick">0</text><text x="123.0" y="271.0" text-anchor="middle" class="tick">5</text><text x="188.0" y="271.0" text-anchor="middle" class="tick">10</text><text x="253.0" y="271.0" text-anchor="middle" class="tick">15</text><text x="318.0" y="271.0" text-anchor="middle" class="tick">20</text><text x="51.0" y="258.0" text-anchor="end" class="tick">−20</text><text x="51.0" y="196.5" text-anchor="end" class="tick">0</text><text x="51.0" y="135.0" text-anchor="end" class="tick">20</text><text x="51.0" y="73.5" text-anchor="end" class="tick">40</text><text x="51.0" y="12.0" text-anchor="end" class="tick">60</text><text x="188.0" y="292.0" text-anchor="middle" class="lab">Number of places</text><text transform="translate(14.0,131.0) rotate(-90)" text-anchor="middle" class="lab">Gain minus cost of places</text><line x1="58.0" y1="192.5" x2="318.0" y2="192.5" class="ax"/><polyline points="58.0,192.5 71.0,162.1 84.0,135.3 97.0,112.9 110.0,96.6 123.0,81.5 136.0,66.4 149.0,56.9 162.0,50.4 175.0,45.2 188.0,40.6 201.0,38.4 214.0,37.5 227.0,38.4 240.0,40.0 253.0,44.0 266.0,48.0 279.0,54.4 292.0,63.3 305.0,73.5 318.0,89.2" class="ln-s2"/><polyline points="58.0,192.5 71.0,182.7 84.0,174.7 97.0,168.8 110.0,166.1 123.0,163.9 136.0,161.8 149.0,162.4 162.0,164.5 175.0,167.3 188.0,170.4 201.0,174.7 214.0,179.6 227.0,185.4 240.0,191.6 253.0,199.0 266.0,206.3 279.0,214.9 292.0,224.8 305.0,235.2 318.0,248.5" class="ln-s1"/><polyline points="58.0,192.5 71.0,183.6 84.0,174.4 97.0,168.2 110.0,164.5 123.0,163.0 136.0,162.4 149.0,162.7 162.0,162.4 175.0,164.8 188.0,166.4 201.0,170.7 214.0,175.6 227.0,179.6 240.0,185.4 253.0,191.3 266.0,198.0 279.0,207.0 292.0,214.9 305.0,223.6 318.0,235.2" class="ln-ink dash"/><circle data-k="pa" r="5.5" class="f-s2 ring"/><circle data-k="pb" r="5.5" class="f-s1 ring"/><circle data-k="pt" r="5" class="f-ink ring"/></svg><p>The sum of the raises of the employees taken minus the cost of their places.</p></section></div><p class="verdict" aria-live="polite"></p><div class="viz-legend"><span class="item"><span class="swatch s2"></span><span>model A: overstates the effect twice</span></span><span class="item"><span class="swatch s1"></span><span>model B: calibrated</span></span><span class="item"><span class="line ink"></span><span>true raise</span></span></div><p class="foot">The predictions of A are those of B multiplied by two, so the order of the employees is the same for both models. The raises are made up for the figure; in real data the true raise is unknown.</p>
+<script>
+const D = {"a": [13.4, 12.2, 10.8, 8.8, 8.4, 8.4, 6.6, 5.6, 5.2, 5.0, 4.2, 3.8, 3.2, 3.0, 2.2, 2.2, 1.4, 0.6, 0.2, -1.6], "b": [6.7, 6.1, 5.4, 4.4, 4.2, 4.2, 3.3, 2.8, 2.6, 2.5, 2.1, 1.9, 1.6, 1.5, 1.1, 1.1, 0.7, 0.3, 0.1, -0.8], "t": [6.4, 6.5, 5.5, 4.7, 4.0, 3.7, 3.4, 3.6, 2.7, 3.0, 2.1, 1.9, 2.2, 1.6, 1.6, 1.3, 0.6, 0.9, 0.7, -0.3], "c": 3.5, "qx": 58.0, "qk": 13.0, "qy": 192.5, "qh": 3.075}, TXT = {"of": "of", "same": "Both models give the {k} places to the same employees.", "net": "Raise minus the cost of the places, thousand ₽: {a} by model A, {b} by model B, {t} in reality.", "pays": "Do the places pay off: by A, {a}; by B, {b}; in reality, {t}.", "yes": "yes", "no": "no", "best": "The most profitable number of places is {a} by model A, {b} by model B, and {t} in reality."}, root = document.querySelector('.viz-fig'), inp = root.querySelector('[data-r=k]'), n = D.b.length;
+const num = v => v.toFixed(1).replace('-', '−');
+const cum = v => v.reduce((a, g) => [...a, a.at(-1) + g - D.c], [0]), VA = cum(D.a), VB = cum(D.b), VT = cum(D.t);
+const best = V => V.indexOf(Math.max(...V));
+function draw(){
+  const k = +inp.value;
+  root.querySelectorAll('[data-i]').forEach(r => r.classList.toggle('out', +r.dataset.i >= k));
+  [['pa', VA], ['pb', VB], ['pt', VT]].forEach(([key, V]) => { const p = root.querySelector('[data-k=' + key + ']'); p.setAttribute('cx', D.qx + k * D.qk); p.setAttribute('cy', D.qy - V[k] * D.qh); });
+  root.querySelector('[data-o=k]').textContent = k; inp.setAttribute('aria-valuetext', k + ' ' + TXT.of + ' ' + n);
+  const pays = v => v > 0 ? TXT.yes : TXT.no, fill = (s, a, b, c) => s.replace('{a}', a).replace('{b}', b).replace('{t}', c);
+  root.querySelector('.verdict').innerHTML = (k ? TXT.same.replace('{k}', k) + ' ' : '') + fill(TXT.net, '<b>' + num(VA[k]) + '</b>', '<b>' + num(VB[k]) + '</b>', '<b>' + num(VT[k]) + '</b>') + ' ' +
+    (k ? fill(TXT.pays, pays(VA[k]), pays(VB[k]), pays(VT[k])) + ' ' : '') + fill(TXT.best, best(VA), best(VB), best(VT));
+}
+inp.addEventListener('input', draw); draw();
+</script>
+</div>
+<script src="/xai-course-visual/assets/viz.js"></script>
+<style>
+.viz-scroll{overflow-x:auto;overflow-y:hidden;max-width:100%;-webkit-overflow-scrolling:touch;
+  background:linear-gradient(to left,var(--surface) 30%,transparent) right/2.5em 100% no-repeat local,
+  radial-gradient(farthest-side at 100% 50%,color-mix(in srgb,var(--ink) 22%,transparent),transparent) right/.9em 100% no-repeat scroll}
+</style>
+<script>(() => {
+  const MIN = 9, fig = document.querySelector('.viz-fig') || document.body;
+  const low = s => {
+    let m = Infinity;
+    for (const t of s.querySelectorAll('text')) {
+      const c = t.getScreenCTM();
+      if (c && t.textContent.trim()) m = Math.min(m, parseFloat(getComputedStyle(t).fontSize) * Math.hypot(c.a, c.b));
+    }
+    return m;
+  };
+  const fit = () => {
+    const all = [...fig.querySelectorAll('svg[viewBox]')].filter(s => !s.parentElement.closest('svg'));
+    for (const s of all) {  // ИЗМЕНЕНО 22.12.2026: возвращаем свои width и max-width svg (panel() ставит max-width), а не стираем их
+      if (!('w0' in s.dataset)) { s.dataset.w0 = s.style.width; s.dataset.mw0 = s.style.maxWidth; }
+      s.style.width = s.dataset.w0; s.style.maxWidth = s.dataset.mw0;
+    }
+    if (innerWidth >= 576) return;
+    for (let pass = 0; pass < 3; pass++) {  // несколько svg в одной сетке: после расширения раскладка сдвигается
+      for (const s of all) {
+        const w = s.getBoundingClientRect().width, m = low(s);
+        if (!(m < MIN) || !w) continue;
+        if (!s.parentElement.classList.contains('viz-scroll')) {
+          const box = document.createElement('div');
+          box.className = 'viz-scroll';
+          s.before(box);
+          box.append(s);
+        }
+        s.style.maxWidth = 'none';
+        s.style.width = Math.ceil(w * MIN / m) + 'px';
+      }
+    }
+  };
+  fit();
+  addEventListener('load', fit);  // после загрузки шрифтов и стилей раскладка бывает другой
+  addEventListener('resize', fit);
+})();</script>
+</body>
+</html>
