@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Интерактив: правило назначения мест против лотереи</title>
+  <link rel="stylesheet" href="/xai-course-visual/assets/viz.css">
+  <style>
+.viz-fig svg .ax{stroke:var(--ink-2);stroke-width:1}
+.viz-fig svg .grid{stroke:var(--line);stroke-width:1}
+.viz-fig svg .tick{fill:var(--ink-2);font-size:var(--fs-small)}
+.viz-fig svg .lab{fill:var(--ink-2);font-size:var(--fs-label)}
+.viz-fig svg .ttl{fill:var(--ink);font-size:var(--fs-label);font-weight:600}
+.viz-fig svg .txt{fill:var(--ink);font-size:var(--fs-label)}
+.viz-fig svg .sm{fill:var(--ink-2);font-size:var(--fs-small)}
+.viz-fig svg .ln-s1{stroke:var(--s1);fill:none;stroke-width:2}
+.viz-fig svg .ln-s2{stroke:var(--s2);fill:none;stroke-width:2}
+.viz-fig svg .ln-mod{stroke:var(--mod-deep);fill:none;stroke-width:2}
+.viz-fig svg .ln-muted{stroke:var(--dot);fill:none;stroke-width:1.5}
+.viz-fig svg .ln-ink{stroke:var(--s3);fill:none;stroke-width:1.5}
+.viz-fig svg .dash{stroke-dasharray:6 5}
+.viz-fig svg .f-s1{fill:var(--s1)} .viz-fig svg .f-s2{fill:var(--s2)} .viz-fig svg .f-mod{fill:var(--mod-deep)}
+.viz-fig svg .f-muted{fill:var(--dot)} .viz-fig svg .f-ink{fill:var(--s3)}
+.viz-fig svg .f-s1-soft{fill:var(--s1);fill-opacity:.14} .viz-fig svg .f-s2-soft{fill:var(--s2);fill-opacity:.16}
+.viz-fig svg .f-mod-soft{fill:var(--mod-soft)} .viz-fig svg .f-surface{fill:var(--surface)}
+.viz-fig svg .ring{stroke:var(--surface);stroke-width:1.5}
+.viz-fig svg .box{fill:var(--surface);stroke:var(--frame);stroke-width:1}
+.viz-fig svg .box-mod{fill:var(--mod-soft);stroke:var(--mod-line);stroke-width:1}
+:root[data-theme="dark"] .viz-fig svg .box-mod{stroke:var(--mod-deep)}  /* в темной теме --mod-line почти не видна на темной карточке */
+.viz-fig svg .box-s1{fill:var(--s1);fill-opacity:.12;stroke:var(--s1);stroke-width:1.2}
+.viz-fig svg .box-s2{fill:var(--s2);fill-opacity:.14;stroke:var(--s2);stroke-width:1.2}
+.viz-fig svg .arrow{stroke:var(--ink-2);stroke-width:1.4;fill:none}
+.viz-fig svg .arrow-mod{stroke:var(--mod-deep);stroke-width:1.6;fill:none}
+.viz-fig svg .arrow-s2{stroke:var(--s2);stroke-width:1.6;fill:none}
+.viz-fig .viz-legend{margin-top:.6em}
+.viz-fig .viz-legend .swatch.s1{background:var(--s1)} .viz-fig .viz-legend .swatch.s2{background:var(--s2)}
+.viz-fig .viz-legend .swatch.mod{background:var(--mod-deep)} .viz-fig .viz-legend .swatch.muted{background:var(--dot)}
+.viz-fig .viz-legend .swatch.ink{background:var(--s3)}
+
+.viz-fig .panels{display:grid;gap:1.6em;grid-template-columns:repeat(auto-fit,minmax(min(100%,var(--col,19em)),1fr))}
+.viz-fig .panel{min-width:0}
+.viz-fig .panel h4{margin:0 0 .5em;font-size:var(--fs-body);font-weight:600;color:var(--ink)}
+.viz-fig .panel svg{margin:0 auto}
+.viz-fig .panel p,.viz-fig .foot{margin:.6em 0 0;color:var(--ink);line-height:1.45}
+.viz-fig .foot{color:var(--ink-2)}
+.viz-fig sub{font-size:.75em;line-height:0}
+.viz-fig svg .e{fill:none;stroke-width:1.6;stroke:var(--ink-2)}
+.viz-fig svg .e-s1{stroke:var(--s1);stroke-width:2.4} .viz-fig svg .e-s2{stroke:var(--s2);stroke-width:2.4}
+.viz-fig svg .e-off{stroke:var(--ink-2);stroke-opacity:.5;stroke-dasharray:4 4}
+.viz-fig svg .node{fill:var(--mod-soft);stroke:var(--mod-deep);stroke-width:1.2}
+.viz-fig svg .node-hid{fill:var(--surface);stroke:var(--ink-2);stroke-width:1.2;stroke-dasharray:4 3}
+.viz-fig svg .node-ctl{fill:var(--mod-soft);stroke:var(--mod-deep);stroke-width:2.6}
+.viz-fig svg .cross{stroke:var(--ink);stroke-width:2.4;stroke-linecap:round}
+.viz-fig svg .halo{paint-order:stroke;stroke:var(--surface);stroke-width:4;stroke-linejoin:round}
+.viz-fig .viz-legend .line{width:1.6em;height:0;border-top:2.4px solid var(--ink-2)}
+.viz-fig .viz-legend .line.s1{border-color:var(--s1)} .viz-fig .viz-legend .line.s2{border-color:var(--s2)}
+.viz-fig .viz-legend .line.off{border-top-style:dashed;border-top-width:1.6px;opacity:.6}
+.viz-fig .viz-legend .line.dash{border-top-style:dashed}
+.viz-fig .viz-legend .line.ink{border-top-style:dashed;border-color:var(--s3)}
+.viz-fig .viz-legend .mark{width:.95em;height:.95em;border-radius:50%;border:1.2px dashed var(--ink-2)}
+.viz-fig .viz-legend .mark.ctl{border:2.6px solid var(--mod-deep);background:var(--mod-soft);border-radius:.2em}
+@media (max-width:30em){  /* телефон: поля уже, мелкий текст холста крупнее, чтобы после сжатия он остался около 12 px */
+  .viz-fig{padding:1em}
+  .viz-fig svg .sm,.viz-fig svg .tick{font-size:var(--fs-label)}
+}
+
+.viz-fig svg .pt1{fill:var(--s1);fill-opacity:.6} .viz-fig svg .pt2{fill:var(--s2);fill-opacity:.75}
+.viz-fig svg .cut{stroke:var(--ink);stroke-width:2.4}
+.viz-fig svg .err{stroke:var(--s1);stroke-width:2.4;stroke-linecap:round} .viz-fig svg .err2{stroke:var(--s2);stroke-width:2.4;stroke-linecap:round}
+.viz-fig svg .shot{stroke:var(--line);stroke-width:.8}
+
+.viz-fig .viz-row{flex-wrap:wrap;gap:.3em .8em;margin:0 0 .6em;color:var(--ink);font-size:var(--fs-body)}
+.viz-fig .viz-row input[type=range]{accent-color:var(--mod-ink);flex:1 1 7em;min-width:7em;max-width:24em}
+.viz-fig .viz-row output{font-weight:600;min-width:2.5em;font-variant-numeric:tabular-nums}
+.viz-fig .verdict{margin:.8em 0 0;padding:.6em .8em;border-radius:6px;background:var(--mod-soft);color:var(--ink);line-height:1.45}
+.viz-fig svg .out{opacity:.28}
+.viz-fig .duo .viz-row span{flex:0 1 19em}
+.viz-fig .viz-legend .line.muted{border-color:var(--dot)}
+
+.viz-fig svg .ite{fill:var(--surface);stroke:var(--ink-2);stroke-width:1.4;stroke-dasharray:3 2.4}
+.viz-fig svg .gap1{stroke:var(--s1);stroke-width:1.4;stroke-opacity:.7} .viz-fig svg .gap2{stroke:var(--s2);stroke-width:1.2;stroke-opacity:.6}
+.viz-fig svg .thick-s1{stroke:var(--s1);stroke-width:3.4;stroke-linecap:round} .viz-fig svg .thick-s2{stroke:var(--s2);stroke-width:2.6}
+.viz-fig svg .o1{fill:var(--s1);fill-opacity:.35;stroke:var(--s1);stroke-width:1.4} .viz-fig svg .o2{fill:var(--s2);fill-opacity:.4;stroke:var(--s2);stroke-width:1.4}
+.viz-fig svg .twig{stroke:var(--ink-2);stroke-width:1.2;fill:none}
+.viz-fig .hat{position:relative} .viz-fig .hat::before{content:"ˆ";position:absolute;left:0;right:0;top:-.08em;text-align:center;line-height:1.45} .viz-fig .hat.til::before{content:"˜"}
+.viz-fig .viz-legend .line.ink.solid{border-top-style:solid}
+.viz-fig svg .cut{fill:none} .viz-fig svg .note{font-size:12.5px}
+.viz-fig svg .under{fill:var(--surface)}
+.viz-fig .map{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr) minmax(0,1.2fr);gap:.5em .9em;line-height:1.4;color:var(--ink)}
+.viz-fig .map>*{margin:0} .viz-fig .map .head{color:var(--ink-2);font-size:var(--fs-label)}
+.viz-fig .map .sit{background:var(--mod-soft);border-radius:.4em;padding:.55em .8em}
+.viz-fig .map .met{padding:.55em 0;font-weight:600} .viz-fig .map .met::before{content:"→";font-weight:400;color:var(--ink-2);margin-right:.5em}
+.viz-fig .map .bad{padding:.55em 0;color:var(--ink-2);font-size:var(--fs-label)}
+@media (max-width:40em){.viz-fig .map{display:block} .viz-fig .map .head{display:none} .viz-fig .map .met{padding:.5em .8em 0} .viz-fig .map .bad{padding:.15em .8em 1em}}
+
+.viz-fig .viz-tabs{margin:0 0 .8em;align-items:center}
+.viz-fig .viz-tab.active{background:var(--mod-deep);border-color:var(--mod-deep);color:var(--surface)}
+.viz-fig svg .out{opacity:.28}
+.viz-fig svg .hide{display:none}
+.viz-fig .viz-row + .viz-row{margin-top:.2em}
+@media (max-width:30em){.viz-fig .viz-row{gap:.3em .6em} .viz-fig .viz-row input[type=range]{min-width:4em;flex-basis:4em}}
+</style>
+</head>
+<!-- Сгенерировано scripts/figures/viz_05_heterogeneous.py платформы open-xai; правки — там. -->
+<body class="viz" data-palette="site">
+<div class="viz-fig">
+<div class="viz-tabs"><span>Модель:</span><button type="button" class="viz-tab" data-pick="forest" aria-pressed="false">причинный лес</button><button type="button" class="viz-tab" data-pick="dr" aria-pressed="false">DR-learner</button></div><div class="viz-tabs"><span>Правило:</span><button type="button" class="viz-tab" data-pick="top" aria-pressed="false">первые по прогнозу</button><button type="button" class="viz-tab" data-pick="lot" aria-pressed="false">лотерея</button></div><label class="viz-row"><span>Бюджет</span><input type="range" min="30" max="120" step="6" value="120" data-r="b" aria-label="Бюджет"><output data-o="b"></output></label><label class="viz-row"><span>Сотрудниц в пилоте</span><input type="range" min="0" max="3" step="1" value="0" data-r="m" aria-label="Сотрудниц в пилоте"><output data-o="m"></output></label><div class="panels" style="--col:19em"><section class="panel"><h4>Прибавка на место</h4><svg style="max-width:29.5em" viewBox="0 0 330 300" role="img" aria-label="Ожидаемая прибавка на одно место: обещание модели, проверка правила в пилоте и лотерея в пилоте, с 95-процентными интервалами"><defs>
+  <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--ink-2)"/></marker>
+  <marker id="ah-mod" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--mod-deep)"/></marker>
+  <marker id="ah-s2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--s2)"/></marker>
+</defs><line x1="42.0" y1="254.0" x2="318.0" y2="254.0" class="ax"/><line x1="42.0" y1="8.0" x2="42.0" y2="254.0" class="ax"/><text x="51.9" y="271.0" text-anchor="middle" class="tick">−5</text><text x="101.1" y="271.0" text-anchor="middle" class="tick">0</text><text x="150.4" y="271.0" text-anchor="middle" class="tick">5</text><text x="199.7" y="271.0" text-anchor="middle" class="tick">10</text><text x="249.0" y="271.0" text-anchor="middle" class="tick">15</text><text x="298.3" y="271.0" text-anchor="middle" class="tick">20</text><text x="180.0" y="292.0" text-anchor="middle" class="lab">Прибавка на место, тыс. ₽ в год</text><line x1="101.1" y1="8.0" x2="101.1" y2="254.0" class="ax"/><text x="48.0" y="28.9" text-anchor="start" class="sm halo">Обещание модели на данных обучения</text><text x="48.0" y="110.9" text-anchor="start" class="sm halo">Пилот: выбранное правило</text><text x="48.0" y="192.9" text-anchor="start" class="sm halo">Пилот: лотерея</text><circle data-k="p0" r="6" class="f-s2 ring" cy="44.9"/><line data-k="t1" y1="117.9" y2="135.9" class="ln-ink"/><line data-k="i1" y1="126.9" y2="126.9" class="thick-s2"/><circle data-k="p1" r="6" cy="126.9" class="f-s2 ring"/><line data-k="t2" y1="199.9" y2="217.9" class="ln-ink"/><line data-k="i2" y1="208.9" y2="208.9" class="thick-s1"/><circle data-k="p2" r="6" cy="208.9" class="f-s1 ring"/></svg><p>Точка — оценка прибавки, полоса — 95-процентный интервал, вертикальная черточка — истинное значение в симуляции.</p></section><section class="panel"><h4>Правило против лотереи</h4><svg style="max-width:29.5em" viewBox="0 0 330 300" role="img" aria-label="Разность с лотереей на одно место при разном бюджете, с 95-процентным интервалом"><defs>
+  <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--ink-2)"/></marker>
+  <marker id="ah-mod" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--mod-deep)"/></marker>
+  <marker id="ah-s2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--s2)"/></marker>
+</defs><line x1="58.0" y1="254.0" x2="318.0" y2="254.0" class="grid"/><line x1="58.0" y1="213.0" x2="318.0" y2="213.0" class="grid"/><line x1="58.0" y1="172.0" x2="318.0" y2="172.0" class="grid"/><line x1="58.0" y1="131.0" x2="318.0" y2="131.0" class="grid"/><line x1="58.0" y1="90.0" x2="318.0" y2="90.0" class="grid"/><line x1="58.0" y1="49.0" x2="318.0" y2="49.0" class="grid"/><line x1="58.0" y1="8.0" x2="318.0" y2="8.0" class="grid"/><line x1="58.0" y1="254.0" x2="318.0" y2="254.0" class="ax"/><line x1="58.0" y1="8.0" x2="58.0" y2="254.0" class="ax"/><text x="58.0" y="271.0" text-anchor="middle" class="tick">5</text><text x="144.7" y="271.0" text-anchor="middle" class="tick">10</text><text x="231.3" y="271.0" text-anchor="middle" class="tick">15</text><text x="318.0" y="271.0" text-anchor="middle" class="tick">20</text><text x="51.0" y="258.0" text-anchor="end" class="tick">−10</text><text x="51.0" y="217.0" text-anchor="end" class="tick">−5</text><text x="51.0" y="176.0" text-anchor="end" class="tick">0</text><text x="51.0" y="135.0" text-anchor="end" class="tick">5</text><text x="51.0" y="94.0" text-anchor="end" class="tick">10</text><text x="51.0" y="53.0" text-anchor="end" class="tick">15</text><text x="51.0" y="12.0" text-anchor="end" class="tick">20</text><text x="188.0" y="292.0" text-anchor="middle" class="lab">Мест на курсе</text><text transform="translate(14.0,131.0) rotate(-90)" text-anchor="middle" class="lab">Разность с лотереей</text><line x1="58.0" y1="172.0" x2="318.0" y2="172.0" class="ax"/><polygon data-k="band" class="f-s2-soft"/><polyline data-k="mid" class="ln-s2"/><line data-k="now" y1="8.0" y2="254.0" class="cut"/><circle data-k="dot" r="5.5" class="f-s2 ring"/></svg><p>Разность с лотереей у выбранной модели при каждом числе мест и 95-процентный интервал.</p></section></div><p class="verdict" aria-live="polite"></p><div class="viz-legend"><span class="item"><span class="swatch s2"></span><span>правило по прогнозу</span></span><span class="item"><span class="swatch s1"></span><span>лотерея</span></span><span class="item"><span class="line ink"></span><span>истинное значение, в жизни неизвестно</span></span></div><p class="foot">Симуляция одного сида: место стоит 6 тыс. ₽, модели оценивают истинный эффект с ошибкой, и лес растягивает размах своих оценок эффекта. Пилот — независимый эксперимент, где курс достался случайной половине; интервалы — бутстреп 400 повторов.</p>
+<script>
+const D = {"ks": [5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20], "cost": 6, "promise": {"forest": [16.981924116460156, 16.632339110511882, 16.36189785101274, 16.06317318060323, 15.76513005028268, 15.499787147670755, 15.24759278152237, 15.026395983541375, 14.822956192021737, 14.587591325063718, 14.358573595865979, 14.141738371039406, 13.950359697338543, 13.779903065743499, 13.622467004226822, 13.469348594512146], "dr": [12.78444157017194, 12.54439995106363, 12.272075536511709, 12.046016435533325, 11.847321278169163, 11.683392269243326, 11.540847564095953, 11.355552594144603, 11.16726569068416, 10.96552775231442, 10.787430910103039, 10.626495236387086, 10.46484839956538, 10.309387171031037, 10.166940078874475, 10.037221717802183]}, "true": {"forest": [8.158264072934575, 8.185720937931684, 8.328053351797317, 8.158469035088586, 7.670566860642219, 7.723198343543411, 7.884377788685135, 7.572996970562262, 7.341503631616372, 7.396247502715923, 7.313856336352554, 7.178967605814632, 7.065452551964495, 6.970828217143077, 6.849589963479779, 6.814511958107711], "dr": [6.129439284221192, 5.919126118197177, 6.385257792024881, 6.6818882972193325, 6.694805024036267, 6.842137793972124, 6.389744081000797, 6.5688093467688295, 6.514214130177918, 6.357564301094506, 6.566804830361698, 6.676567357396419, 6.6454769161400655, 6.553216909917694, 6.4641748911640065, 6.546362037956311]}, "tlot": 4.5397421411604135, "lot": [[3.8083284341098387, 1.7347721901603876, 5.813558114553316], [4.288912073128016, 2.884667610195238, 5.6607385308172855], [3.621612413488638, 2.6734397913380072, 4.573101826142481], [3.8439724622148974, 3.129626893514915, 4.494243307904432]], "diff": {"forest": [[[9.845562415772264, 2.1321304498295053, 17.332188935798598], [10.4730508293865, 3.4868327559236065, 17.312113760337635], [6.358321862371369, -0.9364208767559796, 13.28441311231168], [4.974291763226068, -1.8178629473085501, 11.033804462468506], [5.835772730908614, -1.11958288003887, 11.549963072115306], [4.921552524189201, -1.4220129408563917, 10.844440779248568], [4.959266288655202, -0.6623022415563774, 10.71760906225585], [2.5943602269519466, -3.230597995158847, 8.22610822011645], [2.4914187577504614, -3.082232397280181, 7.476378559772987], [2.895734999663271, -2.450539165656348, 7.643992618984467], [1.461012052716336, -3.482535896179306, 6.257870132822476], [2.7184945187138623, -2.2885929341213602, 7.530426293914535], [2.5941852473000613, -1.994522249625882, 6.950756387412609], [2.019095964473675, -2.316370819996106, 6.194574821307859], [2.4012541056015455, -1.7608004500444205, 6.5726551112668306], [2.1545856923931965, -2.1916181805068415, 6.276021097298163]], [[6.252204219435941, 1.0175615698484497, 11.667164523025251], [4.254713934237965, -0.7539676477398475, 9.997242538571202], [2.290415748348864, -2.3602882042918485, 7.2251215474551564], [3.3372733018620258, -0.796475595316421, 8.074110540792068], [3.3573282676136804, -0.5649063251063988, 7.902114951295916], [3.842259188080246, -0.21653185973206507, 7.843679981164782], [2.989054435252055, -0.785510742778571, 6.9019219267161915], [1.3074249025838967, -2.2195422669058806, 5.486957990926986], [1.105693112888038, -2.3408240779298053, 5.175961147737293], [0.7545371225768545, -2.8317953449040463, 4.502808265155945], [0.6019709594484457, -2.7150840222285546, 4.242356607420521], [1.7808305405317748, -1.7787182245578002, 5.176990597811264], [1.3124626013404583, -2.1797877445598766, 4.50543773550205], [1.503448572745639, -1.7262984558419372, 4.705603368239267], [1.5414967697858595, -1.2141510061971084, 4.6599337700369015], [1.301232131422875, -1.2222963885046858, 4.295321153108143]], [[3.240475131293824, -0.4650480231175175, 7.189816103124629], [3.133157018154808, -0.41862702295941506, 6.3030464129585075], [3.216650260058752, -0.1887699352816879, 6.180347572207587], [3.471941764490013, 0.4359333747728296, 6.458923806121069], [3.941017079073423, 0.8442983011042152, 6.843091991492753], [2.4832904720417526, -0.5922753317129607, 5.5733169330494094], [2.098313424005113, -0.9071952335876664, 4.838042734515898], [2.1306079101369804, -0.5770755652322495, 4.750685470775418], [2.3557295723772196, -0.39763735039200937, 5.057073856364727], [3.1153749958515187, 0.7098963824144578, 5.727492706454737], [2.8982656892109233, 0.4963460039329593, 5.360156964001731], [2.9512735997901984, 0.6208849443285022, 5.303304864244112], [3.162379694534426, 0.9065873082339575, 5.384630277062087], [2.9096044846861036, 0.7267538627530059, 5.2173753930316735], [2.8246314021522956, 0.7908358545423061, 5.036521313452251], [2.781589579086388, 0.7820569702414514, 4.850740574868439]], [[4.316855762850024, 1.62590021859678, 7.163535681292814], [3.9695369211944245, 1.5617707689223648, 6.687577820334506], [4.377420811154562, 2.202660326586259, 6.828408237600189], [3.9063721708195134, 1.578931614155634, 6.140179563146114], [3.4426516890585503, 1.4624436823799132, 5.431130757253404], [3.4834441297168777, 1.4093667885553876, 5.524867219470566], [3.2578746392328854, 1.291335845017413, 5.163814360417657], [2.9418714243603308, 1.0652135449372353, 4.914318034010219], [3.0561814566643006, 1.2784946749416743, 4.887520591734714], [3.20718930704058, 1.5130798278781041, 4.924643391144375], [3.0184577785896733, 1.4710106195171608, 4.608002823935463], [3.318060988903629, 1.7556814557158211, 4.874348280456705], [3.351468493399934, 1.9158028259622917, 4.825088900679765], [3.173481454355546, 1.7182405435300119, 4.453513755973794], [3.220318920380012, 1.7850092695350632, 4.398505210735032], [3.3204281563788225, 1.901352244743489, 4.527077345933132]]], "dr": [[[1.9327575107737762, -5.21154817605428, 8.197507405176223], [0.7845872469261397, -6.221805859971807, 6.836645119623855], [-0.8316982703144724, -9.501041533226273, 5.189792198163216], [-1.2104853091909429, -8.600972620721825, 4.125822332078038], [-0.6593978786181283, -7.919855845546384, 5.162825735014918], [-0.1557692642883497, -6.723612584496401, 5.052057793051293], [0.12205888280480126, -6.478016951108035, 5.050104519059097], [1.590355893170646, -4.385905015882186, 6.057148573398653], [2.572500655087992, -3.459412339153562, 7.337343619690342], [3.2084885777991867, -1.8986218710824938, 7.720836918020596], [2.501771352911335, -2.2324816899265034, 6.460512607186461], [2.1785646817013666, -2.6632443778449777, 6.014519180195912], [2.6437238484116254, -2.0069158363450934, 6.357768708800707], [2.3039566807183687, -2.128556805384135, 6.339558336567661], [2.221866576357965, -1.924364719556646, 5.88518784214955], [2.2560895140716792, -1.712088931767742, 5.684723627866058]], [[7.102121353267266, 0.004941200976808112, 13.265198079405687], [4.770870504365669, -1.1636534026538787, 10.869449440874394], [3.029351042530994, -2.3324031138543044, 8.496929366293163], [1.7065262453076349, -3.702985934481153, 6.600308949825075], [1.1550109869214644, -4.0174203237223525, 6.094959418222153], [0.856711461723827, -3.8821523858056994, 5.185537723854026], [0.7158907244061892, -3.5737640826701598, 4.876335173369247], [0.6001288963395659, -3.3029406620729977, 4.366923164457144], [1.1056927416327795, -2.5975982919932217, 4.500197976468813], [1.0157523145940335, -2.517064480260249, 4.343769183379971], [1.4675906040959177, -1.9493610553446046, 4.678985971833341], [1.554402654275692, -1.8627374159304961, 4.537429422622241], [1.8165932935037379, -1.3221506083795558, 4.746335413886546], [1.902481810888804, -1.1544385925863436, 4.934724991835321], [2.112494492103922, -0.7027842356569223, 4.85617143666931], [2.099725766923064, -0.6097844042012636, 4.686300379255837]], [[5.754900513019507, 1.250043056198404, 10.442205426437482], [4.060361746425318, -0.26844588628052213, 8.407660869776516], [3.029274475358082, -0.7436980767992589, 6.668403747703095], [1.9963773693435467, -1.4912059346572395, 5.319084944514938], [2.384778415075888, -0.8797934769830486, 5.593882557424288], [1.7109821291070721, -1.1253244967859002, 4.740908777241058], [1.6281117112180992, -0.8750989611827727, 4.3200316727564525], [1.5696237819297112, -0.8526459232436211, 4.0907781958015565], [1.2211071248465668, -0.9011921085831953, 3.6588740343255695], [1.6084153923321152, -0.5647448278245556, 4.002521763038593], [1.7664151006383122, -0.4309712123408444, 4.106058689036105], [2.2146034531526215, 0.17579068733694775, 4.630438818482975], [2.262852038387459, 0.19737135090592456, 4.456724499351047], [2.2789831285178863, 0.3329025469954512, 4.335900395912842], [2.3528851668820305, 0.3208095671233017, 4.396231377836629], [2.1990782087842113, 0.12486908111285651, 4.323586545983456]], [[5.002531593959621, 1.951714447170001, 8.055765856027595], [5.507541955061302, 2.7695736868825596, 8.267158544119258], [4.925252544209312, 2.2652084406945514, 7.354404229747657], [4.367130506801584, 1.6488400926484157, 6.76867097352557], [4.265145799802974, 1.8017366213413466, 6.383819179733081], [3.8539186456985286, 1.3502837469879387, 5.921196710936485], [3.3612941821565503, 1.0624499632985174, 5.3665411767691795], [3.3962088370258012, 1.4215079713498673, 5.273738140587927], [3.087451076293225, 1.1630718959415867, 4.931925999945471], [3.4371136311490673, 1.7651164521073526, 5.169462297768775], [3.37051148795173, 1.8166522126742513, 5.026141635294187], [3.9856670776563643, 2.3477458702426524, 5.5365538585492455], [4.2045666339955465, 2.701160497214074, 5.69928940663543], [4.234623742496688, 2.7814111898192717, 5.746391031822703], [3.9987029756876202, 2.5644565397730155, 5.442769056189973], [4.177102583016114, 2.7930571357129237, 5.482506579383928]]]}, "val": {"forest": [[[13.653890849882103, 6.002873847240526, 21.0215078679214], [14.281379263496339, 7.6166049648969105, 20.7214375247194], [10.166650296481208, 1.7971462051868714, 17.063820813809002], [8.782620197335907, 1.8795554234661815, 14.802034799563323], [9.644101165018453, 2.997923945344955, 15.347574560350168], [8.72988095829904, 2.706682016602788, 14.671983697810147], [8.767594722765041, 3.176314430172912, 14.682648168533639], [6.402688661061785, -0.3042337228903845, 11.988163728092562], [6.2997471918603, 0.6649349976277079, 11.576018035384042], [6.7040634337731095, 1.6444331316548533, 11.592814782179264], [5.269340486826175, 0.34619572083395045, 10.326031874944274], [6.526822952823701, 1.3081169770286392, 11.60495394784272], [6.4025136814099, 1.3522534766908672, 11.148366518346197], [5.8274243985835135, 1.141771911594891, 10.515118052865274], [6.209582539711384, 1.3432112707813433, 10.588896590979035], [5.962914126503035, 1.3163993472759352, 10.687791624365428]], [[10.541116292563958, 5.173556389308205, 16.267011191302558], [8.543626007365981, 3.377865582135393, 14.511746474908433], [6.5793278214768804, 1.9488178110655778, 11.452076311124392], [7.626185374990042, 2.8536151299442145, 12.36471774480952], [7.646240340741697, 3.4814786026073676, 12.053336529920967], [8.131171261208262, 4.231503828773599, 12.217956439557105], [7.2779665083800715, 3.4444974265637063, 11.482794017961972], [5.596336975711913, 1.928593645732314, 10.412950023792895], [5.394605186016054, 1.986523917827355, 9.988600027718366], [5.043449195704871, 1.4761616562102533, 9.29806508572315], [4.890883032576462, 1.2295112653266835, 8.789524446580428], [6.069742613659791, 2.3445018542715, 9.873880001561394], [5.601374674468475, 2.082818803149195, 9.287188180291922], [5.792360645873655, 2.464726605523889, 9.373652776339592], [5.830408842913876, 2.6328363672972217, 9.321449822758082], [5.590144204550891, 2.686741798880368, 8.921798085425085]], [[6.862087544782462, 3.0374927996196797, 10.830748697176883], [6.754769431643446, 3.354099640596225, 10.331785683280055], [6.83826267354739, 3.3717016430006916, 10.198004562559408], [7.093554177978651, 3.883611207314147, 10.397688544041047], [7.562629492562061, 4.38341244590409, 10.582110772505], [6.10490288553039, 2.7984123755745594, 9.213213227722665], [5.719925837493751, 2.6748318243018643, 8.584083321000087], [5.752220323625618, 2.97970773768859, 8.601688834376024], [5.977341985865857, 3.327774478832248, 9.006388359692613], [6.7369874093401565, 4.068813496694301, 9.534685020537054], [6.519878102699561, 4.100431720556639, 9.233561087677256], [6.572886013278836, 4.2169330542669226, 9.322505154903027], [6.783992108023064, 4.5908161686355164, 9.493716981348104], [6.531216898174741, 4.381687927066851, 8.965706681257917], [6.446243815640933, 4.315261893053873, 8.763120255025367], [6.403201992575026, 4.1529766059233015, 8.680832757733414]], [[8.160828225064922, 5.35873679213092, 11.03143804689228], [7.813509383409322, 5.123973857502573, 10.457855086805283], [8.22139327336946, 5.830554191011105, 10.748673870420605], [7.750344633034411, 5.3240137029684895, 10.074542063304392], [7.286624151273448, 5.167638195324227, 9.356546854456985], [7.327416591931775, 5.170211848915881, 9.40703320941512], [7.101847101447783, 5.0330932244710205, 9.049681411289582], [6.785843886575228, 4.8401313456937185, 8.846501259214172], [6.900153918879198, 4.859843393350971, 8.724810597870464], [7.0511617692554776, 5.259394572062797, 8.840709873508342], [6.862430240804571, 5.208918709356051, 8.559597139621225], [7.162033451118527, 5.5872612049845545, 8.82559420517275], [7.195440955614831, 5.6662803554116, 8.768403899831759], [7.017453916570443, 5.574682524568164, 8.510863481367256], [7.064291382594909, 5.510145499606363, 8.485337238675498], [7.16440061859372, 5.7077285090791055, 8.56611714197698]]], "dr": [[[5.741085944883615, -1.3134768481998418, 12.553459091362619], [4.592915681035978, -2.522189719835979, 10.986013341319339], [2.9766301637953663, -6.153368273718141, 9.259620849206964], [2.597843124918896, -5.113330547929846, 8.330434475132524], [3.1489305554917104, -4.997052146008112, 8.948859552586852], [3.652559169821489, -3.0777194908700527, 9.246950215409145], [3.93038731691464, -3.175260307381942, 9.69208499855516], [5.398684327280485, -0.9258662196035624, 10.539397259418664], [6.380829089197831, 0.054734045388596234, 11.716126952856651], [7.016817011909025, 1.1419063861649725, 12.113833855982708], [6.310099787021174, 0.8911416772586258, 10.855599727266759], [5.986893115811205, 0.5072672141767237, 10.401091263380435], [6.452052282521464, 1.131339089394632, 10.764835300088215], [6.112285114828207, 1.0069387436938186, 10.38552974820379], [6.0301950104678035, 0.9753749180878695, 10.174578748001771], [6.064417948181518, 1.303520901451111, 10.074478805491754]], [[11.391033426395282, 4.288895609518162, 17.700457984825636], [9.059782577493685, 2.861433373521737, 14.84914593563686], [7.31826311565901, 1.4029778843484622, 12.769711515335768], [5.995438318435651, 0.46207516889001443, 11.52471850981776], [5.443923060049481, -0.03859056296222411, 10.689635100380452], [5.145623534851843, 0.23218391365114432, 9.780747894376466], [5.0048027975342055, 0.22183353504626527, 9.079581700756828], [4.889040969467582, 0.8044686747634098, 8.818452914515026], [5.394604814760796, 1.6119734916548933, 9.032247762744104], [5.30466438772205, 1.65184511099835, 8.759688636958987], [5.756502677223934, 2.2448071328829546, 9.091720361143317], [5.843314727403708, 2.4050132274057523, 9.194784851281423], [6.105505366631754, 2.7839920580520174, 9.574566214888163], [6.19139388401682, 2.882710293295356, 9.27196512193779], [6.401406565231938, 3.5982565982976897, 9.21930959867243], [6.38863784005108, 3.5067614413218, 9.063244907953736]], [[9.376512926508145, 4.892638610160437, 13.926645574459057], [7.681974159913956, 3.5900854975091128, 12.188716084630025], [6.65088688884672, 2.6961168098812145, 10.615538552743425], [5.6179897828321845, 2.180505972668724, 9.067905166622545], [6.006390828564526, 2.8025568262945915, 9.41393910678917], [5.33259454259571, 2.384292292931198, 8.512963990034113], [5.249724124706737, 2.4942306522605304, 8.126333471748396], [5.191236195418349, 2.50978433547671, 7.980023687931029], [4.842719538335205, 2.5831037827371555, 7.648452715946013], [5.230027805820753, 3.03189476585084, 7.841945863996248], [5.38802751412695, 3.314460576609495, 7.940569892573634], [5.836215866641259, 3.765060052923679, 8.259178851918302], [5.884464451876097, 3.7867450726823977, 8.301958142151623], [5.900595542006524, 4.018684377355624, 8.096478724788366], [5.974497580370668, 4.002615409818049, 8.036292395139993], [5.820690622272849, 3.8370165581317885, 7.9699930422815335]], [[8.846504056174519, 5.530248185488541, 12.112758667394518], [9.3515144172762, 6.581300206594147, 12.179974950110301], [8.76922500642421, 6.229364823817295, 11.149960852787407], [8.211102969016482, 5.55597630079249, 10.863919059858064], [8.109118262017871, 5.744730663578155, 10.355363528399856], [7.697891107913426, 5.318428857589231, 9.91666446778535], [7.205266644371448, 5.031678637223491, 9.31828782877053], [7.240181299240699, 5.21272701799818, 9.29082340834459], [6.931423538508122, 5.108384048977007, 8.867052968898214], [7.281086093363965, 5.527519948808499, 9.190260785613662], [7.214483950166628, 5.646114082667351, 9.052448475566129], [7.829639539871262, 6.260259059449395, 9.437887835309983], [8.048539096210444, 6.516727141519362, 9.646026320424232], [8.078596204711586, 6.567629414936903, 9.705603591410387], [7.842675437902518, 6.339551656270399, 9.410540716303236], [8.021075045231012, 6.569783203952928, 9.472924959419176]]]}, "pilots": [400, 800, 1600, 3200], "lo": -6.0, "hi": 22.0, "ax": 42.0, "ak": 9.857, "ry": [44.9, 126.9, 208.9], "bx": 58.0, "bk": 17.333, "by": 254.0, "bh": 8.2, "blo": -10.0, "bhi": 20.0}, TXT = {"th": " тыс. ₽", "places": "мест", "emp": "сотрудниц", "model": {"forest": "леса", "dr": "DR-learner"}, "head": "{k} мест на {b} тыс. ₽ из 100 заявок.", "top": "Места получают первые по списку {w}; на данных обучения модель обещает {p} тыс. ₽ прибавки на место.", "lot": "Места разыгрываются между всеми заявками.", "pilot": "Пилот на {m} сотрудницах: {v} тыс. ₽ на место, {iv}, всего {s} тыс. ₽ в год.", "iv": "интервал от {a} до {b}", "diff": "Разность с лотереей {d} тыс. ₽ на место, {iv}.", "zin": "Ноль внутри интервала: выигрыш правила против лотереи этот пилот не показывает.", "zout": "Ноль вне интервала: пилот показывает разницу с лотереей.", "self": "Лотерея и есть точка сравнения для правил по прогнозу."}, root = document.querySelector('.viz-fig'), inB = root.querySelector('[data-r=b]'), inM = root.querySelector('[data-r=m]');
+const num = v => v.toFixed(1).replace('-', '−'), cl = v => Math.max(D.lo, Math.min(D.hi, v));
+const AX = v => D.ax + (cl(v) - D.lo) * D.ak, BX = k => D.bx + (k - D.ks[0]) * D.bk, BY = v => D.by - (Math.max(D.blo, Math.min(D.bhi, v)) - D.blo) * D.bh;
+let model = 'forest', rule = 'top';
+const set = (k, o) => root.querySelectorAll('[data-k=' + k + ']').forEach(e => { for (const a in o) e.setAttribute(a, o[a]); });
+function draw(){
+  const k = +inB.value / D.cost, i = k - D.ks[0], m = +inM.value, lot = D.lot[m], df = D.diff[model][m][i];
+  const rv = rule === 'top' ? D.val[model][m][i] : lot;
+  set('p0', {cx: AX(D.promise[model][i]), cy: D.ry[0]});
+  [['1', rv], ['2', lot]].forEach(([j, v]) => { set('i' + j, {x1: AX(v[1]), x2: AX(v[2])}); set('p' + j, {cx: AX(v[0])}); });
+  set('t1', {x1: AX(rule === 'top' ? D.true[model][i] : D.tlot), x2: AX(rule === 'top' ? D.true[model][i] : D.tlot)});
+  set('t2', {x1: AX(D.tlot), x2: AX(D.tlot)});
+  const row = D.diff[model][m], up = row.map((r, j) => BX(D.ks[j]).toFixed(1) + ',' + BY(r[2]).toFixed(1)), dn = row.map((r, j) => BX(D.ks[j]).toFixed(1) + ',' + BY(r[1]).toFixed(1)).reverse();
+  set('band', {points: up.concat(dn).join(' ')}); set('mid', {points: row.map((r, j) => BX(D.ks[j]).toFixed(1) + ',' + BY(r[0]).toFixed(1)).join(' ')});
+  set('now', {x1: BX(k), x2: BX(k)}); set('dot', {cx: BX(k), cy: BY(df[0])});
+  root.querySelectorAll('[data-pick]').forEach(b => { const on = b.dataset.pick === model || b.dataset.pick === rule; b.classList.toggle('active', on); b.setAttribute('aria-pressed', on); });
+  root.querySelector('[data-o=b]').textContent = inB.value + TXT.th; inB.setAttribute('aria-valuetext', inB.value + TXT.th + ', ' + k + ' ' + TXT.places);
+  root.querySelector('[data-o=m]').textContent = D.pilots[m]; inM.setAttribute('aria-valuetext', D.pilots[m] + ' ' + TXT.emp);
+  const iv = v => TXT.iv.replace('{a}', num(v[1])).replace('{b}', num(v[2])), zero = v => v[1] <= 0 && v[2] >= 0 ? TXT.zin : TXT.zout;
+  root.querySelector('.verdict').innerHTML = TXT.head.replace('{k}', k).replace('{b}', inB.value) + ' ' +
+    (rule === 'top' ? TXT.top.replace('{w}', TXT.model[model]).replace('{p}', '<b>' + num(D.promise[model][i]) + '</b>') : TXT.lot) + ' ' +
+    TXT.pilot.replace('{m}', D.pilots[m]).replace('{v}', '<b>' + num(rv[0]) + '</b>').replace('{iv}', iv(rv)).replace('{s}', '<b>' + num(k * rv[0]) + '</b>') + ' ' +
+    (rule === 'top' ? TXT.diff.replace('{d}', '<b>' + num(df[0]) + '</b>').replace('{iv}', iv(df)) + ' ' + zero(df) : TXT.self);
+}
+root.querySelectorAll('[data-pick]').forEach(b => b.addEventListener('click', () => { if (b.dataset.pick in D.promise) model = b.dataset.pick; else rule = b.dataset.pick; draw(); }));
+inB.addEventListener('input', draw); inM.addEventListener('input', draw); draw();
+</script>
+</div>
+<script src="/xai-course-visual/assets/viz.js"></script>
+<style>
+.viz-scroll{overflow-x:auto;overflow-y:hidden;max-width:100%;-webkit-overflow-scrolling:touch;
+  background:linear-gradient(to left,var(--surface) 30%,transparent) right/2.5em 100% no-repeat local,
+  radial-gradient(farthest-side at 100% 50%,color-mix(in srgb,var(--ink) 22%,transparent),transparent) right/.9em 100% no-repeat scroll}
+</style>
+<script>(() => {
+  const MIN = 9, fig = document.querySelector('.viz-fig') || document.body;
+  const low = s => {
+    let m = Infinity;
+    for (const t of s.querySelectorAll('text')) {
+      const c = t.getScreenCTM();
+      if (c && t.textContent.trim()) m = Math.min(m, parseFloat(getComputedStyle(t).fontSize) * Math.hypot(c.a, c.b));
+    }
+    return m;
+  };
+  const fit = () => {
+    const all = [...fig.querySelectorAll('svg[viewBox]')].filter(s => !s.parentElement.closest('svg'));
+    for (const s of all) {  // ИЗМЕНЕНО 22.12.2026: возвращаем свои width и max-width svg (panel() ставит max-width), а не стираем их
+      if (!('w0' in s.dataset)) { s.dataset.w0 = s.style.width; s.dataset.mw0 = s.style.maxWidth; }
+      s.style.width = s.dataset.w0; s.style.maxWidth = s.dataset.mw0;
+    }
+    if (innerWidth >= 576) return;
+    for (let pass = 0; pass < 3; pass++) {  // несколько svg в одной сетке: после расширения раскладка сдвигается
+      for (const s of all) {
+        const w = s.getBoundingClientRect().width, m = low(s);
+        if (!(m < MIN) || !w) continue;
+        if (!s.parentElement.classList.contains('viz-scroll')) {
+          const box = document.createElement('div');
+          box.className = 'viz-scroll';
+          s.before(box);
+          box.append(s);
+        }
+        s.style.maxWidth = 'none';
+        s.style.width = Math.ceil(w * MIN / m) + 'px';
+      }
+    }
+  };
+  fit();
+  addEventListener('load', fit);  // после загрузки шрифтов и стилей раскладка бывает другой
+  addEventListener('resize', fit);
+})();</script>
+</body>
+</html>
