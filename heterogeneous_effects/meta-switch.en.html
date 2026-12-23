@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Interactive: five meta-learners on the same data</title>
+  <link rel="stylesheet" href="/xai-course-visual/assets/viz.css">
+  <style>
+.viz-fig svg .ax{stroke:var(--ink-2);stroke-width:1}
+.viz-fig svg .grid{stroke:var(--line);stroke-width:1}
+.viz-fig svg .tick{fill:var(--ink-2);font-size:var(--fs-small)}
+.viz-fig svg .lab{fill:var(--ink-2);font-size:var(--fs-label)}
+.viz-fig svg .ttl{fill:var(--ink);font-size:var(--fs-label);font-weight:600}
+.viz-fig svg .txt{fill:var(--ink);font-size:var(--fs-label)}
+.viz-fig svg .sm{fill:var(--ink-2);font-size:var(--fs-small)}
+.viz-fig svg .ln-s1{stroke:var(--s1);fill:none;stroke-width:2}
+.viz-fig svg .ln-s2{stroke:var(--s2);fill:none;stroke-width:2}
+.viz-fig svg .ln-mod{stroke:var(--mod-deep);fill:none;stroke-width:2}
+.viz-fig svg .ln-muted{stroke:var(--dot);fill:none;stroke-width:1.5}
+.viz-fig svg .ln-ink{stroke:var(--s3);fill:none;stroke-width:1.5}
+.viz-fig svg .dash{stroke-dasharray:6 5}
+.viz-fig svg .f-s1{fill:var(--s1)} .viz-fig svg .f-s2{fill:var(--s2)} .viz-fig svg .f-mod{fill:var(--mod-deep)}
+.viz-fig svg .f-muted{fill:var(--dot)} .viz-fig svg .f-ink{fill:var(--s3)}
+.viz-fig svg .f-s1-soft{fill:var(--s1);fill-opacity:.14} .viz-fig svg .f-s2-soft{fill:var(--s2);fill-opacity:.16}
+.viz-fig svg .f-mod-soft{fill:var(--mod-soft)} .viz-fig svg .f-surface{fill:var(--surface)}
+.viz-fig svg .ring{stroke:var(--surface);stroke-width:1.5}
+.viz-fig svg .box{fill:var(--surface);stroke:var(--frame);stroke-width:1}
+.viz-fig svg .box-mod{fill:var(--mod-soft);stroke:var(--mod-line);stroke-width:1}
+:root[data-theme="dark"] .viz-fig svg .box-mod{stroke:var(--mod-deep)}  /* в темной теме --mod-line почти не видна на темной карточке */
+.viz-fig svg .box-s1{fill:var(--s1);fill-opacity:.12;stroke:var(--s1);stroke-width:1.2}
+.viz-fig svg .box-s2{fill:var(--s2);fill-opacity:.14;stroke:var(--s2);stroke-width:1.2}
+.viz-fig svg .arrow{stroke:var(--ink-2);stroke-width:1.4;fill:none}
+.viz-fig svg .arrow-mod{stroke:var(--mod-deep);stroke-width:1.6;fill:none}
+.viz-fig svg .arrow-s2{stroke:var(--s2);stroke-width:1.6;fill:none}
+.viz-fig .viz-legend{margin-top:.6em}
+.viz-fig .viz-legend .swatch.s1{background:var(--s1)} .viz-fig .viz-legend .swatch.s2{background:var(--s2)}
+.viz-fig .viz-legend .swatch.mod{background:var(--mod-deep)} .viz-fig .viz-legend .swatch.muted{background:var(--dot)}
+.viz-fig .viz-legend .swatch.ink{background:var(--s3)}
+
+.viz-fig .panels{display:grid;gap:1.6em;grid-template-columns:repeat(auto-fit,minmax(min(100%,var(--col,19em)),1fr))}
+.viz-fig .panel{min-width:0}
+.viz-fig .panel h4{margin:0 0 .5em;font-size:var(--fs-body);font-weight:600;color:var(--ink)}
+.viz-fig .panel svg{margin:0 auto}
+.viz-fig .panel p,.viz-fig .foot{margin:.6em 0 0;color:var(--ink);line-height:1.45}
+.viz-fig .foot{color:var(--ink-2)}
+.viz-fig sub{font-size:.75em;line-height:0}
+.viz-fig svg .e{fill:none;stroke-width:1.6;stroke:var(--ink-2)}
+.viz-fig svg .e-s1{stroke:var(--s1);stroke-width:2.4} .viz-fig svg .e-s2{stroke:var(--s2);stroke-width:2.4}
+.viz-fig svg .e-off{stroke:var(--ink-2);stroke-opacity:.5;stroke-dasharray:4 4}
+.viz-fig svg .node{fill:var(--mod-soft);stroke:var(--mod-deep);stroke-width:1.2}
+.viz-fig svg .node-hid{fill:var(--surface);stroke:var(--ink-2);stroke-width:1.2;stroke-dasharray:4 3}
+.viz-fig svg .node-ctl{fill:var(--mod-soft);stroke:var(--mod-deep);stroke-width:2.6}
+.viz-fig svg .cross{stroke:var(--ink);stroke-width:2.4;stroke-linecap:round}
+.viz-fig svg .halo{paint-order:stroke;stroke:var(--surface);stroke-width:4;stroke-linejoin:round}
+.viz-fig .viz-legend .line{width:1.6em;height:0;border-top:2.4px solid var(--ink-2)}
+.viz-fig .viz-legend .line.s1{border-color:var(--s1)} .viz-fig .viz-legend .line.s2{border-color:var(--s2)}
+.viz-fig .viz-legend .line.off{border-top-style:dashed;border-top-width:1.6px;opacity:.6}
+.viz-fig .viz-legend .line.dash{border-top-style:dashed}
+.viz-fig .viz-legend .line.ink{border-top-style:dashed;border-color:var(--s3)}
+.viz-fig .viz-legend .mark{width:.95em;height:.95em;border-radius:50%;border:1.2px dashed var(--ink-2)}
+.viz-fig .viz-legend .mark.ctl{border:2.6px solid var(--mod-deep);background:var(--mod-soft);border-radius:.2em}
+@media (max-width:30em){  /* телефон: поля уже, мелкий текст холста крупнее, чтобы после сжатия он остался около 12 px */
+  .viz-fig{padding:1em}
+  .viz-fig svg .sm,.viz-fig svg .tick{font-size:var(--fs-label)}
+}
+
+.viz-fig svg .pt1{fill:var(--s1);fill-opacity:.6} .viz-fig svg .pt2{fill:var(--s2);fill-opacity:.75}
+.viz-fig svg .cut{stroke:var(--ink);stroke-width:2.4}
+.viz-fig svg .err{stroke:var(--s1);stroke-width:2.4;stroke-linecap:round} .viz-fig svg .err2{stroke:var(--s2);stroke-width:2.4;stroke-linecap:round}
+.viz-fig svg .shot{stroke:var(--line);stroke-width:.8}
+
+.viz-fig .viz-row{flex-wrap:wrap;gap:.3em .8em;margin:0 0 .6em;color:var(--ink);font-size:var(--fs-body)}
+.viz-fig .viz-row input[type=range]{accent-color:var(--mod-ink);flex:1 1 7em;min-width:7em;max-width:24em}
+.viz-fig .viz-row output{font-weight:600;min-width:2.5em;font-variant-numeric:tabular-nums}
+.viz-fig .verdict{margin:.8em 0 0;padding:.6em .8em;border-radius:6px;background:var(--mod-soft);color:var(--ink);line-height:1.45}
+.viz-fig svg .out{opacity:.28}
+.viz-fig .duo .viz-row span{flex:0 1 19em}
+.viz-fig .viz-legend .line.muted{border-color:var(--dot)}
+
+.viz-fig svg .ite{fill:var(--surface);stroke:var(--ink-2);stroke-width:1.4;stroke-dasharray:3 2.4}
+.viz-fig svg .gap1{stroke:var(--s1);stroke-width:1.4;stroke-opacity:.7} .viz-fig svg .gap2{stroke:var(--s2);stroke-width:1.2;stroke-opacity:.6}
+.viz-fig svg .thick-s1{stroke:var(--s1);stroke-width:3.4;stroke-linecap:round} .viz-fig svg .thick-s2{stroke:var(--s2);stroke-width:2.6}
+.viz-fig svg .o1{fill:var(--s1);fill-opacity:.35;stroke:var(--s1);stroke-width:1.4} .viz-fig svg .o2{fill:var(--s2);fill-opacity:.4;stroke:var(--s2);stroke-width:1.4}
+.viz-fig svg .twig{stroke:var(--ink-2);stroke-width:1.2;fill:none}
+.viz-fig .hat{position:relative} .viz-fig .hat::before{content:"ˆ";position:absolute;left:0;right:0;top:-.08em;text-align:center;line-height:1.45} .viz-fig .hat.til::before{content:"˜"}
+.viz-fig .viz-legend .line.ink.solid{border-top-style:solid}
+.viz-fig svg .cut{fill:none} .viz-fig svg .note{font-size:12.5px}
+.viz-fig svg .under{fill:var(--surface)}
+.viz-fig .map{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr) minmax(0,1.2fr);gap:.5em .9em;line-height:1.4;color:var(--ink)}
+.viz-fig .map>*{margin:0} .viz-fig .map .head{color:var(--ink-2);font-size:var(--fs-label)}
+.viz-fig .map .sit{background:var(--mod-soft);border-radius:.4em;padding:.55em .8em}
+.viz-fig .map .met{padding:.55em 0;font-weight:600} .viz-fig .map .met::before{content:"→";font-weight:400;color:var(--ink-2);margin-right:.5em}
+.viz-fig .map .bad{padding:.55em 0;color:var(--ink-2);font-size:var(--fs-label)}
+@media (max-width:40em){.viz-fig .map{display:block} .viz-fig .map .head{display:none} .viz-fig .map .met{padding:.5em .8em 0} .viz-fig .map .bad{padding:.15em .8em 1em}}
+
+.viz-fig .viz-tabs{margin:0 0 .8em;align-items:center}
+.viz-fig .viz-tab.active{background:var(--mod-deep);border-color:var(--mod-deep);color:var(--surface)}
+.viz-fig svg .out{opacity:.28}
+</style>
+</head>
+<!-- Сгенерировано scripts/figures/viz_05_heterogeneous.py платформы open-xai; правки — там. -->
+<body class="viz" data-palette="site">
+<div class="viz-fig">
+<div class="viz-tabs"><span>Meta-learner:</span><button type="button" class="viz-tab" data-pick="S" aria-pressed="false">S-learner</button><button type="button" class="viz-tab" data-pick="T" aria-pressed="false">T-learner</button><button type="button" class="viz-tab" data-pick="X" aria-pressed="false">X-learner</button><button type="button" class="viz-tab" data-pick="DR" aria-pressed="false">DR-learner</button><button type="button" class="viz-tab" data-pick="R" aria-pressed="false">R-learner</button></div><div class="panels" style="--col:19em"><section class="panel"><h4>Estimates for the employees</h4><svg style="max-width:29.5em" viewBox="0 0 330 330" role="img" aria-label="Estimated effect of the course for each employee by tenure, and the true effect: a line from 6 down to 1"><defs>
+  <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--ink-2)"/></marker>
+  <marker id="ah-mod" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--mod-deep)"/></marker>
+  <marker id="ah-s2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--s2)"/></marker>
+</defs><line x1="58.0" y1="284.0" x2="318.0" y2="284.0" class="grid"/><line x1="58.0" y1="215.0" x2="318.0" y2="215.0" class="grid"/><line x1="58.0" y1="146.0" x2="318.0" y2="146.0" class="grid"/><line x1="58.0" y1="77.0" x2="318.0" y2="77.0" class="grid"/><line x1="58.0" y1="8.0" x2="318.0" y2="8.0" class="grid"/><line x1="58.0" y1="284.0" x2="318.0" y2="284.0" class="ax"/><line x1="58.0" y1="8.0" x2="58.0" y2="284.0" class="ax"/><text x="58.0" y="301.0" text-anchor="middle" class="tick">0</text><text x="123.0" y="301.0" text-anchor="middle" class="tick">5</text><text x="188.0" y="301.0" text-anchor="middle" class="tick">10</text><text x="253.0" y="301.0" text-anchor="middle" class="tick">15</text><text x="318.0" y="301.0" text-anchor="middle" class="tick">20</text><text x="51.0" y="288.0" text-anchor="end" class="tick">−4</text><text x="51.0" y="219.0" text-anchor="end" class="tick">0</text><text x="51.0" y="150.0" text-anchor="end" class="tick">4</text><text x="51.0" y="81.0" text-anchor="end" class="tick">8</text><text x="51.0" y="12.0" text-anchor="end" class="tick">12</text><text x="188.0" y="322.0" text-anchor="middle" class="lab">Tenure, years</text><text transform="translate(14.0,146.0) rotate(-90)" text-anchor="middle" class="lab">Course effect, thousand ₽ a year</text><g data-k="dots"></g><polyline points="58.0,111.5 318.0,197.8" class="ln-ink dash"/></svg><p>A dot is the estimate for one employee; the dashed line is the true effect.</p></section><section class="panel"><h4>Error of each scheme</h4><svg style="max-width:26.8em" viewBox="0 0 300 230" role="img" aria-label="RMSE of the effect estimate for the five meta-learners"><defs>
+  <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--ink-2)"/></marker>
+  <marker id="ah-mod" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--mod-deep)"/></marker>
+  <marker id="ah-s2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--s2)"/></marker>
+</defs><text x="70.0" y="32.0" text-anchor="end" class="txt">S-learner</text><rect data-bar="S" x="80" y="14" width="126.8" height="26" rx="3" class="f-s1"/><text x="212.8" y="32.0" text-anchor="start" class="sm">1.00</text><text x="70.0" y="72.0" text-anchor="end" class="txt">T-learner</text><rect data-bar="T" x="80" y="54" width="172.9" height="26" rx="3" class="f-s1"/><text x="258.9" y="72.0" text-anchor="start" class="sm">1.37</text><text x="70.0" y="112.0" text-anchor="end" class="txt">X-learner</text><rect data-bar="X" x="80" y="94" width="111.9" height="26" rx="3" class="f-s1"/><text x="197.9" y="112.0" text-anchor="start" class="sm">0.88</text><text x="70.0" y="152.0" text-anchor="end" class="txt">DR-learner</text><rect data-bar="DR" x="80" y="134" width="136.1" height="26" rx="3" class="f-s1"/><text x="222.1" y="152.0" text-anchor="start" class="sm">1.07</text><text x="70.0" y="192.0" text-anchor="end" class="txt">R-learner</text><rect data-bar="R" x="80" y="174" width="140.9" height="26" rx="3" class="f-s1"/><text x="226.9" y="192.0" text-anchor="start" class="sm">1.11</text></svg><p>RMSE over the whole held-out half, 1000 employees.</p></section></div><p class="verdict" aria-live="polite"></p><div class="viz-legend"><span class="item"><span class="swatch s1"></span><span>estimated effect</span></span><span class="item"><span class="line ink"></span><span>true effect</span></span></div><p class="foot">A simulation with one seed: 321 of the 1000 employees of the training half took the course, more often newcomers. Gradient boosting inside every scheme. With another seed the order of the schemes by RMSE changes.</p>
+<script>
+const D = {"x": [10.85, 9.27, 14.31, 4.67, 12.44, 7.92, 15.04, 6.89, 17.13, 9.67, 11.19, 17.71, 8.33, 16.49, 10.38, 3.97, 12.2, 0.93, 4.08, 13.12, 17.1, 13.74, 14.93, 10.88, 7.44, 14.22, 2.15, 12.72, 18.51, 4.68, 6.03, 4.0, 3.11, 13.21, 4.19, 13.3, 10.83, 10.08, 8.21, 13.49, 12.38, 9.7, 13.62, 0.78, 17.52, 9.37, 18.19, 11.55, 10.66, 2.06, 8.72, 1.67, 18.88, 4.05, 15.79, 6.44, 6.85, 18.49, 10.69, 11.07, 12.78, 17.08, 3.03, 10.42, 9.8, 9.4, 16.81, 8.52, 0.52, 8.75, 7.04, 3.24, 14.99, 11.91, 6.1, 7.54, 19.12, 3.03, 1.37, 18.15, 7.16, 9.91, 6.72, 11.06, 9.36, 17.17, 11.03, 12.74, 10.39, 13.21, 18.55, 6.92, 19.45, 13.03, 4.09, 1.61, 7.03, 6.27, 1.68, 0.6, 9.43, 15.42, 7.16, 2.88, 1.34, 19.41, 18.96, 10.68, 2.93, 14.63, 2.94, 4.81, 0.24, 12.94, 17.6, 10.48, 8.03, 2.65, 10.34, 15.79, 2.07, 15.69, 14.89, 18.88, 18.26, 12.15, 14.3, 2.14, 11.45, 2.53, 1.45, 12.48, 3.32, 8.65, 8.85, 6.91, 6.39, 8.59, 4.5, 13.65, 13.48, 18.19, 3.99, 14.45, 6.2, 10.46, 16.45, 6.99, 13.37, 2.4, 1.05, 2.59, 3.03, 9.57, 5.14, 1.07, 18.8, 14.94, 12.64, 5.82, 4.7, 16.86, 12.18, 4.37, 19.6, 8.83, 19.08, 15.51, 12.0, 2.96, 5.95, 10.71, 7.48, 11.87, 4.46, 5.97, 6.39, 14.73, 3.61, 4.73, 10.57, 9.16, 12.05, 19.05, 9.88, 12.19, 16.44, 6.59, 7.56, 13.38, 13.54, 11.15, 4.33, 13.55, 0.84, 17.21, 8.53, 0.81, 3.38, 10.14, 19.81, 16.54, 19.93, 12.97, 3.32, 16.88, 15.88, 11.09, 5.02, 19.46, 3.87, 13.16, 18.84, 8.17, 5.87, 16.01, 13.23, 0.93, 3.64, 11.01, 10.24, 10.97, 14.65, 10.91, 7.8, 3.24, 12.22, 18.39, 6.61, 11.54, 9.86, 6.91, 15.94, 1.45, 13.93, 3.92, 12.05, 0.83, 10.95, 11.52, 16.17, 2.07, 14.35, 11.75, 19.22, 10.11, 17.62, 17.43, 15.45, 5.74], "est": {"S": [1.97, 2.81, 1.75, 2.77, 2.0, 2.98, 1.79, 3.24, 1.17, 2.81, 1.68, 1.26, 3.29, 1.23, 2.48, 3.23, 2.08, 6.79, 3.05, 2.08, 1.23, 2.02, 1.79, 1.72, 3.29, 2.08, 4.46, 1.99, 1.66, 3.26, 3.29, 3.26, 3.88, 2.06, 3.3, 2.06, 1.7, 2.34, 3.26, 2.06, 2.08, 2.65, 1.99, 6.11, 1.23, 2.81, 1.26, 1.85, 2.34, 3.91, 3.29, 4.21, 0.71, 3.24, 1.17, 3.26, 3.3, 1.26, 2.25, 1.69, 2.55, 1.2, 3.88, 2.48, 2.74, 2.74, 1.26, 3.23, 6.3, 3.0, 3.32, 3.87, 1.79, 2.0, 3.3, 3.32, 1.17, 3.87, 5.25, 1.17, 3.23, 2.48, 3.24, 1.76, 2.77, 1.24, 1.68, 1.81, 2.44, 1.91, 0.99, 3.29, 1.2, 2.08, 3.3, 4.7, 3.32, 3.24, 4.7, 6.24, 2.75, 1.42, 3.29, 3.83, 5.18, 1.24, 1.17, 2.34, 3.9, 1.81, 3.87, 3.29, 6.05, 2.08, 1.17, 2.51, 3.3, 3.87, 2.51, 1.2, 4.44, 1.23, 1.88, 1.17, 1.09, 1.98, 2.05, 4.44, 1.69, 3.78, 5.19, 2.05, 3.68, 3.23, 3.09, 3.29, 3.24, 3.15, 3.3, 2.08, 2.05, 1.32, 2.83, 1.97, 3.32, 2.42, 1.66, 3.3, 2.05, 3.72, 6.02, 3.89, 3.68, 2.66, 3.23, 5.96, 1.23, 1.73, 1.99, 3.05, 3.1, 1.16, 1.91, 3.23, 1.2, 3.09, 1.17, 1.2, 1.91, 3.66, 3.26, 2.34, 3.22, 1.98, 3.24, 3.26, 3.24, 1.48, 3.29, 3.29, 2.06, 2.77, 1.98, 1.26, 2.19, 1.98, 1.26, 3.26, 3.3, 2.06, 2.06, 1.76, 3.24, 2.06, 6.3, 1.17, 3.22, 6.24, 3.62, 2.44, 1.2, 1.24, 1.17, 1.53, 3.71, 1.23, 1.17, 1.78, 3.15, 1.17, 3.32, 2.08, 1.24, 3.24, 3.23, 1.17, 2.08, 6.26, 3.29, 1.61, 2.48, 1.78, 1.57, 1.76, 3.24, 3.88, 1.99, 0.92, 3.32, 1.7, 2.51, 3.24, 1.24, 5.19, 1.99, 3.23, 2.06, 5.84, 1.85, 1.76, 1.2, 4.44, 2.03, 1.76, 1.03, 2.48, 1.2, 1.23, 1.08, 3.23], "T": [3.81, 4.4, 3.08, 3.06, 0.99, 2.2, 2.73, 4.11, 0.68, 3.54, 2.32, 3.72, 2.66, 1.09, 3.16, 3.74, 2.69, 5.25, 3.23, 2.06, 1.92, 3.92, 2.57, 3.39, 3.06, 3.25, 2.18, 4.04, 5.21, 5.55, 4.12, 5.54, 3.82, 2.34, 4.04, 1.71, 1.38, 2.32, 5.07, 4.82, 1.54, 3.04, 3.71, 5.7, 2.69, 3.42, 0.18, 2.88, 3.85, 5.98, 3.19, 8.11, 0.98, 3.03, 1.08, 4.49, 2.59, 0.75, 1.12, 1.19, 7.81, 1.78, 6.1, 2.2, 3.16, 3.44, 0.56, 2.22, 7.82, 2.6, 5.63, 5.32, 2.11, 3.29, 4.59, 4.93, 0.94, 4.91, 3.81, 0.97, 3.37, 2.1, 2.68, 2.97, 5.09, 1.39, 3.19, 4.31, 3.89, 1.59, 2.92, 2.87, 1.24, 4.47, 3.41, 8.52, 3.71, 2.32, 8.49, 5.3, 3.19, 1.72, 2.87, 6.43, 4.68, 1.67, 1.04, 3.26, 6.7, 2.3, 4.34, 3.76, 6.83, 1.2, 0.94, 3.66, 4.66, 5.75, 3.83, -0.5, 4.92, 0.76, 3.13, 0.2, 2.22, 5.69, 2.23, 4.46, 0.85, 4.28, 3.72, 1.36, 4.11, 2.67, 1.75, 3.28, 1.91, 2.69, 4.79, 3.71, 1.47, 2.81, 3.71, 3.0, 3.28, 1.45, 4.87, 3.96, 1.01, 5.53, 4.38, 4.69, 4.79, 3.29, 3.74, 8.32, 1.37, 2.17, 1.58, 3.21, 3.89, 1.58, 2.3, 3.03, 1.21, 2.09, 0.63, 1.03, 5.18, 4.77, 4.67, 3.57, 3.02, 4.23, 3.69, 5.36, 2.53, 4.5, 3.77, 3.77, 0.88, 4.38, 5.45, 1.84, 2.76, 2.89, 1.41, 5.31, 2.1, 0.87, 4.44, 1.33, 3.03, 4.35, 5.33, 1.13, 2.79, 5.38, 4.66, 3.89, 0.9, 1.13, 1.29, 3.27, 4.75, 1.23, -0.16, 3.65, 3.94, 0.63, 3.55, 3.25, 1.35, 2.74, 2.83, 0.53, 2.06, 9.06, 4.32, 1.71, 2.79, 1.83, 3.12, 3.36, 3.01, 4.5, 2.48, 2.17, 3.1, 2.46, 3.02, 2.69, 1.52, 2.69, 1.92, 3.8, 4.74, 6.02, 3.64, 0.0, 1.44, 3.98, 1.84, -0.71, 2.2, 2.22, 0.62, 2.14, 1.58, 3.74], "X": [3.28, 3.62, 2.09, 4.02, 2.92, 2.15, 2.63, 3.46, 0.49, 3.43, 2.78, 1.89, 3.12, 1.83, 2.9, 4.12, 3.94, 4.89, 3.71, 3.61, 1.99, 2.68, 2.62, 3.33, 3.14, 3.55, 3.95, 2.5, 4.96, 4.59, 3.28, 4.77, 3.77, 3.1, 3.96, 2.84, 2.83, 2.82, 3.67, 3.13, 3.56, 2.64, 2.31, 6.23, 2.0, 3.61, 2.43, 3.68, 3.65, 5.43, 2.89, 5.93, 0.19, 3.6, 1.73, 3.01, 2.63, 3.24, 1.79, 1.73, 4.64, 2.21, 5.23, 3.52, 3.68, 2.72, 2.65, 2.83, 6.41, 2.76, 3.89, 4.99, 2.55, 3.42, 3.92, 3.23, 1.95, 5.15, 4.67, 1.68, 2.91, 2.77, 1.93, 3.43, 3.53, 1.69, 2.78, 3.0, 3.39, 2.18, 1.89, 3.04, 0.36, 3.55, 3.86, 6.29, 3.88, 3.17, 5.89, 5.19, 3.32, 3.25, 2.41, 5.04, 5.19, 2.07, 1.98, 3.6, 5.45, 2.67, 4.77, 4.18, 6.34, 3.26, 1.36, 3.69, 3.76, 4.6, 3.23, 1.24, 4.79, 2.25, 3.59, 1.44, 2.03, 3.06, 2.7, 4.42, 1.77, 4.33, 5.25, 2.96, 4.57, 2.38, 3.1, 3.1, 2.92, 2.9, 4.69, 3.53, 2.68, 2.68, 3.85, 2.04, 3.49, 2.47, 3.02, 3.64, 2.68, 4.75, 5.68, 4.26, 5.26, 2.98, 4.12, 6.91, 2.17, 2.4, 2.0, 2.74, 4.66, 1.83, 2.06, 4.11, 0.03, 3.09, 2.26, 2.54, 2.78, 4.93, 3.58, 3.23, 3.12, 3.03, 4.27, 3.26, 2.73, 1.8, 4.44, 4.4, 2.18, 2.83, 3.03, 3.03, 2.86, 3.05, 2.69, 3.86, 2.99, 2.38, 3.13, 2.74, 3.58, 2.39, 5.52, 1.89, 2.92, 5.82, 3.9, 3.38, -0.33, 2.5, 0.61, 3.02, 4.28, 1.86, 2.03, 2.83, 4.16, -0.8, 3.8, 3.25, 2.39, 3.05, 2.91, 2.08, 3.61, 7.1, 4.37, 2.08, 2.84, 3.42, 2.59, 3.39, 3.46, 4.21, 2.68, 1.31, 3.66, 3.81, 2.82, 3.07, 3.04, 4.29, 2.14, 3.02, 3.44, 5.83, 3.62, 2.62, 2.19, 4.5, 2.59, 2.19, 1.01, 3.22, 1.75, 2.0, 1.68, 4.15], "DR": [2.62, 2.62, 2.44, 3.88, 2.44, 2.62, 2.58, 2.58, 1.3, 2.62, 2.58, 1.3, 2.62, 2.46, 3.51, 3.88, 2.18, 5.34, 3.62, 2.58, 2.46, 1.42, 2.58, 2.48, 2.62, 2.58, 4.16, 2.44, 2.32, 3.98, 4.02, 3.88, 3.81, 2.58, 4.02, 3.47, 2.62, 2.62, 2.58, 2.58, 2.18, 2.62, 2.54, 5.34, 2.46, 2.62, 2.06, 2.58, 2.62, 7.21, 2.62, 8.08, 2.32, 3.98, 2.58, 2.48, 2.22, 2.46, 2.62, 2.58, 9.11, 2.32, 4.2, 2.62, 2.62, 2.58, 2.46, 2.48, 5.74, 2.58, 2.62, 4.2, 2.58, 2.44, 3.44, 2.22, 1.3, 4.2, 5.74, 2.32, 2.48, 2.62, 1.46, 2.58, 2.48, 2.06, 2.58, 2.58, 2.58, 2.54, 2.46, 2.62, 1.13, 2.54, 4.02, 4.93, 2.62, 3.17, 4.93, 4.59, 2.48, 2.58, 2.22, 4.16, 5.6, 2.17, 2.32, 2.62, 4.2, 2.58, 4.2, 4.02, 5.74, 2.18, 2.32, 2.62, 2.62, 4.2, 2.22, 1.42, 4.2, 2.58, 2.58, 2.42, 2.46, 2.58, 2.58, 3.81, 2.58, 3.81, 4.89, 2.58, 3.81, 2.48, 2.58, 3.51, 2.48, 2.48, 4.02, 2.58, 2.58, 2.06, 4.02, 2.44, 3.28, 2.48, 2.46, 2.22, 2.58, 4.16, 5.34, 3.81, 4.2, 2.62, 3.88, 5.74, 2.46, 2.54, 2.58, 3.62, 4.02, 2.46, 2.44, 3.98, 1.13, 2.58, 2.32, 2.44, 2.54, 4.16, 3.98, 2.62, 2.62, 2.58, 3.98, 4.02, 1.46, 2.58, 4.02, 4.02, 2.62, 2.62, 2.58, 2.46, 5.77, 2.58, 2.46, 2.62, 2.62, 2.18, 2.58, 2.58, 3.98, 2.18, 5.74, 2.32, 2.62, 5.74, 4.06, 2.58, 0.12, 2.46, 1.13, 5.73, 4.06, 2.46, 1.42, 2.58, 3.98, 1.13, 3.98, 2.54, 2.46, 2.58, 3.88, 2.54, 2.58, 5.7, 4.02, 2.18, 2.62, 2.62, 2.58, 3.51, 2.58, 4.2, 2.44, 2.42, 2.48, 2.54, 2.62, 2.48, 2.58, 4.89, 2.44, 3.88, 2.58, 5.34, 2.62, 2.58, 2.58, 4.2, 2.58, 2.18, 2.46, 2.62, 2.46, 2.46, 2.44, 3.88], "R": [2.91, 2.91, 2.7, 3.95, 2.7, 2.7, 2.91, 2.7, 1.43, 2.91, 2.91, 2.45, 2.91, 2.66, 2.91, 3.95, 2.91, 6.66, 4.16, 2.91, 2.66, 2.7, 2.91, 2.7, 2.91, 2.91, 4.24, 2.7, 2.45, 3.95, 4.02, 3.95, 4.46, 2.91, 4.16, 2.91, 2.91, 2.91, 2.7, 2.91, 2.91, 2.91, 2.7, 6.66, 2.66, 2.91, 2.66, 2.91, 2.91, 5.5, 2.91, 5.9, 2.45, 3.95, 2.7, 2.7, 2.91, 2.66, 2.7, 2.7, 4.6, 2.45, 4.46, 2.91, 2.91, 2.7, 2.66, 2.7, 6.66, 2.7, 2.91, 4.46, 2.91, 2.7, 2.91, 2.91, 2.45, 4.46, 5.25, 2.45, 2.7, 2.91, 1.69, 2.91, 2.7, 2.66, 2.91, 2.91, 2.7, 2.7, 2.66, 2.91, 0.91, 2.7, 4.16, 4.64, 2.7, 2.7, 4.64, 6.44, 2.7, 2.91, 2.91, 4.24, 5.04, 1.85, 2.45, 2.91, 4.46, 2.91, 4.46, 4.16, 7.61, 2.91, 2.45, 2.91, 2.91, 4.46, 2.91, 1.69, 4.46, 2.91, 2.91, 2.45, 2.66, 2.91, 2.91, 4.46, 2.91, 4.46, 4.42, 2.91, 4.46, 2.7, 2.7, 3.38, 2.7, 2.7, 4.16, 2.91, 2.91, 2.66, 4.16, 2.7, 2.7, 2.7, 2.66, 2.91, 2.91, 4.24, 6.66, 4.46, 4.46, 2.91, 3.95, 6.66, 2.66, 2.7, 2.7, 4.16, 4.16, 2.66, 2.7, 3.95, 0.91, 2.7, 2.45, 2.7, 2.7, 4.24, 3.81, 2.91, 2.91, 2.91, 3.95, 3.81, 2.7, 2.7, 4.16, 4.16, 2.91, 2.91, 2.91, 2.66, 12.99, 2.91, 2.66, 2.7, 2.91, 2.91, 2.91, 2.91, 3.95, 2.91, 6.66, 2.45, 2.91, 6.44, 4.24, 2.7, -0.1, 2.66, 0.91, 12.77, 4.24, 2.66, 2.7, 2.7, 3.95, 0.91, 3.95, 2.7, 2.66, 2.7, 3.95, 2.7, 2.91, 6.44, 4.16, 2.91, 2.91, 2.91, 2.91, 3.38, 2.7, 4.46, 2.7, 2.45, 2.7, 2.7, 2.91, 2.7, 2.91, 4.42, 2.7, 3.95, 2.91, 6.66, 2.91, 2.91, 2.7, 4.46, 2.91, 2.91, 2.66, 2.91, 2.45, 2.66, 2.7, 3.95]}, "rmse": {"S": 1.001104077256585, "T": 1.3650615559090387, "X": 0.8834140907962976, "DR": 1.074555611120202, "R": 1.1126123474343714}, "mean": {"S": [4.702316172109414, 1.1717189282024367], "T": [5.363206814008246, 1.471109985836388], "X": [5.115793886074842, 1.7606752496260498], "DR": [4.762602218565564, 2.2143643925488554], "R": [5.21669705418343, 2.347260659498363]}, "truth": [5.502350678401068, 1.494372514190651], "x0": 58.0, "kx": 13.0, "y0": 215.0, "ky": 17.25, "lo": -4, "hi": 12}, TXT = {"how": {"S": "One model of the raise with the course as one more feature; the effect is the difference of its predictions with and without the course.", "T": "Two models of the raise, one per group; the effect is the difference of their predictions.", "X": "The T-learner models, then imputed effects in each group, mixed by the propensity.", "DR": "The difference of predictions corrected by the residual divided by the propensity; then a simple model fitted to these pseudo-outcomes.", "R": "Residuals of the raise and of the course after the models without treatment; the effect is the slope of one on the other with weight (T − ê)²."}, "rmse": "RMSE against the true effect:", "young": "Tenure under 4 years: mean estimate", "old": "16 years and over:", "vs": " against the true"}, root = document.querySelector('.viz-fig'), NS = 'http://www.w3.org/2000/svg';
+const num = v => v.toFixed(1).replace('-', '−'), num2 = v => v.toFixed(2);
+function pick(k){
+  const g = root.querySelector('[data-k=dots]'), est = D.est[k];
+  g.replaceChildren(...D.x.map((x, i) => { const c = document.createElementNS(NS, 'circle');
+    c.setAttribute('cx', D.x0 + x * D.kx); c.setAttribute('cy', D.y0 - Math.max(D.lo, Math.min(D.hi, est[i])) * D.ky); c.setAttribute('r', 3); c.setAttribute('class', 'pt1'); return c; }));
+  root.querySelectorAll('[data-pick]').forEach(b => { b.classList.toggle('active', b.dataset.pick === k); b.setAttribute('aria-pressed', b.dataset.pick === k); });
+  root.querySelectorAll('rect[data-bar]').forEach(r => r.setAttribute('class', r.dataset.bar === k ? 'f-s2' : 'f-s1 out'));
+  const m = D.mean[k];
+  root.querySelector('.verdict').innerHTML = '<b>' + k + '-learner.</b> ' + TXT.how[k] + ' ' + TXT.rmse + ' <b>' + num2(D.rmse[k]) + '</b>. ' +
+    TXT.young + ' ' + num(m[0]) + TXT.vs + ' ' + num(D.truth[0]) + ', ' + TXT.old + ' ' + num(m[1]) + TXT.vs + ' ' + num(D.truth[1]) + '.';
+}
+root.querySelectorAll('[data-pick]').forEach(b => b.addEventListener('click', () => pick(b.dataset.pick)));
+pick('S');
+</script>
+</div>
+<script src="/xai-course-visual/assets/viz.js"></script>
+<style>
+.viz-scroll{overflow-x:auto;overflow-y:hidden;max-width:100%;-webkit-overflow-scrolling:touch;
+  background:linear-gradient(to left,var(--surface) 30%,transparent) right/2.5em 100% no-repeat local,
+  radial-gradient(farthest-side at 100% 50%,color-mix(in srgb,var(--ink) 22%,transparent),transparent) right/.9em 100% no-repeat scroll}
+</style>
+<script>(() => {
+  const MIN = 9, fig = document.querySelector('.viz-fig') || document.body;
+  const low = s => {
+    let m = Infinity;
+    for (const t of s.querySelectorAll('text')) {
+      const c = t.getScreenCTM();
+      if (c && t.textContent.trim()) m = Math.min(m, parseFloat(getComputedStyle(t).fontSize) * Math.hypot(c.a, c.b));
+    }
+    return m;
+  };
+  const fit = () => {
+    const all = [...fig.querySelectorAll('svg[viewBox]')].filter(s => !s.parentElement.closest('svg'));
+    for (const s of all) {  // ИЗМЕНЕНО 22.12.2026: возвращаем свои width и max-width svg (panel() ставит max-width), а не стираем их
+      if (!('w0' in s.dataset)) { s.dataset.w0 = s.style.width; s.dataset.mw0 = s.style.maxWidth; }
+      s.style.width = s.dataset.w0; s.style.maxWidth = s.dataset.mw0;
+    }
+    if (innerWidth >= 576) return;
+    for (let pass = 0; pass < 3; pass++) {  // несколько svg в одной сетке: после расширения раскладка сдвигается
+      for (const s of all) {
+        const w = s.getBoundingClientRect().width, m = low(s);
+        if (!(m < MIN) || !w) continue;
+        if (!s.parentElement.classList.contains('viz-scroll')) {
+          const box = document.createElement('div');
+          box.className = 'viz-scroll';
+          s.before(box);
+          box.append(s);
+        }
+        s.style.maxWidth = 'none';
+        s.style.width = Math.ceil(w * MIN / m) + 'px';
+      }
+    }
+  };
+  fit();
+  addEventListener('load', fit);  // после загрузки шрифтов и стилей раскладка бывает другой
+  addEventListener('resize', fit);
+})();</script>
+</body>
+</html>
