@@ -203,3 +203,12 @@ body.viz{
 .viz-card li::marker{ color:var(--mod-deep) }
 .viz-card .note{ padding:0 14px 12px; color:var(--ink-2); font-size:var(--fs-small) }
 .viz-chip{ border-radius:6px; padding:6px 10px; background:var(--mod-soft); color:var(--ink) }
+
+/* ДОБАВЛЕНО 31.12.2026 (helper, задача AV от main_site, вопрос 1 «Правил для картинок» — вариант А, прокрутка вбок,
+   Елена 21.12): над рисунком, который на телефоне прокручивается в своей рамке .viz-scroll (NARROW_JS в vizlib.py),
+   подсказка в стиле подписи рисунка. Она внутри рамки, но sticky у левого края, поэтому при прокрутке не уезжает.
+   Рамка .viz-scroll появляется только уже 576 px; если окно потом расширили, подсказки нет, как и прокрутки. */
+.viz-scroll::before{ content:"← scroll →"; display:block; position:sticky; left:0; margin-bottom:.5em;
+                     text-align:center; color:var(--ink-2); font-size:var(--fs-small); line-height:1.4 }
+:lang(ru) .viz-scroll::before{ content:"← прокрутите →" }
+@media (min-width: 576px){ .viz-scroll::before{ display:none } }
