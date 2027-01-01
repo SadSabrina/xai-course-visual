@@ -67,6 +67,8 @@ The site embeds the same pages, but adds three URL parameters, read by `assets/v
   `{type: "xai-viz-theme", theme}` by `postMessage`, and the page repaints (`VIZ.mount` redraws canvases).
 - The page reports its height to the site, `{type: "xai-viz-height", height}`, so a figure needs no scroll.
   A static figure (`.viz-fig`) is as tall as its content; a canvas visual fills the iframe height.
+  A canvas visual reports its height only when its content does not fit the iframe: its root stretches with the
+  iframe, and reporting that height back made the site grow the frame without end (fixed 01.01.2027).
 
 Without these parameters (Stepik, direct links) a page looks exactly as before.
 
