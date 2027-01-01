@@ -148,9 +148,15 @@ window.VIZ = (function(){
     // рисунок. Холстовый визуал растянут на всю высоту iframe (body height:100%), его body всегда равен окну — у него
     // высота по scrollHeight корня, иначе содержимое выше стартового height iframe уходит под край (находка
     // manual_tester 17.12.2026, interpretability_cnn/receptive-field/receptive-growth: iframe 460 при содержимом 522).
+    // ИЗМЕНЕНО 01.01.2027 (helper, задача BJ от main_site: 13 холстовых визуалов модулей 03 и 05 росли без конца,
+    // ~480 px/с). Корень холстового визуала тянется за iframe, его scrollHeight равен окну, и сайт, прибавив к нему запас,
+    // растил рамку по кругу. Теперь холстовый визуал сообщает высоту, только когда содержимое в окно не влезло.
     const fig = document.querySelector('.viz-fig');
-    const tell = () => parent.postMessage({ type:'xai-viz-height', height: Math.ceil(fig
-      ? document.body.getBoundingClientRect().height : document.documentElement.scrollHeight) }, '*');
+    const tell = () => {
+      if (!fig && root.scrollHeight <= root.clientHeight) return;
+      parent.postMessage({ type:'xai-viz-height', height: Math.ceil(fig
+        ? document.body.getBoundingClientRect().height : root.scrollHeight) }, '*');
+    };
     const ro = new ResizeObserver(tell);
     ro.observe(document.body);
     for (const el of document.body.children) ro.observe(el);
