@@ -151,7 +151,11 @@ window.VIZ = (function(){
     // ИЗМЕНЕНО 01.01.2027 (helper, задача BJ от main_site: 13 холстовых визуалов модулей 03 и 05 росли без конца,
     // ~480 px/с). Корень холстового визуала тянется за iframe, его scrollHeight равен окну, и сайт, прибавив к нему запас,
     // растил рамку по кругу. Теперь холстовый визуал сообщает высоту, только когда содержимое в окно не влезло.
-    const fig = document.querySelector('.viz-fig');
+    // ИЗМЕНЕНО 01.01.2027 (helper, задача BK от main_site: distance-modalities на /learn/7/8/8 при 800 и 1280 px стоял в
+    // рамке 660 px с пустой полосой ~80 px снизу). Рисунок без холста, но и без .viz-fig (distance-modalities,
+    // permutation-idea, receptive-growth) считался холстовым: он растянут на iframe и шлет высоту, только когда не влез,
+    // поэтому рамка не сжималась под него. Теперь по содержимому меряется всякий визуал без <canvas>.
+    const fig = document.querySelector('.viz-fig') || !document.querySelector('canvas');
     const tell = () => {
       if (!fig && root.scrollHeight <= root.clientHeight) return;
       parent.postMessage({ type:'xai-viz-height', height: Math.ceil(fig

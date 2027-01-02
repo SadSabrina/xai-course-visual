@@ -184,7 +184,9 @@ body.viz{
 :root[data-embed="site"] .viz-stage:not(:has(canvas)){ flex: 0 0 auto; overflow: visible; }
 /* статичный рисунок на сайте — высотой по содержимому: viz.js сообщает ее сайту, и iframe не больше рисунка.
    Холстовые визуалы (viz-stage) по-прежнему растянуты на высоту iframe. */
-:root[data-embed="site"]:has(.viz-fig), :root[data-embed="site"]:has(.viz-fig) body.viz{ height:auto }
+/* ИЗМЕНЕНО 01.01.2027 (helper, задача BK от main_site): по содержимому и визуал без холста, не только .viz-fig —
+   иначе HTML-сетка distance-modalities стояла в рамке выше себя с пустой полосой снизу */
+:root[data-embed="site"]:not(:has(canvas)), :root[data-embed="site"]:not(:has(canvas)) body.viz{ height:auto }
 
 /* статичная фигура: HTML и SVG вместо картинки, без холста */
 .viz-fig{ background:var(--surface); border-radius:var(--radius); padding:24px; color:var(--ink);
